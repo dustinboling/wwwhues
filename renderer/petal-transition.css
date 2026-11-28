@@ -1,0 +1,163 @@
+/* Petal Unfold prototype choreography (brief step 1, isolated). Every rule
+ * is gated on html.petal-transition, which the coordinator adds only for
+ * the duration of a prototype-to-prototype navigation — any other render
+ * is pixel-identical with or without this file.
+ *
+ * Durations mirror PETAL_TIMINGS in renderer/petal-transition.ts (pinned
+ * by tests/unit/petal-transition.test.ts — change both together):
+ *   full:  reveal 650, heading 340 + 260 delay, wash 500, curl 650
+ *   short: reveal 280, heading 200 + 70 delay, wash 240, curl 280
+ */
+
+/* 1. Name assignment: the route main and the prototype h1 ONLY. The
+ * banner, tab bar, footers, and mini player carry no names, so the
+ * shell never transitions — route content only. */
+html.petal-transition main[data-route-main] {
+  view-transition-name: petal-route;
+}
+
+html.petal-transition .petal-prototype [data-route-title] {
+  view-transition-name: petal-heading;
+}
+
+/* 2. Incoming reveal through the petal mask. The keyframes
+ * (petal-reveal-live) are injected per navigation with the tapped origin
+ * baked in — a single composite clip-path: path(), from/to frames share
+ * exact command topology, so the blob unfurls rather than crossfades. */
+html.petal-transition.petal-dur-full::view-transition-new(petal-route) {
+  animation: petal-reveal-live 650ms cubic-bezier(0.32, 0, 0.24, 1) both;
+}
+
+html.petal-transition.petal-dur-short::view-transition-new(petal-route) {
+  animation: petal-reveal-live 280ms cubic-bezier(0.32, 0, 0.24, 1) both;
+}
+
+/* 3. Outgoing curl, on the snapshot layer only (live DOM untouched):
+ * subtle perspective tilt about the tapped origin, brightness dip, edge
+ * shading blooming in, and a soft drop shadow. Reverse mirrors the tilt
+ * to match the mirrored mask. */
+html.petal-transition.petal-dur-full::view-transition-old(petal-route) {
+  animation: petal-curl-old 650ms cubic-bezier(0.3, 0, 0.3, 1) both;
+  transform-origin: var(--petal-ox, 50%) var(--petal-oy, 78%);
+}
+
+html.petal-transition.petal-dur-short::view-transition-old(petal-route) {
+  animation: petal-curl-old 280ms cubic-bezier(0.3, 0, 0.3, 1) both;
+  transform-origin: var(--petal-ox, 50%) var(--petal-oy, 78%);
+}
+
+html.petal-transition.petal-reverse.petal-dur-full::view-transition-old(petal-route) {
+  animation-name: petal-curl-old-reverse;
+}
+
+html.petal-transition.petal-reverse.petal-dur-short::view-transition-old(petal-route) {
+  animation-name: petal-curl-old-reverse;
+}
+
+@keyframes petal-curl-old {
+  from {
+    transform: perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 0 0 rgba(35, 54, 43, 0),
+      0 0 0 rgba(28, 42, 33, 0);
+  }
+
+  to {
+    transform: perspective(1400px) rotateX(1.6deg) rotateY(-2.4deg) scale(0.982);
+    filter: brightness(0.93);
+    box-shadow:
+      inset 0 0 140px rgba(35, 54, 43, 0.16),
+      0 24px 60px rgba(28, 42, 33, 0.2);
+  }
+}
+
+@keyframes petal-curl-old-reverse {
+  from {
+    transform: perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 0 0 rgba(35, 54, 43, 0),
+      0 0 0 rgba(28, 42, 33, 0);
+  }
+
+  to {
+    transform: perspective(1400px) rotateX(1.6deg) rotateY(2.4deg) scale(0.982);
+    filter: brightness(0.93);
+    box-shadow:
+      inset 0 0 140px rgba(35, 54, 43, 0.16),
+      0 24px 60px rgba(28, 42, 33, 0.2);
+  }
+}
+
+/* 4. Incoming heading settles from 8px below with an ease-out (no bounce);
+ * the outgoing heading simply fades. The delay lets the mask open first. */
+html.petal-transition.petal-dur-full::view-transition-new(petal-heading) {
+  animation: petal-heading-settle 340ms cubic-bezier(0.22, 0, 0.24, 1) 260ms both;
+}
+
+html.petal-transition.petal-dur-short::view-transition-new(petal-heading) {
+  animation: petal-heading-settle 200ms cubic-bezier(0.22, 0, 0.24, 1) 70ms both;
+}
+
+html.petal-transition::view-transition-old(petal-heading) {
+  animation: petal-heading-exit 140ms ease-out both;
+}
+
+@keyframes petal-heading-settle {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes petal-heading-exit {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* 5. Snapshot pairs isolate so old/new blending stays inside the group. */
+html.petal-transition::view-transition-image-pair(petal-route),
+html.petal-transition::view-transition-image-pair(petal-heading) {
+  isolation: isolate;
+}
+
+/* 6. Decorative overlays (aria-hidden, pointer-events:none, set by the
+ * coordinator): the wash echoes the outgoing page at 9% peak, the shade
+ * deepens the curl edges. z-30 floats above content but below every
+ * shell layer (phone chrome 40, header/sheet/player 50). */
+.petal-overlay {
+  position: fixed;
+  z-index: 30;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.petal-wash--a {
+  background-color: var(--color-accent);
+}
+
+.petal-wash--b {
+  background-color: var(--color-text-strong);
+}
+
+.petal-curl-shade {
+  background:
+    linear-gradient(to bottom, rgba(35, 54, 43, 0.2), rgba(35, 54, 43, 0) 24%),
+    linear-gradient(to top, rgba(35, 54, 43, 0.2), rgba(35, 54, 43, 0) 24%),
+    linear-gradient(to right, rgba(35, 54, 43, 0.14), rgba(35, 54, 43, 0) 18%),
+    linear-gradient(to left, rgba(35, 54, 43, 0.14), rgba(35, 54, 43, 0) 18%);
+}
