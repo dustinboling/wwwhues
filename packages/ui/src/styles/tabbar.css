@@ -35,23 +35,24 @@
   object-fit: fill;
 }
 
-/* Beyond 390px wide, a plain paper panel continues the lower half full-width from y=47px. */
-.hues-tabbar__plate::after {
+/* Paper backdrop (production parity, src/app/m/TabBar.tsx): a full-width
+ * panel behind the plate art, from the panel top (y=47px) through the
+ * safe-area strip to the screen's bottom edge. Absolutely positioned
+ * against the container's padding box, so bottom:0 paints THROUGH the
+ * safe-area padding — the strip is paper, never a window onto scrolled
+ * content. At every width: the plate art covers the centre at ≤390px
+ * and the panel continues full-width beyond it, exactly as production's
+ * own backdrop does. First in paint order, under plate art and tabs. */
+.hues-tabbar::before {
   content: "";
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   top: var(--tabbar-panel-top);
-  display: none;
   background-color: var(--color-bg);
   border-top: var(--shell-topbar-border) solid var(--tabbar-panel-line);
-}
-
-@media (min-width: 391px) {
-  .hues-tabbar__plate::after {
-    display: block;
-  }
+  pointer-events: none;
 }
 
 .hues-tabbar__tabs {
