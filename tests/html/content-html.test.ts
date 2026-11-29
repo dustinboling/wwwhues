@@ -330,6 +330,9 @@ const ROUTES: RouteContract[] = [
       'hues/m-art/cards/seasons-hero.webp',
       'hues/m-art/rainbow.webp',
     ],
+    // P10e4b item 3: phone hero h1 + desktop title h1 (production's
+    // outline — the P9b precedent).
+    h1Count: 2,
   },
   {
     dir: 'season/spring',
@@ -934,6 +937,11 @@ describe('prerendered /arcade HTML — primary content', () => {
     expect(text).toContain('they’ll just appear')
     expect(text).toContain('Hues Floral Park, A little world apart.')
   })
+
+  it('wears the m chrome mode — production has no desktop Arcade', () => {
+    const { html } = page('arcade')
+    expect(html).toContain('hues-shell--chrome-m')
+  })
 })
 
 // The live-data pages render the committed build-time snapshot
@@ -1491,6 +1499,11 @@ describe('prerendered /help HTML — primary content', () => {
     const { html } = page('help')
     const blocks = jsonLdBlocks(html) as GraphBlock[]
     expect(blocks.filter((block) => block['@type'] !== undefined && block['@graph'] === undefined)).toHaveLength(0)
+  })
+
+  it('wears the m chrome mode — production has no desktop Help', () => {
+    const { html } = page('help')
+    expect(html).toContain('hues-shell--chrome-m')
   })
 
   it('lights the Help tab on the hub and on both pages it directs to', () => {

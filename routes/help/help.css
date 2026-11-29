@@ -157,3 +157,15 @@ a.help-card {
     padding-bottom: 0;
   }
 }
+
+/* Desktop parity (P10e4b item 4): production has no desktop Help —
+ * desktop visitors get the /m page at full width (px-5 sides, pt-24
+ * top, pb-28 shell reservation, stacked cards). The column drops its
+ * narrow cap and keeps the /m rhythm: 32px page top over the 65px
+ * shell clearance (97px ≈ pt-24), 20px sides, no bottom pad. */
+@media (min-width: 768px) {
+  .help.c-page {
+    max-width: none;
+    padding: var(--space-400) 1.25rem 0;
+  }
+}

@@ -286,6 +286,53 @@ describe('desktop-chrome phone routes (P10c nursery precedent, P10e3)', () => {
   })
 })
 
+describe('m-chrome desktop routes (P10e4b items 2+4)', () => {
+  // Production has no DESKTOP edition of /help or /arcade:
+  // production's desktop presentation IS the /m page (Shell2 phone
+  // chrome — fixed TopBar, tab bar, no footer) at full width. At and
+  // above 768px staging shows the phone TopBar + tab bar instead of
+  // the desktop header + footer; below 768px the shared phone shell
+  // already matches. display:none keeps one banner and one labelled
+  // navigation per breakpoint (no contentinfo — production's /m shell
+  // carries no footer on these pages).
+  const ROUTES = ['/help', '/arcade']
+
+  it('maps the no-desktop routes to the m chrome mode', () => {
+    const shell = readSourceFile('renderer/shell.tsx')
+    for (const route of ROUTES) {
+      expect(shell).toContain(`pathname === '${route}'`)
+    }
+    expect(shell).toContain("return 'hues-shell--chrome-m hues-shell--chrome-nofoot'")
+  })
+
+  it('swaps the desktop pair for the phone pair at and above 768px', () => {
+    const css = readSourceFile('renderer/app.css')
+    for (const frame of ['hues-site-header', 'hues-site-footer--phone', 'hues-site-footer--desktop']) {
+      expect(css).toContain(`.hues-shell--chrome-m .${frame}`)
+    }
+    for (const frame of ['hues-topbar', 'hues-tabbar']) {
+      expect(css).toContain(`.hues-shell--chrome-m .${frame}`)
+    }
+    // The fixed TopBar needs the phone clearance back.
+    expect(css).toContain('.hues-shell--chrome-m .hues-shell__main')
+  })
+
+  it('keeps the mode switch desktop-width only, so phone rendering is unchanged', () => {
+    // m-help and m-arcade pass today: the phone pairs must render
+    // exactly as before. Every chrome-m selector lives inside a
+    // min-width block — base rules and max-width blocks carry none.
+    const css = readSourceFile('renderer/app.css')
+    const blocks = css.split('@media')
+    expect(blocks[0]).not.toContain('chrome-m')
+    for (const block of blocks.slice(1)) {
+      if (/^\s*\(max-width/.test(block)) {
+        expect(block).not.toContain('chrome-m')
+      }
+    }
+    expect(css).toContain('@media (min-width: 768px)')
+  })
+})
+
 describe('admin phone chrome (P10d)', () => {
   // Production's admin pages have no /m edition and show no phone tab
   // bar: /volunteer/admin wears the desktop header + footer without the
