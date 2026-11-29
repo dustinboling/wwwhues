@@ -112,22 +112,25 @@ function RouteAnnouncer(): null {
   return null
 }
 
-// Route chrome modes (P10c, P10d, P10e1): most routes wear the unified shell
-// — TopBar + phone footer below 768px, SiteHeader + desktop footer
-// above. Four routes match production's own chrome instead: /nursery
-// has no /m page, so phones get production's desktop header and
-// footer; /about's phone telling carries the story's own tagline
-// footer, so the shell's phone footer stays away. The admin pages
-// likewise have no /m edition and production shows no phone tab bar
-// on them: /volunteer/admin wears the desktop header + footer without
-// the tab bar (chrome-desktop plus the admin hides), while /play/admin
-// is a bare shell in production (Layout isBareShell), so /arcade/admin
-// hides the whole shell frame below 768px. P10e1: production's inner
-// /m pages (gather, help, account, volunteer, visit) carry no footer
-// at all — only /m home does — so the shell's phone footer stays away
-// there too (the 404 rule keys off the rendered NotFound in CSS, since
-// unknown URLs share no one path). Prerender-safe: urlPathname is
-// known at build time.
+// Route chrome modes (P10c, P10d, P10e1, P10e2b): most routes wear the
+// unified shell — TopBar + phone footer below 768px, SiteHeader +
+// desktop footer above. Four routes match production's own chrome
+// instead: /nursery has no /m page, so phones get production's desktop
+// header and footer; /about's phone telling carries the story's own
+// tagline footer, so the shell's phone footer stays away. The admin
+// pages likewise have no /m edition and production shows no phone tab
+// bar on them: /volunteer/admin wears the desktop header + footer
+// without the tab bar (chrome-desktop plus the admin hides), while
+// /play/admin is a bare shell in production (Layout isBareShell), so
+// /arcade/admin hides the whole shell frame below 768px. P10e1:
+// production's inner /m pages (gather, help, account, volunteer,
+// visit) carry no footer at all — only /m home does — so the shell's
+// phone footer stays away there too (the 404 rule keys off the
+// rendered NotFound in CSS, since unknown URLs share no one path).
+// P10e2b: the same holds for /m arcade, music, sponsor, season, and
+// the season hub — production's /m shell has no footer on these, so
+// they join chrome-nofoot; home keeps its footer. Prerender-safe:
+// urlPathname is known at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (pathname === '/nursery') return 'hues-shell--chrome-desktop'
   if (pathname === '/about') return 'hues-shell--chrome-story'
@@ -138,7 +141,12 @@ function chromeClassFor(pathname: string): string | undefined {
     pathname === '/help' ||
     pathname === '/account' ||
     pathname === '/volunteer' ||
-    pathname === '/visit'
+    pathname === '/visit' ||
+    pathname === '/arcade' ||
+    pathname === '/music' ||
+    pathname === '/sponsor' ||
+    pathname === '/whats-in-season' ||
+    pathname.startsWith('/season/')
   )
     return 'hues-shell--chrome-nofoot'
   return undefined

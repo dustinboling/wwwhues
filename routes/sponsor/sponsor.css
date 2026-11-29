@@ -9,7 +9,9 @@
 .spon-m {
   max-width: var(--container-outer-max);
   margin-inline: auto;
-  padding: var(--space-400) 1.25rem var(--layout-800);
+  /* P10e2b: production's /m sponsor ends flush — no bottom pad (the
+   * /m shell has no footer here, item 2). */
+  padding: var(--space-400) 1.25rem 0;
 }
 
 @media (min-width: 768px) {
@@ -25,6 +27,12 @@
 }
 
 .spon-m .hues-packet-card__title:empty {
+  display: none;
+}
+
+/* P10e2b: production's /m sponsor carries no snapshot note — the phone
+ * page hides it (HTML kept), desktop keeps it. */
+.spon-m .c-snapshot {
   display: none;
 }
 

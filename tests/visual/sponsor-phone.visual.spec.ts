@@ -43,9 +43,11 @@ test.describe('sponsor composition', () => {
     ).toBeVisible()
     await expect(hero.locator('.hues-spot-art')).toHaveCount(1)
 
-    // Snapshot honesty note, then the opportunity packets in
-    // production order: sponsorships, pavers, coming-soon.
-    await expect(phone.locator('.c-snapshot')).toContainText('Sponsorship snapshot from')
+    // The opportunity packets in production order: sponsorships,
+    // pavers, coming-soon. The snapshot note stays out of the phone
+    // presentation (P10e2b, HTML kept for desktop), as does the shell
+    // footer — production's /m sponsor ends with the sign-off.
+    await expect(phone.locator('.c-snapshot')).toBeHidden()
     const list = phone.locator('.spon-list')
     await expect(list).toBeVisible()
     const paver = list.locator('.spon-item', { hasText: 'Pathway Pavers' })
@@ -53,13 +55,13 @@ test.describe('sponsor composition', () => {
     await expect(paver.locator('.spon-itembody')).toContainText('one stone at a time')
     await expect(paver.locator('.spon-pavertop .hues-spot-art')).toHaveCount(1)
 
-    // Geometric order: hero → snapshot → list → sign-off.
-    expect(await topOf(page, '.spon-m .spon-hero')).toBeLessThan(await topOf(page, '.spon-m .c-snapshot'))
-    expect(await topOf(page, '.spon-m .c-snapshot')).toBeLessThan(await topOf(page, '.spon-m .spon-list'))
+    // Geometric order: hero → list → sign-off.
+    expect(await topOf(page, '.spon-m .spon-hero')).toBeLessThan(await topOf(page, '.spon-m .spon-list'))
     expect(await topOf(page, '.spon-m .spon-list')).toBeLessThan(await topOf(page, '.spon-m .spon-signoff'))
 
     // Sign-off, as printed on the /m page.
     await expect(phone.locator('.spon-signoff')).toContainText('Hues Floral Park, A little world apart.')
+    await expect(page.locator('.hues-site-footer--phone')).toBeHidden()
   })
 
   test('desktop keeps its composition with the phone variant hidden', async ({ page }, testInfo) => {

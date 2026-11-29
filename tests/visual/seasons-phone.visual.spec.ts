@@ -43,14 +43,15 @@ test.describe('season hub composition', () => {
       hero.getByRole('img', { name: 'Watercolor panorama of the Hues year' }),
     ).toBeVisible()
 
-    // The /m status card with the staging snapshot note.
+    // The /m status card (P10e2b): production's /m hub carries no
+    // snapshot note — the HTML stays for desktop, hidden at phone —
+    // and the /m shell carries no footer here.
     await expect(phone.locator('.seash-m__statustitle')).toContainText(
       'The 2026 bloom season has ended',
     )
     await expect(phone.locator('.seash-m__statuscard')).toContainText('Season status ·')
-    await expect(phone.locator('.seash-m__statuscard .c-snapshot')).toContainText(
-      'Status snapshot from',
-    )
+    await expect(phone.locator('.seash-m__statuscard .c-snapshot')).toBeHidden()
+    await expect(page.locator('.hues-site-footer--phone')).toBeHidden()
 
     // The rainbow over the glance, and the three chapter cards.
     await expect(phone.locator('.seash-m__rainbow')).toHaveCount(1)
@@ -139,12 +140,14 @@ test.describe('season detail composition', () => {
       flowers.first().getByRole('img', { name: 'Watercolor plate of daffodils' }),
     ).toBeVisible()
 
-    // Closing nav + the /m sign-off (no trailing period).
+    // Closing nav + the /m sign-off (no trailing period); the /m
+    // shell carries no footer here (P10e2b).
     await expect(phone.locator('.seas-m__footer')).toContainText('‹ The season at a glance')
     await expect(phone.locator('.seas-m__footer')).toContainText('Next: Summer ›')
     await expect(phone.locator('.seas-m__signoff')).toContainText(
       'Hues Floral Park, A little world apart',
     )
+    await expect(page.locator('.hues-site-footer--phone')).toBeHidden()
 
     // Geometric order: hero → first group → closing.
     expect(await topOf(page, '.seas-m .hues-phone-hero')).toBeLessThan(

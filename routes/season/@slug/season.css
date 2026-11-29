@@ -9,7 +9,9 @@
 .seas-m {
   max-width: var(--container-outer-max);
   margin-inline: auto;
-  padding-bottom: var(--layout-800);
+  /* P10e2b: production's /m season ends flush — no bottom pad (the /m
+   * shell has no footer here, item 2). */
+  padding-bottom: 0;
 }
 
 @media (min-width: 768px) {

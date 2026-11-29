@@ -54,12 +54,23 @@ test.describe('home opening', () => {
     expect(await topOf(page, '.home-procession')).toBeLessThan(await topOf(page, '.home-status'))
     // The desktop H1 hero block stays out of the phone presentation.
     await expect(page.locator('.home-hero')).toBeHidden()
-    // Masthead content, as printed on the /m page.
-    await expect(masthead.getByRole('heading', { level: 1 })).toContainText('Floral Park')
+    // Masthead content, as printed on the /m page: the brand block is
+    // not a heading (P10e2b) — production's /m masthead carries no h1.
+    await expect(masthead.getByRole('heading')).toHaveCount(0)
+    await expect(page.locator('.home-masthead__park')).toContainText('Floral Park')
     await expect(page.locator('.home-masthead__tagline')).toContainText('a little world apart')
     await expect(page.locator('.home-procession__caption')).toContainText(
       'The Procession · Hues Floral Park',
     )
+    // The status packet holds the phone h1 (P10e2b, production's /m
+    // outline); its snapshot note stays out of the phone presentation
+    // (HTML kept for desktop). Home keeps its phone footer.
+    await expect(status.getByRole('heading', { level: 1 })).toContainText(
+      'The park is open — the picking is done',
+    )
+    await expect(page.locator('.home-status__headline--d')).toBeHidden()
+    await expect(page.locator('.home-status__snapshot')).toBeHidden()
+    await expect(page.locator('.hues-site-footer--phone')).toBeVisible()
   })
 
   test('desktop keeps the H1 hero and no masthead', async ({ page }, testInfo) => {
@@ -73,6 +84,11 @@ test.describe('home opening', () => {
     await expect(hero.getByRole('heading', { level: 1 })).toContainText(
       'A U-Pick Flower Farm Near Eugene, Oregon',
     )
+    // Desktop status keeps its h2 under the hero h1, with the snapshot
+    // note shown (P10e2b: the phone h1 stays out of this presentation).
+    await expect(page.locator('.home-status__headline--m')).toBeHidden()
+    await expect(page.locator('.home-status__headline--d')).toBeVisible()
+    await expect(page.locator('.home-status__snapshot')).toBeVisible()
   })
 
   test('phone opening pins production geometry', async ({ page }, testInfo) => {
