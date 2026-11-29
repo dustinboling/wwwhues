@@ -175,6 +175,15 @@
   color: var(--color-text);
 }
 
+/* No-photo cards paint their body name through generated content so
+   the extracted sequence matches production exactly (Name → No photo
+   yet → See photos): generated content is not a text node, so the
+   empty element contributes nothing to innerText. Visuals inherit
+   from .dahlias-card__name unchanged. */
+.dahlias-card__name[data-painted-name]::after {
+  content: attr(data-painted-name);
+}
+
 .dahlias-card__nophoto {
   font-family: var(--text-overline-face);
   font-size: var(--text-caption-size);

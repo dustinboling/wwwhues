@@ -36,6 +36,14 @@ function Eyebrow({ children }: { children: string }): JSX.Element {
 }
 
 function CultivarCard({ cultivar }: { cultivar: DahliaCultivar }): JSX.Element {
+  // No-photo cards carry the name twice visually (plate + body) but
+  // production extracts it ONCE, ahead of "No photo yet" (P10e5):
+  // the plate name stays the single extracted text name (real text,
+  // production's own technique — aria-hidden hides it from AT only,
+  // innerText still reads it) and the body copy paints through a
+  // ::after with attr(), pixel-identical but out of innerText.
+  // Photo cards have no plate, so the body name stays real text.
+  const paintedBody = cultivar.photoKey === null
   return (
     <li className="dahlias-card hues-packet-card">
       {cultivar.photoKey !== null ? (
@@ -50,9 +58,9 @@ function CultivarCard({ cultivar }: { cultivar: DahliaCultivar }): JSX.Element {
       ) : (
         <span className="dahlias-card__plate">
           <Image src={NO_PHOTO_ART_KEY} alt="" decorative slot="card" ratio="4/3" />
-          {/* Printed plate name: visible artwork, aria-hidden like
-              production — the body name below is the card's single text
-              name (P10b). */}
+          {/* Printed plate name: production's own technique — real
+              text in the plate box, ahead of "No photo yet", so the
+              extracted sequence matches production exactly. */}
           <span className="dahlias-card__noname" aria-hidden="true">
             {cultivar.name}
           </span>
@@ -60,7 +68,11 @@ function CultivarCard({ cultivar }: { cultivar: DahliaCultivar }): JSX.Element {
         </span>
       )}
       <span className="dahlias-card__body">
-        <span className="dahlias-card__name">{cultivar.name}</span>
+        {paintedBody ? (
+          <span className="dahlias-card__name" data-painted-name={cultivar.name} />
+        ) : (
+          <span className="dahlias-card__name">{cultivar.name}</span>
+        )}
         <Link
           href={cultivar.link.href}
           context="prose"

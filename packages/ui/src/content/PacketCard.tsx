@@ -8,6 +8,8 @@ export type PacketCardRadius = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface PacketCardProps {
   title: string;
+  /** Eyebrow node rendered BEFORE the title (eyebrow-first cards). */
+  eyebrow?: ReactNode;
   href?: string;
   children?: ReactNode;
   loading?: boolean;
@@ -29,6 +31,7 @@ export interface PacketCardProps {
  */
 export function PacketCard({
   title,
+  eyebrow,
   href,
   children,
   loading = false,
@@ -41,6 +44,7 @@ export function PacketCard({
   const body = (
     <>
       {art !== undefined && <div className="hues-packet-card__art">{art}</div>}
+      {eyebrow}
       <span className="hues-packet-card__title">{title}</span>
       {children}
     </>

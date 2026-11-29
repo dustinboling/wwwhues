@@ -199,7 +199,18 @@
 }
 
 .home-hero__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: var(--weight-semibold);
+}
+
+/* Gold arrow icon, production's h-4 w-4 treatment (P10e5). */
+.home-hero__arrow {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #927128;
 }
 
 /* The framed golden-hour plate (P5 PlateFrame): the stitched mat, inner
@@ -1021,10 +1032,13 @@
 /* Gather / Sponsor / Volunteer / Music packet compositions: the route
  * link wraps an unlinked P5 PacketCard (see the route: the linked
  * variant's title-only name fails label-in-name). The card stacks
- * vertically and the eyebrow orders first, so the visual order is
- * eyebrow, title, text, CTA while the title stays first in the DOM.
- * Titles and CTAs follow production's display/underline treatments per
- * breakpoint. The link is a flex column and the card its flex fill —
+ * vertically, eyebrow first: the DESKTOP trio carries the eyebrow
+ * ahead of the title in the DOM too (the eyebrow prop, P10e5 —
+ * production extracts GATHER → Project gatherings…), while the phone
+ * and Music cards keep the title-first DOM with the eyebrow ordered
+ * first visually. Titles and CTAs follow production's
+ * display/underline treatments per breakpoint. The link is a flex
+ * column and the card its flex fill —
  * never height:100% on either: percentage heights contribute nothing to
  * the grid row's intrinsic size, so the row sized to the shorter card
  * while the taller card's content painted past its link's bottom, over

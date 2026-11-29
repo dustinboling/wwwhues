@@ -1,4 +1,5 @@
 import { Fragment, type JSX } from 'react'
+import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import {
   CardRail,
   Image,
@@ -94,7 +95,11 @@ export default function Page(): JSX.Element {
             {HERO.primaryCta.label}
           </Link>
           <Link href={HERO.secondaryCta.href} context="prose" className="home-hero__more">
-            {HERO.secondaryCta.label} →
+            {HERO.secondaryCta.label}
+            {/* Wordless arrow icon, as production renders it (P10e5):
+                a text → here would split the "What's in season GOLDEN
+                Hour…" run — the icon keeps the extracted text exact. */}
+            <ArrowRightIcon className="home-hero__arrow" aria-hidden="true" />
           </Link>
         </div>
         <PlateFrame size="plate" overlay={HERO.artCaption} className="home-hero__plate">
@@ -462,8 +467,18 @@ export default function Page(): JSX.Element {
         <div className="home-trio">
           {HOME_CARDS.map((card) => (
             <Link key={card.href} href={card.href} context="nav" className="home-gpcardlink">
-              <PacketCard title={card.title} radius="xl" className="home-gpcard">
-                <span className="home-eyebrow home-gpcard__eyebrow">{card.eyebrow}</span>
+              {/* Eyebrow-first in the DOM (P10e5): production's cards
+                  extract GATHER → Project gatherings…, so the eyebrow
+                  rides the eyebrow prop ahead of the title — visuals
+                  unchanged, extraction now matches. */}
+              <PacketCard
+                title={card.title}
+                eyebrow={
+                  <span className="home-eyebrow home-gpcard__eyebrow">{card.eyebrow}</span>
+                }
+                radius="xl"
+                className="home-gpcard"
+              >
                 <span className="home-gpcard__text">{card.text}</span>
                 <span className="home-gpcard__cta">{card.cta}</span>
               </PacketCard>

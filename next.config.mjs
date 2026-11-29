@@ -55,6 +55,11 @@ const withMDX = nextMDX({
 
 export default withMDX(nextConfig)
 
-// Cloudflare
+// Cloudflare dev bindings (next dev only): initOpenNextCloudflareForDev
+// boots wrangler, which needs a writable global config dir. Production
+// builds (next build/start) stay hermetic — the Cloudflare adapter runs
+// at opennextjs-cloudflare build time instead.
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
-initOpenNextCloudflareForDev();
+if (process.env.NODE_ENV !== "production") {
+  initOpenNextCloudflareForDev();
+}

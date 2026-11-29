@@ -72,6 +72,14 @@
   }
 }
 
+/* Account labels (P10e5): production's account panel carries no
+ * "(required)" markers at either width (the P10d admin precedent),
+ * so the shared field marker stays away on this route — the
+ * required attributes themselves are untouched. */
+.account .hues-field__required {
+  display: none;
+}
+
 /* Phone card chrome: production's app card (white, 28px, hairline
  * ring, soft lift). Desktop keeps the packet card untouched — the
  * d-packet half of production's pair. */

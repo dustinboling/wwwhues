@@ -208,17 +208,32 @@ a.hues-account-button {
   text-align: center;
 }
 
+.hues-notfound__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  /* Production text-[#927128] darkened to the text-weight gold:
+   * gold-3 is 4.47:1 on paper and fails AA for small text. */
+  color: var(--color-accent-ink);
+}
+
 .hues-notfound__title {
   font-family: var(--text-h1-face);
   font-size: var(--text-h1-size);
   line-height: var(--text-h1-leading);
   font-weight: var(--text-h1-weight);
   color: var(--color-text-strong);
-  margin: 0 0 var(--space-400);
+  margin: 0.75rem 0 0;
 }
 
 .hues-notfound__body {
-  margin: 0 0 var(--space-300);
+  margin: 1.25rem auto 0;
+  max-width: 36rem;
+  font-size: 1rem;
+  line-height: 2;
+  color: #3d4f42;
 }
 
 .hues-notfound__actions {
@@ -226,6 +241,7 @@ a.hues-account-button {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-150);
+  margin-top: 2rem;
 }
 
 /* 404 phone variant (src/app/m/not-found.tsx): the stones spot art
