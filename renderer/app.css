@@ -214,7 +214,9 @@ a.hues-account-button {
   font-weight: var(--weight-bold);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #927128;
+  /* Production text-[#927128] darkened to the text-weight gold:
+   * gold-3 is 4.47:1 on paper and fails AA for small text. */
+  color: var(--color-accent-ink);
 }
 
 .hues-notfound__title {
