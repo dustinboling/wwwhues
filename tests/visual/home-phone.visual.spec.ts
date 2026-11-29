@@ -63,8 +63,9 @@ test.describe('home opening', () => {
       'The Procession · Hues Floral Park',
     )
     // The status packet holds the phone h1 (P10e2b, production's /m
-    // outline); its snapshot note stays out of the phone presentation
-    // (HTML kept for desktop). Home keeps its phone footer.
+    // outline); its snapshot note stays out of every presentation
+    // (P10e4b item 0: HTML kept, never rendered). Home keeps its phone
+    // footer.
     await expect(status.getByRole('heading', { level: 1 })).toContainText(
       'The park is open — the picking is done',
     )
@@ -84,11 +85,13 @@ test.describe('home opening', () => {
     await expect(hero.getByRole('heading', { level: 1 })).toContainText(
       'A U-Pick Flower Farm Near Eugene, Oregon',
     )
-    // Desktop status keeps its h2 under the hero h1, with the snapshot
-    // note shown (P10e2b: the phone h1 stays out of this presentation).
+    // Desktop status keeps its h2 under the hero h1 (P10e2b: the phone
+    // h1 stays out of this presentation); the snapshot note stays out
+    // too — production's desktop home carries no snapshot note
+    // (P10e4b item 0: HTML kept, never rendered).
     await expect(page.locator('.home-status__headline--m')).toBeHidden()
     await expect(page.locator('.home-status__headline--d')).toBeVisible()
-    await expect(page.locator('.home-status__snapshot')).toBeVisible()
+    await expect(page.locator('.home-status__snapshot')).toBeHidden()
   })
 
   test('phone opening pins production geometry', async ({ page }, testInfo) => {

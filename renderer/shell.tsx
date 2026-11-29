@@ -112,8 +112,8 @@ function RouteAnnouncer(): null {
   return null
 }
 
-// Route chrome modes (P10c, P10d, P10e1, P10e2b, P10e3): most routes
-// wear the unified shell — TopBar + phone footer below 768px,
+// Route chrome modes (P10c, P10d, P10e1, P10e2b, P10e3, P10e4b): most
+// routes wear the unified shell — TopBar + phone footer below 768px,
 // SiteHeader + desktop footer above. Eight routes match production's
 // own chrome instead: /nursery has no /m page, so phones get
 // production's desktop header and footer (P10c); P10e3 extends that
@@ -132,8 +132,14 @@ function RouteAnnouncer(): null {
 // rendered NotFound in CSS, since unknown URLs share no one path).
 // P10e2b: the same holds for /m arcade, music, sponsor, season, and
 // the season hub — production's /m shell has no footer on these, so
-// they join chrome-nofoot; home keeps its footer. Prerender-safe:
-// urlPathname is known at build time.
+// they join chrome-nofoot; home keeps its footer. P10e4b: the mirror
+// of the P10c mode — /help and /arcade have no DESKTOP edition
+// (production serves src/app/m/help and src/app/m/arcade at every
+// width, Shell2 phone chrome with the tab bar and no footer), so at
+// desktop widths these routes wear the phone TopBar + tab bar instead
+// of the desktop header + footer (chrome-m, desktop-width only —
+// their phone presentation is the shared phone shell, unchanged).
+// Prerender-safe: urlPathname is known at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (
     pathname === '/nursery' ||
@@ -146,13 +152,13 @@ function chromeClassFor(pathname: string): string | undefined {
   if (pathname === '/about') return 'hues-shell--chrome-story'
   if (pathname === '/volunteer/admin') return 'hues-shell--chrome-desktop hues-shell--chrome-admin'
   if (pathname === '/arcade/admin') return 'hues-shell--chrome-bare'
+  if (pathname === '/help' || pathname === '/arcade')
+    return 'hues-shell--chrome-m hues-shell--chrome-nofoot'
   if (
     pathname === '/gather' ||
-    pathname === '/help' ||
     pathname === '/account' ||
     pathname === '/volunteer' ||
     pathname === '/visit' ||
-    pathname === '/arcade' ||
     pathname === '/music' ||
     pathname === '/sponsor' ||
     pathname === '/whats-in-season' ||

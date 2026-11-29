@@ -92,10 +92,10 @@ test.describe('season hub composition', () => {
     await expect(page.locator('.seash-m')).toBeHidden()
     const desktop = page.locator('.seash-d')
     await expect(desktop).toBeVisible()
-    // The desktop title renders the same words one level down: the
-    // phone hero carries the page h1 and the prerender contract is
-    // one h1 per page.
-    await expect(desktop.locator('h2.c-title')).toContainText('What’s in Season')
+    // One h1 per breakpoint (P10e4b item 3, the P9b precedent):
+    // production's desktop hub title is an h1, while the phone hero
+    // keeps the /m h1 — the inactive variant is display:none.
+    await expect(desktop.locator('h1.c-title')).toContainText('What’s in Season')
     await expect(desktop.locator('.c-status__title')).toContainText(
       'The park is open — the picking is done',
     )

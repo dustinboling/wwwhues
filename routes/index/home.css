@@ -273,19 +273,13 @@
   gap: var(--space-150);
 }
 
+/* P10e4b item 0: the snapshot-provenance note is build provenance,
+ * not page copy — production's home carries it at NO width (desktop
+ * home text has no snapshot note). Same treatment as P10e4's
+ * .c-snapshot: the note stays in the static HTML for the content
+ * contract and the refresh logic is untouched; it never renders. */
 .home-status__snapshot {
-  margin: var(--space-200) 0 0;
-  font-family: var(--text-caption-face);
-  font-size: var(--text-caption-size);
-  color: var(--color-text-muted);
-}
-
-/* P10e2b: production's /m home carries no snapshot note — phone hides
- * it (HTML kept for desktop), desktop keeps it. */
-@media (max-width: 767px) {
-  .home-status__snapshot {
-    display: none;
-  }
+  display: none;
 }
 
 /* Sections. Spacing follows production per breakpoint (phone pt-12/

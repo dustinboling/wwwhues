@@ -266,6 +266,16 @@
   color: #43534a;
 }
 
+/* Desktop status badge (P10e4b item 3): production's desktop badge
+ * reads "Season status · {date}" in title case (the pill carries no
+ * uppercase — only the section eyebrows do). The DOM text already
+ * matches; the shared overline case would print it caps, so the
+ * transform stays off here. Letterspacing keeps the overline look;
+ * extracted text is what's checked. */
+.seash-d .c-status > .c-eyebrow {
+  text-transform: none;
+}
+
 /* Desktop catalog (P9, Q3): the seasons stack as production stacks
  * them (space-y-20), each panel followed by its groups inline. The
  * group head pairs the h4 with its gold when-line, as production. */

@@ -165,13 +165,15 @@ export default function Page(): JSX.Element {
 
       <div className="seash-d c-page">
         <section className="c-head" aria-labelledby="seasons-title">
-          {/* h2 under the phone h1: both variants prerender in one
-              document, so the desktop title steps one level down to
-              keep a single h1 (the P8 composition). Same id, class,
+          {/* One h1 per breakpoint (P10e4b item 3, the P9b precedent):
+              production's desktop hub title is an h1, so the desktop
+              variant keeps production's h1 while the phone hero keeps
+              the /m h1 — the inactive variant is display:none, so the
+              visible outline holds one h1 either way. Same id, class,
               and text, so the desktop rendering is unchanged. */}
-          <h2 id="seasons-title" className="c-title">
+          <h1 id="seasons-title" data-route-title className="c-title">
             {SEASONS_HERO.heading}
-          </h2>
+          </h1>
           {SEASONS_HERO.ledes.map((lede) => (
             <p key={lede.slice(0, 24)} className="c-lede">
               {lede}

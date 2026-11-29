@@ -111,6 +111,38 @@ body {
   }
 }
 
+/* Route chrome mode (P10e4b items 2+4): production has no DESKTOP
+ * edition of /help or /arcade — desktop visitors get the /m page
+ * (Shell2: fixed phone TopBar, tab bar, no footer) at full width. At
+ * and above 768px these routes wear the phone TopBar + tab bar
+ * instead of the desktop header + footer, matching production's
+ * opening text runs ("Skip to content Plan a visit …" into the page,
+ * tab labels at the close) and its compact heights. Below 768px the
+ * shared phone shell already matches, so every rule here is
+ * desktop-width only. display:none keeps one banner and one labelled
+ * navigation per breakpoint (no contentinfo anywhere — production's
+ * /m shell carries no footer on these pages). */
+@media (min-width: 768px) {
+  .hues-shell--chrome-m .hues-site-header,
+  .hues-shell--chrome-m .hues-site-footer--phone,
+  .hues-shell--chrome-m .hues-site-footer--desktop {
+    display: none;
+  }
+
+  .hues-shell--chrome-m .hues-topbar,
+  .hues-shell--chrome-m .hues-tabbar {
+    display: block;
+  }
+
+  /* The TopBar is fixed: with the sticky desktop header away, the
+   * main column needs the phone clearance back (production's pt-24
+   * carries 65px of shell plus the page's own 32px). The bottom
+   * reservation is global already (production's pb-28). */
+  .hues-shell--chrome-m .hues-shell__main {
+    padding-top: var(--shell-top-clearance);
+  }
+}
+
 /* Route chrome modes (P10d): production's admin pages have no /m
  * edition, and production shows no phone tab bar on them. The AdminShell
  * bar keeps the desktop h1 plus the sign-out account slot at every
