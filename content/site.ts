@@ -1,4 +1,5 @@
 import { tokens } from '@hues/tokens/tokens'
+import type { MenuBadgeKind } from '../renderer/menu-badge'
 
 // Site-wide facts for the hues.flowers SPA: metadata strings, the entity
 // graph, and the shell's link inventories. Copy ports from the Next.js
@@ -182,19 +183,21 @@ export const FOOTER_PHONE_DISPLAY = '+1 (458) 245-1323'
 // Sponsor directly above Volunteer. The glosses are production copy,
 // verbatim from src/app/m/TabBar.tsx MORE_LINKS (the port dropped them;
 // Dustin 2026-11-27): account stays gloss-free, the other five carry
-// their one-line note. The share row lands with the share affordance in
-// a later slice.
+// their one-line note. Each row carries its enamel MenuBadge kind, the
+// production badge mapping verbatim (Our Story takes the story disc,
+// Sponsor the give disc).
 export interface MoreSheetRow extends NavItem {
   note?: string
+  badge: MenuBadgeKind
 }
 
 export const MORE_SHEET_ROWS: MoreSheetRow[] = [
-  { href: '/account', label: 'My Hues Account' },
-  { href: '/dahlias', label: 'Dahlias', note: 'The collection, A to Z' },
-  { href: '/gather', label: 'Gather', note: 'Project days and RSVPs' },
-  { href: '/about', label: 'Our Story', note: 'How the park came to be' },
-  { href: '/sponsor', label: 'Sponsor', note: 'A bed, a tree, a bench — your name in the park' },
-  { href: '/volunteer', label: 'Volunteer', note: 'Lend a hand in the beds' },
+  { href: '/account', label: 'My Hues Account', badge: 'account' },
+  { href: '/dahlias', label: 'Dahlias', note: 'The collection, A to Z', badge: 'dahlias' },
+  { href: '/gather', label: 'Gather', note: 'Project days and RSVPs', badge: 'gather' },
+  { href: '/about', label: 'Our Story', note: 'How the park came to be', badge: 'story' },
+  { href: '/sponsor', label: 'Sponsor', note: 'A bed, a tree, a bench — your name in the park', badge: 'give' },
+  { href: '/volunteer', label: 'Volunteer', note: 'Lend a hand in the beds', badge: 'volunteer' },
 ]
 
 // Media-domain artwork keys for the shell (plan §1d). The R2 bucket

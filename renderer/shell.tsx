@@ -26,8 +26,10 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
 import { HuesScriptLogo } from './logo'
+import { MenuBadge } from './menu-badge'
 import { huesQueryClient, useHourBoundarySync } from './queries'
-import { InstagramIcon, MailIcon, TikTokIcon } from './social-icons'
+import { ShareButton } from './share-button'
+import { FacebookIcon, InstagramIcon, MailIcon, TikTokIcon } from './social-icons'
 import {
   CONTACT_PHONE_HREF,
   FOOTER_BUSINESS_NAME,
@@ -67,6 +69,20 @@ const SOCIAL_ICONS = {
   tiktok: TikTokIcon,
   mail: MailIcon,
 } as const
+
+// Round icon links at the foot of the More sheet — the share round
+// first (the ShareButton below), then the socials: production's
+// SHEET_SOCIALS verbatim (src/app/m/TabBar.tsx in huesflowers-live).
+const SHEET_SOCIALS: {
+  href: string
+  label: string
+  Icon: () => JSX.Element
+}[] = [
+  { href: 'https://instagram.com/huesflowers', label: 'Hues on Instagram', Icon: InstagramIcon },
+  { href: 'https://www.facebook.com/HuesFlowerFarm', label: 'Hues on Facebook', Icon: FacebookIcon },
+  { href: 'https://www.tiktok.com/@www.hues.flowers', label: 'Hues on TikTok', Icon: TikTokIcon },
+  { href: 'mailto:hello@hues.flowers', label: 'Email Hues', Icon: MailIcon },
+]
 
 // The account round is a real link to /account (never a click-handler
 // button — Bea §1.5(3)): the person glyph signed out, the account
@@ -201,6 +217,12 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   const [swApply, setSwApply] = useState<(() => void) | null>(null)
   const [offlineSince, setOfflineSince] = useState<number | null>(null)
   const art = tabArt()
+  const { state: accountState } = useAccount()
+  // The account row's note: production shows "Signed in as {first
+  // name}" when there's a session, nothing otherwise. Production
+  // fetches on open; the shell's session query already holds identity.
+  const accountNote =
+    accountState.status === 'in' ? `Signed in as ${accountState.visitor.name.split(' ')[0]}` : null
   // Hour-boundary sync for the live-data regions (Nadia §5 table):
   // mount + visibility return come from the query defaults.
   useHourBoundarySync()
@@ -408,18 +430,38 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
               onDismiss={() => setSwApply(null)}
             />
           )}
-          <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+          <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More at Hues" className="hues-sheet--more">
           <nav aria-label="More">
-            <ul>
+            <ul className="hues-sheet__menu">
               {MORE_SHEET_ROWS.map((item) => (
                 <li key={item.href}>
-                  <SheetRow href={item.href} current={item.href === urlPathname} note={item.note}>
+                  <SheetRow
+                    href={item.href}
+                    current={item.href === urlPathname}
+                    badge={<MenuBadge kind={item.badge} />}
+                    note={item.href === '/account' ? (accountNote ?? undefined) : item.note}
+                  >
                     {item.label}
                   </SheetRow>
                 </li>
               ))}
             </ul>
           </nav>
+          <div className="hues-sheet__socials">
+            <ShareButton />
+            {SHEET_SOCIALS.map(({ href, label, Icon }) => (
+              <a
+                key={href}
+                href={href}
+                aria-label={label}
+                title={label}
+                {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                className="hues-sheet__round"
+              >
+                <Icon />
+              </a>
+            ))}
+          </div>
           </Sheet>
         </>
       }
