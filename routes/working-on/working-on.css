@@ -1,0 +1,97 @@
+/* Working-on composition (P10e4c). Desktop restores production's
+ * src/app/working-on/page.tsx section spacing — the Container column
+ * (1024px content, 48px sides, 128px top), 80px section bands, the
+ * 32px grid tops with 24px gaps, the 40px timeline rhythm with 32px
+ * row rules, 20px plan titles, 18px card titles, and the 42rem prose
+ * measure — against which staging's shared rhythm stacks ~654px
+ * short. Phone keeps the shared rhythm untouched (the m-working-on
+ * pair passes; every rule below is desktop-width only). Copy, order,
+ * and the portrait treatment are unchanged. */
+
+@media (min-width: 768px) {
+  /* Container: 1024px content column, 48px sides, 128px top. Bottom
+   * keeps the shared 64px; production ends flush, but the height
+   * floor has ample room and the shared bottom stays put. */
+  .working-on.c-page {
+    max-width: 64rem;
+    padding: 8rem 3rem 4rem;
+  }
+
+  /* Prose measure: production max-w-2xl on the lede, plan bodies,
+   * and closing. */
+  .working-on .c-prose,
+  .working-on .c-timeline .c-note__body {
+    max-width: 42rem;
+  }
+
+  /* Hero: flush 48px title, the lede at mt-6/mt-4. */
+  .working-on .c-split .c-title {
+    margin-top: 0;
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .working-on .c-split .c-stack {
+    margin-top: 1.5rem;
+  }
+
+  .working-on .c-split .c-stack > * + * {
+    margin-top: 1rem;
+  }
+
+  /* Sections: 80px bands, 14px eyebrows, 30px titles at mt-2. */
+  .working-on .c-section {
+    margin-top: 5rem;
+  }
+
+  .working-on .c-eyebrow {
+    font-size: 0.875rem;
+  }
+
+  .working-on .c-section__title {
+    margin-top: 0.5rem;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  /* Cards: 32px grid tops, 24px gaps, 18px titles. The three-up grid
+   * opens at 768px as production's md: columns do. */
+  .working-on .c-grid--2,
+  .working-on .c-grid--3 {
+    margin-top: 2rem;
+    gap: 1.5rem;
+  }
+
+  .working-on .c-grid--3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .working-on .c-note__title {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+
+  /* Plan: 32px top, 40px entry gaps, 32px row rules, 20px titles. */
+  .working-on .c-timeline {
+    margin-top: 2rem;
+    gap: 2.5rem;
+  }
+
+  .working-on .c-timeline__row {
+    padding-top: 2rem;
+  }
+
+  .working-on .c-timeline .c-note__title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  /* Closing: production mt-12 with 16px paragraph rhythm. */
+  .working-on .c-closing--left {
+    margin-top: 3rem;
+  }
+
+  .working-on .c-closing--left > * + * {
+    margin-top: 1rem;
+  }
+}

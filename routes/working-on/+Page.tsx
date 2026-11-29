@@ -12,6 +12,7 @@ import {
   WORKING_ON_WHY,
 } from '../../content/working-on'
 import '../../renderer/content.css'
+import './working-on.css'
 
 function Eyebrow({ children }: { children: string }): JSX.Element {
   return <p className="c-eyebrow">{children}</p>
@@ -21,7 +22,7 @@ function Eyebrow({ children }: { children: string }): JSX.Element {
 // what's happening now, the calendared plan to May, and what it's for.
 export default function Page(): JSX.Element {
   return (
-    <div className="c-page">
+    <div className="c-page working-on">
       <div className="c-split">
         <figure className="c-portrait">
           <Image src={WORKING_ON_ART_KEY} alt={WORKING_ON_ART_ALT} slot="card" ratio="1/1" priority />

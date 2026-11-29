@@ -796,7 +796,10 @@ export default function Page(): JSX.Element {
             <Image src={SPONSOR_HERO.flourishKey} alt="" decorative slot="card" />
           </div>
           <p className="c-prose">{SPONSOR_HERO.intro}</p>
-          <Image src={SPONSOR_HERO.artKey} alt={SPONSOR_HERO.artAlt} slot="hero" ratio="21/9" priority />
+          {/* P10e4c: no ratio — production's plate is a fixed 180px
+              (the desktop CSS carries it); the 21/9 ratio stacked
+              ~150px tall at desktop width. */}
+          <Image src={SPONSOR_HERO.artKey} alt={SPONSOR_HERO.artAlt} slot="hero" priority />
         </section>
 
         <p className="c-snapshot">
