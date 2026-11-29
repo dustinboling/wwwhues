@@ -286,8 +286,8 @@ describe('desktop-chrome phone routes (P10c nursery precedent, P10e3)', () => {
   })
 })
 
-describe('m-chrome desktop routes (P10e4b items 2+4)', () => {
-  // Production has no DESKTOP edition of /help or /arcade:
+describe('m-chrome desktop routes (P10e4b items 2+4, P10e5b seasons)', () => {
+  // Production has no DESKTOP edition of /help, /arcade, or /season/*:
   // production's desktop presentation IS the /m page (Shell2 phone
   // chrome — fixed TopBar, tab bar, no footer) at full width. At and
   // above 768px staging shows the phone TopBar + tab bar instead of
@@ -302,6 +302,7 @@ describe('m-chrome desktop routes (P10e4b items 2+4)', () => {
     for (const route of ROUTES) {
       expect(shell).toContain(`pathname === '${route}'`)
     }
+    expect(shell).toContain("pathname.startsWith('/season/')")
     expect(shell).toContain("return 'hues-shell--chrome-m hues-shell--chrome-nofoot'")
   })
 

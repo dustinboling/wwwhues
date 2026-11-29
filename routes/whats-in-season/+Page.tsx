@@ -198,7 +198,12 @@ export default function Page(): JSX.Element {
           {/* Q3: the season doors stay (the panel link cards), and the
               full 40-flower catalog renders inline beneath them, as
               production's desktop hub does — season (h3) → group (h4)
-              → flower (h5), the production outline. */}
+              → flower (h5), the production outline. P10e5b:
+              production's panel carries no CTA — the points run
+              straight into the first group heading — so the desktop
+              CTA is gone; the panel link itself stays as the SPA's
+              door to the season page, and the phone cards keep
+              their CTA untouched. */}
           <div className="seasons-hubseasons">
             {SEASONS.map((season) => (
               <div key={season.slug} className="seasons-hubseason">
@@ -213,9 +218,8 @@ export default function Page(): JSX.Element {
                         src={season.artKey}
                         alt=""
                         decorative
-                        kind="plate"
-                        slot="plate"
-                        ratio="16/9"
+                        kind="photo"
+                        slot="card"
                       />
                       <span className="seasons-panel__when">{season.when}</span>
                     </span>
@@ -229,7 +233,6 @@ export default function Page(): JSX.Element {
                           </span>
                         ))}
                       </span>
-                      <span className="seasons-panel__cta">{SEASONS_YEAR.cta}</span>
                     </span>
                   </Link>
                 </article>

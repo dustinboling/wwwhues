@@ -2,7 +2,6 @@ import type { JSX } from 'react'
 import { Image, Link, PhoneHero } from '@hues/ui'
 import { usePageContext } from 'vike-react/usePageContext'
 import { NotFound } from '../../../content/NotFound'
-import { PARK_SIGNOFF } from '../../../content/site'
 import {
   SEASON_DAHLIAS_CARD,
   SEASON_DETAIL_FOOTER,
@@ -237,7 +236,11 @@ function SeasonDetail({ season }: { season: Season }): JSX.Element {
             {`Next: ${next.title} ›`}
           </Link>
         </nav>
-        <p className="seasons-signoff">{PARK_SIGNOFF}</p>
+        {/* No period (P10e5b): production has no desktop season
+            page — d-season-* compare against the /m page, whose
+            sign-off is printed without one — so the desktop variant
+            prints the same line. */}
+        <p className="seasons-signoff">{SEASON_PHONE_SIGNOFF}</p>
       </div>
     </div>
   )

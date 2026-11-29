@@ -101,6 +101,10 @@ describe('prerendered home HTML', () => {
     expect(text).toContain('From Eugene — about 20 minutes')
     expect(text).toContain('From Junction City — about 5 minutes')
     expect(text).toContain('it becomes River Road')
+    // h3, as production ranks them (P10e5b); the block is desktop-only
+    // CSS, so the phone outline is untouched.
+    expect(html).toContain('<h3 class="home-driving__title">From Eugene — about 20 minutes</h3>')
+    expect(html).toContain('<h3 class="home-driving__title">From Junction City — about 5 minutes</h3>')
   })
 
   it('carries the gather/sponsor/volunteer/music cards', () => {

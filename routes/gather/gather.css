@@ -239,6 +239,18 @@ a.gather-doorcard:active {
   color: #2e4438;
 }
 
+/* Desktop parity (P10e5b): production's desktop shell hides the
+ * shared PlayHub page sign-off (.d-app .p-signoff is display:none in
+ * src/styles/tailwind.css — the site footer already carries the
+ * line), so the desktop extraction runs from the volunteer-door CTA
+ * straight into the footer's FLORAL PARK opening. Below 768px the
+ * /m page shows the sign-off, so the phone keeps it. */
+@media (min-width: 768px) {
+  .gather-signoff {
+    display: none;
+  }
+}
+
 /* Empty state as production's compact packet article (p-5, display h2,
  * plain body) — the shared EmptyState's centered display hero runs
  * ~190px taller than the /m article. Production renders this same

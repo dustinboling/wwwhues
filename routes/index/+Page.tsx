@@ -421,7 +421,9 @@ export default function Page(): JSX.Element {
           <div className="home-driving">
             {VISIT_PACKET.driving.map((route) => (
               <div key={route.title}>
-                <h2 className="home-driving__title">{route.title}</h2>
+                {/* h3, as production renders it (P10e5b): the block is
+                    desktop-only CSS, so the phone outline is untouched. */}
+                <h3 className="home-driving__title">{route.title}</h3>
                 <ol className="home-driving__steps">
                   {route.steps.map((step) => (
                     <li key={step}>{step}</li>
