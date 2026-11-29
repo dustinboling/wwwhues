@@ -1,10 +1,17 @@
-/* Season detail composition (P8). Phone renders the
- * /m/season/[slug] order — hero band, group card art with its when
- * chip, flower cards stacked with edge-to-edge paintings (Q6), the
- * fall-only dahlias catalog card, and the closing nav. Desktop keeps
- * its Slice B composition untouched below. The -m and -d variants
- * toggle with display:none at the shell's 768px split, like the
- * TopBar/SiteHeader pair; production literals are cited inline. */
+/* Season detail composition (P8 phone, P10e5c single composition).
+ * One responsive composition at every width: production has no
+ * desktop season page — desktop visitors get the /m/season/[slug]
+ * page at full width — so the /m order renders everywhere: hero band,
+ * group card art with its when chip, flower cards stacked with
+ * edge-to-edge paintings (Q6), the fall-only dahlias catalog card,
+ * and the closing nav. Production literals are cited inline.
+ *
+ * Desktop height (P10e5c): the retired Slice B desktop variant laid
+ * its flowers in a 3-column grid and ran ~1,100–1,270px shorter than
+ * production's stacked list. Production's desktop rhythm IS the
+ * single-column stack (mt-5 space-y-4 below) at full container width,
+ * so the base rules below are the desktop presentation too — the
+ * ≥768px block carries only the closing tail production prints. */
 
 .seas-m {
   max-width: var(--container-outer-max);
@@ -14,15 +21,12 @@
   padding-bottom: 0;
 }
 
+/* Desktop closing (P10e5c): production's /m closing section is px-6
+ * pt-12 pb-2 — the phone composition ends flush (passing, untouched),
+ * so only the ≥768px presentation carries the 8px tail. */
 @media (min-width: 768px) {
-  .seas-m {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .seas-d {
-    display: none;
+  .seas-m__footer {
+    padding-bottom: 0.5rem;
   }
 }
 

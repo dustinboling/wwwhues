@@ -146,16 +146,10 @@
   padding: var(--space-400);
 }
 
-.seasons-plan__signoff,
-.seasons-signoff {
+.seasons-plan__signoff {
   font-family: var(--text-display-face);
   font-style: italic;
   color: var(--color-text-muted);
-}
-
-.seasons-signoff {
-  margin-top: var(--space-400);
-  text-align: center;
 }
 
 .seasons-plan__address,
@@ -227,39 +221,8 @@
   color: var(--color-text-muted);
 }
 
-.seasons-catalog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-100);
-  padding: var(--space-400);
-  border-radius: var(--radius-xl);
-  background: var(--color-text-strong);
-  color: var(--color-bg);
-  text-decoration: none;
-}
-
-.seasons-catalog .c-eyebrow {
-  color: var(--color-bg);
-}
-
-.seasons-catalog__title {
-  font-family: var(--text-display-face);
-  font-size: var(--text-h2-size);
-  line-height: var(--text-h2-leading);
-  font-weight: var(--text-display-weight);
-}
-
-.seasons-catalog__text {
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-leading);
-  opacity: 0.85;
-}
-
-.seasons-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-200) var(--space-400);
-  margin-top: var(--space-400);
-  font-weight: var(--text-h3-weight);
-}
+/* P10e5c: the season detail's Slice B desktop companions (the
+ * catalog card, closing footer, and sign-off rules) retired with the
+ * desktop variant — the detail renders the single /m composition at
+ * every width now. The flower grid above stays: the hub's desktop
+ * catalog still renders it. */

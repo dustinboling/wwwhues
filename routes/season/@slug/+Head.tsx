@@ -37,7 +37,10 @@ export default function Head(): JSX.Element {
       hero={
         lead === undefined
           ? undefined
-          : { src: lead.artKey, slot: 'plate', kind: 'plate' }
+          : // Cover fit (P10e5c): the single composition renders the
+            // group card art cropped edge-to-edge (Q6), so the preload
+            // carries the rendered URL.
+            { src: lead.artKey, slot: 'plate', kind: 'photo' }
       }
     />
   )
