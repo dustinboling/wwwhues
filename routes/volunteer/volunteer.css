@@ -143,11 +143,11 @@
   color: #55644f;
 }
 
+/* P10e4: the snapshot-provenance note is build provenance, not page
+ * copy — production carries it on no page at any width. The note stays
+ * in the static HTML for the content contract; it never renders. */
 .vol-snapshot {
-  margin: 0.75rem 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-text-muted);
+  display: none;
 }
 
 /* Task packets with the slot picker. */
