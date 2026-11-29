@@ -601,6 +601,12 @@ describe('prerendered /floral-park HTML — primary content', () => {
     expect(text).toContain('Get directions')
     expect(html).toContain('target="_blank"')
   })
+
+  it('wears the desktop chrome at phone widths (P10e3 — no /m page)', () => {
+    const { html } = page('floral-park')
+    // No /m page exists: phones get the desktop header and footer.
+    expect(html).toContain('hues-shell--chrome-desktop')
+  })
 })
 
 describe('prerendered /about HTML — primary content', () => {
@@ -782,6 +788,12 @@ describe('prerendered /working-on HTML — primary content', () => {
     expect(text).toContain('What’s in Season')
     expect(text).toContain('Hues Floral Park, A little world apart')
   })
+
+  it('wears the desktop chrome at phone widths (P10e3 — no /m page)', () => {
+    const { html } = page('working-on')
+    // No /m page exists: phones get the desktop header and footer.
+    expect(html).toContain('hues-shell--chrome-desktop')
+  })
 })
 
 describe('prerendered /nursery HTML — primary content', () => {
@@ -838,6 +850,12 @@ describe('prerendered /privacy HTML — primary content', () => {
     expect(text).toContain('call us at (458) 245-1323')
     expect(text).toContain('Hues Floral Park, A little world apart.')
   })
+
+  it('wears the desktop chrome at phone widths (P10e3 — no /m page)', () => {
+    const { html } = page('privacy')
+    // No /m page exists: phones get the desktop header and footer.
+    expect(html).toContain('hues-shell--chrome-desktop')
+  })
 })
 
 describe('prerendered /terms HTML — primary content', () => {
@@ -862,6 +880,12 @@ describe('prerendered /terms HTML — primary content', () => {
     expect(text).toContain('provided “as is.”')
     expect(text).toContain('laws of the State of Oregon')
     expect(text).toContain('Hues Floral Park, A little world apart.')
+  })
+
+  it('wears the desktop chrome at phone widths (P10e3 — no /m page)', () => {
+    const { html } = page('terms')
+    // No /m page exists: phones get the desktop header and footer.
+    expect(html).toContain('hues-shell--chrome-desktop')
   })
 })
 

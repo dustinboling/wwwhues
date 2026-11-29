@@ -112,11 +112,14 @@ function RouteAnnouncer(): null {
   return null
 }
 
-// Route chrome modes (P10c, P10d, P10e1, P10e2b): most routes wear the
-// unified shell — TopBar + phone footer below 768px, SiteHeader +
-// desktop footer above. Four routes match production's own chrome
-// instead: /nursery has no /m page, so phones get production's desktop
-// header and footer; /about's phone telling carries the story's own
+// Route chrome modes (P10c, P10d, P10e1, P10e2b, P10e3): most routes
+// wear the unified shell — TopBar + phone footer below 768px,
+// SiteHeader + desktop footer above. Eight routes match production's
+// own chrome instead: /nursery has no /m page, so phones get
+// production's desktop header and footer (P10c); P10e3 extends that
+// mode to /terms, /privacy, /working-on, and /floral-park, which
+// likewise have no /m edition — production's phone presentation IS
+// the desktop page. /about's phone telling carries the story's own
 // tagline footer, so the shell's phone footer stays away. The admin
 // pages likewise have no /m edition and production shows no phone tab
 // bar on them: /volunteer/admin wears the desktop header + footer
@@ -132,7 +135,14 @@ function RouteAnnouncer(): null {
 // they join chrome-nofoot; home keeps its footer. Prerender-safe:
 // urlPathname is known at build time.
 function chromeClassFor(pathname: string): string | undefined {
-  if (pathname === '/nursery') return 'hues-shell--chrome-desktop'
+  if (
+    pathname === '/nursery' ||
+    pathname === '/terms' ||
+    pathname === '/privacy' ||
+    pathname === '/working-on' ||
+    pathname === '/floral-park'
+  )
+    return 'hues-shell--chrome-desktop'
   if (pathname === '/about') return 'hues-shell--chrome-story'
   if (pathname === '/volunteer/admin') return 'hues-shell--chrome-desktop hues-shell--chrome-admin'
   if (pathname === '/arcade/admin') return 'hues-shell--chrome-bare'

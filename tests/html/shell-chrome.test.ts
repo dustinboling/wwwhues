@@ -224,6 +224,68 @@ describe('More sheet items with glosses (phone)', () => {
   })
 })
 
+describe('desktop-chrome phone routes (P10c nursery precedent, P10e3)', () => {
+  // Production has no /m edition of /nursery (P10c) or of /terms,
+  // /privacy, /working-on, /floral-park (P10e3): production's phone
+  // presentation IS the desktop page. Below 768px staging shows the
+  // desktop header + footer instead of the phone pair; the tab bar
+  // stays (fixed, app navigation — m-nursery passes fully with it).
+  // display:none keeps each breakpoint at exactly one banner and one
+  // contentinfo landmark, the P10c rule.
+  const ROUTES = [
+    '/nursery',
+    '/terms',
+    '/privacy',
+    '/working-on',
+    '/floral-park',
+  ]
+
+  it('maps the no-/m routes to the desktop chrome mode', () => {
+    const shell = readSourceFile('renderer/shell.tsx')
+    for (const route of ROUTES) {
+      expect(shell).toContain(`pathname === '${route}'`)
+    }
+    expect(shell).toContain("return 'hues-shell--chrome-desktop'")
+  })
+
+  it('swaps the phone pair for the desktop pair below 768px, keeping the tab bar', () => {
+    const css = readSourceFile('renderer/app.css')
+    // Phone chrome away, desktop chrome shown.
+    for (const frame of ['hues-topbar', 'hues-site-footer--phone']) {
+      expect(css).toContain(`.hues-shell--chrome-desktop .${frame}`)
+    }
+    for (const frame of ['hues-site-header', 'hues-site-footer--desktop']) {
+      expect(css).toContain(`.hues-shell--chrome-desktop .${frame}`)
+    }
+    // The sticky desktop header needs no fixed-bar clearance.
+    expect(css).toContain('.hues-shell--chrome-desktop .hues-shell__main')
+    // Production's own responsive gates (src/components/Header.tsx):
+    // the Plan pill hides below 768px, the lockup below 420px.
+    expect(css).toContain('.hues-shell--chrome-desktop .hues-site-header__plan')
+    expect(css).toContain(
+      '.hues-shell--chrome-desktop .hues-site-header__lockup',
+    )
+    // The tab bar stays: no chrome-desktop rule touches it.
+    expect(css).not.toContain('.hues-shell--chrome-desktop .hues-tabbar')
+  })
+
+  it('keeps the mode switch phone-width only, so desktop rendering is unchanged', () => {
+    // d-floral-park passes today: the desktop pair must render exactly
+    // as before. Every chrome-desktop selector lives inside a max-width
+    // block — base rules and min-width blocks carry none.
+    const css = readSourceFile('renderer/app.css')
+    const blocks = css.split('@media')
+    expect(blocks[0]).not.toContain('chrome-desktop')
+    for (const block of blocks.slice(1)) {
+      if (/^\s*\(min-width/.test(block)) {
+        expect(block).not.toContain('chrome-desktop')
+      }
+    }
+    expect(css).toContain('@media (max-width: 767px)')
+    expect(css).toContain('@media (max-width: 419px)')
+  })
+})
+
 describe('admin phone chrome (P10d)', () => {
   // Production's admin pages have no /m edition and show no phone tab
   // bar: /volunteer/admin wears the desktop header + footer without the
