@@ -8,9 +8,6 @@
       "text-runs",
       "heading-outline"
     ],
-    "d-season-fall": [
-      "height-ratio"
-    ],
     "m-dahlias": [
       "text-runs"
     ],
@@ -22,13 +19,6 @@
       "height-ratio",
       "text-runs",
       "heading-outline"
-    ],
-    "d-season-spring": [
-      "height-ratio"
-    ],
-    "d-account": [
-      "height-ratio",
-      "text-runs"
     ]
   }
 }
