@@ -44,14 +44,6 @@
     "d-working-on": [
       "height-ratio"
     ],
-    "m-404": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "m-account": [
-      "height-ratio",
-      "text-runs"
-    ],
     "m-arcade": [
       "height-ratio",
       "text-runs"
@@ -60,14 +52,6 @@
       "text-runs"
     ],
     "m-floral-park": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "m-gather": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "m-help": [
       "height-ratio",
       "text-runs"
     ],
@@ -97,14 +81,6 @@
       "text-runs"
     ],
     "m-terms": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "m-visit": [
-      "heading-outline",
-      "height-ratio"
-    ],
-    "m-volunteer": [
       "height-ratio",
       "text-runs"
     ],
