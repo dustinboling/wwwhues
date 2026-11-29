@@ -148,3 +148,12 @@ a.help-card {
   font-style: italic;
   color: #2e4438;
 }
+
+/* Phone parity (P10e1): production's /m/help ends at the sign-off —
+ * the shell reservation below it is production's own pb-28, so the
+ * page column carries no bottom pad of its own below 768px. */
+@media (max-width: 767px) {
+  .help.c-page {
+    padding-bottom: 0;
+  }
+}

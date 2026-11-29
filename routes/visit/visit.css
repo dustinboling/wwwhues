@@ -176,58 +176,13 @@ a.visit-m__fact:active {
   color: #f7f1de;
 }
 
-/* Desktop-only sections stay in the HTML behind closed disclosures (Q1). */
-
-.visit-m__more {
-  margin-top: 1.5rem;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.visit-m__details {
-  border-radius: 1.5rem;
-  background-color: var(--color-surface);
-  border: 1px solid #e0d5b8;
-}
-
-.visit-m__summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem;
-  cursor: pointer;
-  font-family: var(--text-display-face);
-  font-size: 19px;
-  font-weight: 560;
-  color: var(--color-text-strong);
-  list-style: none;
-}
-
-.visit-m__summary::-webkit-details-marker {
-  display: none;
-}
-
-.visit-m__summary::after {
-  content: "+";
-  flex: none;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--color-accent-ink);
-}
-
-.visit-m__details[open] .visit-m__summary::after {
-  content: "–";
-}
-
-.visit-m__detailbody {
-  padding: 0 1.25rem 1.25rem;
-}
-
-.visit-m__detailbody .c-faq__question {
-  margin-top: 1rem;
-}
-
-.visit-m__detailbody .c-faq__question:first-child {
-  margin-top: 0;
+/* Phone parity (P10e1): production's /m/visit ends at the install card —
+ * the shell reservation below it is production's own pb-28, so the phone
+ * column carries no bottom pad of its own. (The desktop-only FAQ +
+ * driving disclosures that lived here are gone: production has no such
+ * section, and their fourteen closed-details h3s read as empty headings.) */
+@media (max-width: 767px) {
+  .visit-m {
+    padding-bottom: 0;
+  }
 }

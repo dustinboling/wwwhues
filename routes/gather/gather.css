@@ -238,3 +238,42 @@ a.gather-doorcard:active {
   font-style: italic;
   color: #2e4438;
 }
+
+/* Empty state as production's compact packet article (p-5, display h2,
+ * plain body) — the shared EmptyState's centered display hero runs
+ * ~190px taller than the /m article. Production renders this same
+ * article at both widths, so the swap is unscoped. */
+.gather-empty {
+  padding: 1.25rem;
+}
+
+.gather-emptytitle {
+  margin: 0;
+  font-family: var(--text-display-face);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 560;
+  color: #2e4438;
+}
+
+.gather-emptybody {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: #55644f;
+}
+
+/* Phone parity (P10e1): production's /m/gather has no snapshot note
+ * (it would split the intro-to-empty-state text junction) and no
+ * bottom pad of its own (the shell reservation is production's pb-28).
+ * The note stays in the static HTML for the content contract; below
+ * 768px it hides and the page bottom meets the reservation. */
+@media (max-width: 767px) {
+  .gather .c-snapshot {
+    display: none;
+  }
+
+  .gather.c-page {
+    padding-bottom: 0;
+  }
+}
