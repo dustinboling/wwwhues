@@ -190,10 +190,16 @@ export default function Page(): JSX.Element {
             </div>
           </section>
 
-          <section className="c-section" aria-labelledby="stay-tuned">
+          <section className="c-section music-staytuned" aria-labelledby="stay-tuned">
             <Eyebrow>{MUSIC_STAY_TUNED.eyebrow}</Eyebrow>
+            {/* Dual-text single h2 (P10e2b): production prints "Stay
+                tuned!" on /m and "Stay Tuned!" on desktop — one span
+                per breakpoint, the inactive span display:none, so the
+                visible heading text matches production at both widths
+                and the desktop outline is untouched. */}
             <h2 id="stay-tuned" className="c-section__title">
-              {MUSIC_STAY_TUNED.heading}
+              <span className="music-staytuned__m">{MUSIC_STAY_TUNED.headingPhone}</span>
+              <span className="music-staytuned__d">{MUSIC_STAY_TUNED.heading}</span>
             </h2>
             <p className="c-lede c-lede--left">{MUSIC_STAY_TUNED.body}</p>
           </section>
@@ -202,6 +208,13 @@ export default function Page(): JSX.Element {
             <div className="music-signoff hues-packet-card">
               <p className="c-lede c-lede--left">{MUSIC_SIGNOFF.body}</p>
               <p className="music-signoff__park">{PARK_SIGNOFF}</p>
+            </div>
+            {/* Plain phone signoff (P10e2b): production's /m signoff is
+                bare text, not a packet — phone renders this variant,
+                desktop the packet above. */}
+            <div className="music-signoff-m">
+              <p className="music-signoff-m__body">{MUSIC_SIGNOFF.body}</p>
+              <p className="music-signoff-m__park">{PARK_SIGNOFF}</p>
             </div>
           </section>
         </div>

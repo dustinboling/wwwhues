@@ -188,3 +188,114 @@
   font-weight: var(--text-h3-weight);
   color: var(--color-text-strong);
 }
+
+/* Stay Tuned dual text (P10e2b): one h2, one span per breakpoint —
+ * the inactive span is display:none, like the TopBar/SiteHeader
+ * pair, so the visible heading text matches production ("Stay
+ * tuned!" phone, "Stay Tuned!" desktop) and d-music is untouched. */
+@media (max-width: 767px) {
+  .music-staytuned__d {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .music-staytuned__m {
+    display: none;
+  }
+}
+
+/* Plain phone signoff (P10e2b): production's /m signoff is bare text
+ * (14px body, mt-3 19px italic park line) — the packet shows on
+ * desktop only. */
+.music-signoff-m__body {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: #43534a;
+}
+
+.music-signoff-m__park {
+  margin: 0.75rem 0 0;
+  font-family: var(--text-display-face);
+  font-size: 19px;
+  font-style: italic;
+  color: var(--color-text-strong);
+}
+
+@media (max-width: 767px) {
+  .music-signoff {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .music-signoff-m {
+    display: none;
+  }
+}
+
+/* Phone spacing (P10e2b): production's /m music body — px-5 pt-6
+ * page with the pb-2 signoff close (the /m shell has no footer here,
+ * item 2); the p-6 Sound packet with mt-4 heading, mt-2 copy, mt-3
+ * tagline; the mt-5 set stack at space-y-5; p-6 set cards with mt-1
+ * notes, mt-2 song lists, py-3 rows at gap-3; the pt-10 Stay Tuned
+ * section. Phone-scoped; d-music keeps the shared rhythm. */
+@media (max-width: 767px) {
+  .music > .c-page {
+    padding-bottom: 0.5rem;
+  }
+
+  .music-sound {
+    padding: 1.5rem;
+  }
+
+  .music-sound__badge {
+    padding: 0.375rem 0.75rem;
+  }
+
+  .music-sound .c-section__title {
+    margin-top: 1rem;
+  }
+
+  .music-sound .c-lede {
+    margin-top: 0.5rem;
+  }
+
+  .music-sound__tagline {
+    margin-top: 0.75rem;
+  }
+
+  .music-sets {
+    margin-top: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .music-set {
+    padding: 1.5rem;
+  }
+
+  .music-set__note {
+    margin-top: 0.25rem;
+  }
+
+  .music-set__songs {
+    margin-top: 0.5rem;
+  }
+
+  .music-row {
+    padding: 0.75rem 0;
+  }
+
+  .music-row__line {
+    gap: 0.75rem;
+  }
+
+  .music-progress {
+    padding-left: calc(var(--shell-target-min) + var(--space-150));
+  }
+
+  .music-staytuned {
+    margin-top: 2.5rem;
+  }
+}

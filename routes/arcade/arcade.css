@@ -46,3 +46,128 @@
     0 0 0 2px #f7f1de,
     3px 3px 0 0 rgba(0, 0, 0, 0.35);
 }
+
+/* Production badges print uppercase ("MATCH-3"); the content keeps its
+ * casing and the case is presentation only. */
+.arcade .c-badge {
+  text-transform: uppercase;
+}
+
+/* Phone rhythm (P10e2b): production's /m arcade (PlayHub) — px-5
+ * sides, pt-24 top (the shell carries 65px of it, the page the
+ * remaining 32px), no bottom pad (the /m shell has no footer here,
+ * item 2); the hero packet at p-3 with the px-2 pt-4 pb-2 text block,
+ * mt-1 title and tagline, mt-2 lede; the mt-10 games section; mt-4
+ * cards with mt-2 names, mt-1 text, mt-3 play pills; the pt-10
+ * signoff. Phone-scoped; desktop keeps the shared rhythm. */
+@media (max-width: 767px) {
+  .arcade {
+    padding: var(--space-400) 1.25rem 0;
+  }
+
+  .arcade .c-packet {
+    margin-top: 0;
+    padding: 0.75rem;
+  }
+
+  .arcade .c-head {
+    padding: 1rem 0.5rem 0.5rem;
+  }
+
+  .arcade .c-eyebrow {
+    font-size: 11px;
+  }
+
+  .arcade .c-head .c-eyebrow {
+    letter-spacing: 0.3em;
+  }
+
+  .arcade-games__head .c-eyebrow {
+    letter-spacing: 0.22em;
+  }
+
+  .arcade .c-title {
+    margin-top: var(--space-050);
+  }
+
+  .arcade .c-tagline {
+    margin-top: var(--space-050);
+    font-size: 17px;
+  }
+
+  .arcade .c-head .c-lede {
+    margin-top: var(--space-100);
+    font-size: 15px;
+  }
+
+  .arcade .c-section {
+    margin-top: var(--space-500);
+  }
+
+  .arcade-games__head {
+    gap: var(--space-150);
+  }
+
+  .arcade .c-section__title {
+    margin-top: var(--space-050);
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .arcade-games__head .c-lede {
+    margin-top: var(--space-050);
+    font-size: 15px;
+  }
+
+  .arcade .c-stack {
+    margin-top: var(--space-200);
+  }
+
+  .arcade .c-stack > * + * {
+    margin-top: var(--space-200);
+  }
+
+  .arcade .c-game--featured {
+    padding-top: 1.5rem;
+  }
+
+  .arcade .c-game__vs {
+    right: 1.25rem;
+  }
+
+  .arcade .c-game__link {
+    gap: 0;
+  }
+
+  .arcade .c-badge {
+    margin-top: 0;
+  }
+
+  .arcade .c-game__name {
+    margin-top: var(--space-100);
+  }
+
+  .arcade .c-game__text {
+    margin-top: var(--space-050);
+  }
+
+  .arcade .c-game__link .hues-button {
+    margin-top: var(--space-150);
+    justify-self: start;
+  }
+
+  .arcade .c-note__title {
+    font-size: 20px;
+  }
+
+  .arcade .c-note__body {
+    margin-top: var(--space-050);
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-leading);
+  }
+
+  .arcade .c-signoff {
+    margin-top: var(--space-500);
+    font-size: 17px;
+  }
+}

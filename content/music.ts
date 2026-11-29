@@ -118,6 +118,9 @@ export const SOUND_OF_HUES = {
 export const MUSIC_STAY_TUNED = {
   eyebrow: 'Songs from the Park',
   heading: 'Stay Tuned!',
+  // Production's /m page prints the sentence-case variant ("Stay
+  // tuned!") — the one h2 carries both, one span per breakpoint.
+  headingPhone: 'Stay tuned!',
   body: 'More music is always growing here — new songs for the seasons as they come, from the first spring beds to the dahlia peak and beyond. Check back as the year turns.',
 }
 

@@ -1403,7 +1403,12 @@ describe('prerendered /music HTML — primary content', () => {
         expect(html).toContain(`aria-label="Play ${track.title}"`)
       }
     }
+    // Dual-text single h2 (P10e2b): the /m sentence case and the
+    // desktop title case ride in one h2, one span per breakpoint.
     expect(text).toContain('Stay Tuned!')
+    expect(text).toContain('Stay tuned!')
+    expect(html).toContain('music-staytuned__m')
+    expect(html).toContain('music-staytuned__d')
     expect(text).toContain('Check back as the year turns')
     expect(text).toContain('let the music keep a little of it with you')
     expect(text).toContain('Hues Floral Park, A little world apart.')

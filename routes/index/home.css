@@ -241,6 +241,22 @@
   color: var(--color-text-strong);
 }
 
+/* Dual-level status headline (P10e2b): the h1 shows at phone width
+ * (production's /m outline), the h2 at desktop (under the hero h1);
+ * the inactive level is display:none, so each breakpoint exposes one
+ * h1. Identical styling — the swap changes no pixel. */
+@media (max-width: 767px) {
+  .home-status__headline--d {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-status__headline--m {
+    display: none;
+  }
+}
+
 .home-status__detail {
   margin: var(--space-200) auto 0;
   max-width: 44rem;
@@ -262,6 +278,14 @@
   font-family: var(--text-caption-face);
   font-size: var(--text-caption-size);
   color: var(--color-text-muted);
+}
+
+/* P10e2b: production's /m home carries no snapshot note — phone hides
+ * it (HTML kept for desktop), desktop keeps it. */
+@media (max-width: 767px) {
+  .home-status__snapshot {
+    display: none;
+  }
 }
 
 /* Sections. Spacing follows production per breakpoint (phone pt-12/

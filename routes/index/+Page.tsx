@@ -55,10 +55,13 @@ export default function Page(): JSX.Element {
   return (
     <div className="home">
       <section className="home-masthead">
-        <h1 data-route-title className="home-masthead__brand">
+        {/* Brand block, not a heading (P10e2b): production's /m
+            masthead carries no h1 — the status packet below holds the
+            page h1 at phone width. */}
+        <p className="home-masthead__brand">
           <HuesScriptLogo className="home-masthead__logo" />
           <span className="home-masthead__park">{MASTHEAD.park}</span>
-        </h1>
+        </p>
         <p className="home-masthead__tagline">{MASTHEAD.tagline}</p>
         <div className="home-masthead__rule" aria-hidden="true">
           <i />
@@ -108,7 +111,16 @@ export default function Page(): JSX.Element {
 
       <section className="home-status hues-packet-card" aria-label="Season status">
         <Eyebrow>{`${SEASON_STATUS.eyebrow} · ${buildDate}`}</Eyebrow>
-        <h2 className="home-status__headline">{SEASON_STATUS.headline}</h2>
+        {/* Dual-level status headline (P10e2b): production's /m home
+            holds its page h1 here, while desktop keeps the h2 under
+            the hero h1 — one shows per breakpoint, so the visible
+            outline matches production at both widths. */}
+        <h1 data-route-title className="home-status__headline home-status__headline--m">
+          {SEASON_STATUS.headline}
+        </h1>
+        <h2 className="home-status__headline home-status__headline--d">
+          {SEASON_STATUS.headline}
+        </h2>
         <p className="home-status__detail">{SEASON_STATUS.detail}</p>
         <div className="home-status__ctas">
           <Link
