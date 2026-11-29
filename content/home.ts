@@ -154,8 +154,8 @@ export const VISIT_PACKET = {
   ],
   ucut: { href: '/how-u-cut-works', label: 'First time cutting your own? See how U-Cut works ›' },
   // Preserved pending Decision C (desktop-only content, carried word for
-  // word). Ranked h2, not the source's h3: the source skips a level and
-  // the SPA keeps a clean heading order.
+  // word). Ranked h3, as the source ranks it (P10e5b): production's
+  // outline carries these at h3 and parity matches production exactly.
   driving: [
     {
       title: 'From Eugene — about 20 minutes',

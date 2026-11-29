@@ -111,17 +111,18 @@ body {
   }
 }
 
-/* Route chrome mode (P10e4b items 2+4): production has no DESKTOP
- * edition of /help or /arcade — desktop visitors get the /m page
- * (Shell2: fixed phone TopBar, tab bar, no footer) at full width. At
- * and above 768px these routes wear the phone TopBar + tab bar
- * instead of the desktop header + footer, matching production's
- * opening text runs ("Skip to content Plan a visit …" into the page,
- * tab labels at the close) and its compact heights. Below 768px the
- * shared phone shell already matches, so every rule here is
- * desktop-width only. display:none keeps one banner and one labelled
- * navigation per breakpoint (no contentinfo anywhere — production's
- * /m shell carries no footer on these pages). */
+/* Route chrome mode (P10e4b items 2+4, P10e5b seasons): production
+ * has no DESKTOP edition of /help, /arcade, or /season/* — desktop
+ * visitors get the /m page (Shell2: fixed phone TopBar, tab bar, no
+ * footer) at full width. At and above 768px these routes wear the
+ * phone TopBar + tab bar instead of the desktop header + footer,
+ * matching production's opening text runs ("Skip to content Plan a
+ * visit …" into the page, tab labels at the close) and its compact
+ * heights. Below 768px the shared phone shell already matches, so
+ * every rule here is desktop-width only. display:none keeps one
+ * banner and one labelled navigation per breakpoint (no contentinfo
+ * anywhere — production's /m shell carries no footer on these
+ * pages). */
 @media (min-width: 768px) {
   .hues-shell--chrome-m .hues-site-header,
   .hues-shell--chrome-m .hues-site-footer--phone,

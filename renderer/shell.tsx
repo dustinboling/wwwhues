@@ -139,7 +139,11 @@ function RouteAnnouncer(): null {
 // desktop widths these routes wear the phone TopBar + tab bar instead
 // of the desktop header + footer (chrome-m, desktop-width only —
 // their phone presentation is the shared phone shell, unchanged).
-// Prerender-safe: urlPathname is known at build time.
+// P10e5b: /season/* joins chrome-m — production likewise serves the
+// /m season detail at every width, so the desktop extraction opens
+// with the TopBar's "Plan a visit" pill and closes with the tab
+// labels, as production's does. Prerender-safe: urlPathname is known
+// at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (
     pathname === '/nursery' ||
@@ -152,7 +156,7 @@ function chromeClassFor(pathname: string): string | undefined {
   if (pathname === '/about') return 'hues-shell--chrome-story'
   if (pathname === '/volunteer/admin') return 'hues-shell--chrome-desktop hues-shell--chrome-admin'
   if (pathname === '/arcade/admin') return 'hues-shell--chrome-bare'
-  if (pathname === '/help' || pathname === '/arcade')
+  if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/'))
     return 'hues-shell--chrome-m hues-shell--chrome-nofoot'
   if (
     pathname === '/gather' ||
@@ -161,8 +165,7 @@ function chromeClassFor(pathname: string): string | undefined {
     pathname === '/visit' ||
     pathname === '/music' ||
     pathname === '/sponsor' ||
-    pathname === '/whats-in-season' ||
-    pathname.startsWith('/season/')
+    pathname === '/whats-in-season'
   )
     return 'hues-shell--chrome-nofoot'
   return undefined

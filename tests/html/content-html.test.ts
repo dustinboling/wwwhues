@@ -973,6 +973,16 @@ describe('prerendered /gather HTML — primary content', () => {
     expect(text).toContain('Hues Floral Park, A little world apart.')
   })
 
+  it('stands the page sign-off down at desktop widths — the footer carries the line', () => {
+    // Production's desktop shell hides the shared PlayHub sign-off
+    // (.d-app .p-signoff is display:none): the desktop extraction runs
+    // from the volunteer-door CTA into the footer's FLORAL PARK opening.
+    const css = readSourceFile('routes/gather/gather.css')
+    const desktop = css.split('@media (min-width: 768px)')[1] ?? ''
+    expect(desktop).toContain('.gather-signoff')
+    expect(desktop).toContain('display: none')
+  })
+
   it('renders the snapshot events with their RSVP entries, or the honest empty state', () => {
     const { html, text } = page('gather')
     const { events } = playSnapshot().data
@@ -1324,6 +1334,10 @@ describe('prerendered /whats-in-season HTML — primary content', () => {
       }
     }
     expect(text).toContain('Meet the flowers ›')
+    // Production's desktop panel carries no CTA (P10e5b): the points
+    // run straight into the first group heading. The text above comes
+    // from the phone chapter cards, which keep theirs.
+    expect(html).not.toContain('seasons-panel__cta')
   })
 
   it('carries the working-on list and the plan-your-visit close', () => {
@@ -1397,8 +1411,17 @@ describe('prerendered /season/spring HTML — primary content', () => {
     expect(html).toContain('href="/season/summer"')
     expect(text).toContain('Next: Summer ›')
     expect(text).toContain('Hues Floral Park, A little world apart.')
+    // The desktop sign-off drops the period (P10e5b): production has
+    // no desktop season page, so d-season-* compare against the /m
+    // page, which prints the line without one.
+    expect(html).toContain('<p class="seasons-signoff">Hues Floral Park, A little world apart</p>')
     const blocks = jsonLdBlocks(html) as GraphBlock[]
     expect(blocks.filter((block) => block['@type'] !== undefined && block['@graph'] === undefined)).toHaveLength(0)
+  })
+
+  it('wears the m chrome mode — production has no desktop season pages', () => {
+    const { html } = page('season/spring')
+    expect(html).toContain('hues-shell--chrome-m')
   })
 
   it('carries the phone /m composition: hero band, stacked cards, sign-off', () => {

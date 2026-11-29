@@ -276,7 +276,7 @@ export const SEASONS_PHONE_WORKING_ON = {
   intro: 'Mother’s Day color, May’s main attractions, and a fragrant welcome — sweet peas at the entrance, so the first thing the park gives you is a scent. Here’s the work underneath it, happening now:',
 }
 
-// Phone detail sign-off, as printed on /m (no trailing period — the
-// desktop detail keeps PARK_SIGNOFF with its period, like the
-// footers).
+// Season detail sign-off, as printed on /m (no trailing period).
+// The desktop variant prints the same line (P10e5b): production has
+// no desktop season page, so d-season-* compare against the /m page.
 export const SEASON_PHONE_SIGNOFF = 'Hues Floral Park, A little world apart'
