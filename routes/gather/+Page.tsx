@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
-import { EmptyState, Image, Link, PacketCard, StaleLabel } from '@hues/ui'
+import { Image, Link, PacketCard, StaleLabel } from '@hues/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { parkTodayLabel } from '../../content/park-date'
 import { formatEventDate, formatPrice, type PlayEvent, type PlaySnapshot } from '../../content/play'
@@ -300,7 +300,10 @@ export default function Page(): JSX.Element {
 
       <section aria-label="Upcoming project events" className="gather-list">
         {events.length === 0 ? (
-          <EmptyState variant="gather-none" title={GATHER_EMPTY.heading} body={GATHER_EMPTY.body} />
+          <PacketCard title="" radius="xl" className="gather-empty">
+            <h2 className="gather-emptytitle">{GATHER_EMPTY.heading}</h2>
+            <p className="gather-emptybody">{GATHER_EMPTY.body}</p>
+          </PacketCard>
         ) : (
           events.map((event) => <EventCard key={event.id} event={event} />)
         )}

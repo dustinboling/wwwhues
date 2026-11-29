@@ -89,6 +89,27 @@ body {
   }
 }
 
+/* Route chrome mode (P10e1): production's inner /m pages carry no
+ * footer — the page content ends and the tab bar follows (only /m
+ * home has the phone footer). Below 768px the shell's phone footer
+ * stays away on these routes, matching production's endings exactly
+ * in height and in the closing text runs. The 404 rule keys off the
+ * rendered NotFound instead of the path, so every unknown URL — and
+ * every in-place season 404 — matches too. Desktop footers untouched.
+ * Production's account panel also carries no "(required)" markers, so
+ * the shared field marker stays away on these routes at phone width
+ * (the P10d admin precedent); the required attributes are untouched. */
+@media (max-width: 767px) {
+  .hues-shell--chrome-nofoot .hues-site-footer--phone,
+  .hues-shell:has(.hues-notfound) .hues-site-footer--phone {
+    display: none;
+  }
+
+  .hues-shell--chrome-nofoot .hues-field__required {
+    display: none;
+  }
+}
+
 /* Route chrome modes (P10d): production's admin pages have no /m
  * edition, and production shows no phone tab bar on them. The AdminShell
  * bar keeps the desktop h1 plus the sign-out account slot at every
@@ -245,9 +266,10 @@ a.hues-account-button {
 }
 
 @media (max-width: 767px) {
-  /* Phone rhythm: production px-5 pt-10. */
+  /* Phone rhythm: production px-5 pt-10, no bottom pad of its own
+   * (the shell reservation below is production's pb-28). */
   .hues-notfound {
-    padding: 2.5rem 1.25rem;
+    padding: 2.5rem 1.25rem 0;
   }
 
   .hues-notfound-d {

@@ -51,8 +51,10 @@ function FactBody({
 // Visit (/visit): per-breakpoint composition (P7 phone, P9d desktop
 // heading repair). Phone renders the /m/visit order — the photo hero,
 // Maps/Call pills, the 13 fact cards, the How U-Cut door, and the Take
-// Hues With You install card — with the desktop-only FAQ and driving
-// directions behind closed disclosures (Q1). Desktop keeps its Slice B
+// Hues With You install card — and ends there, as production does (the
+// Q1 FAQ/driving disclosures are gone in P10e1: production has no such
+// section, and their fourteen closed-details h3s read as empty
+// headings). Desktop keeps its Slice B
 // composition with its h1 title, as production renders it: hero, fact
 // grid, driving directions, FAQ (mirrored in FAQPage JSON-LD from the
 // same source), and next-step cards. The two variants share no ids;
@@ -139,37 +141,6 @@ export default function Page(): JSX.Element {
             </div>
           </section>
 
-          <div className="visit-m__more">
-            <details className="visit-m__details">
-              <summary className="visit-m__summary">Questions, answered</summary>
-              <div className="visit-m__detailbody">
-                {VISIT_FAQS.map((faq) => (
-                  <div key={faq.question}>
-                    <h3 className="c-faq__question">{faq.question}</h3>
-                    <p className="c-faq__answer">{faq.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </details>
-            <details className="visit-m__details">
-              <summary className="visit-m__summary">Driving directions</summary>
-              <div className="visit-m__detailbody">
-                {VISIT_DRIVING.map((route) => (
-                  <div key={route.title}>
-                    <h3 className="c-faq__question">{route.title}</h3>
-                    <ol className="c-steps">
-                      {route.steps.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
-                    </ol>
-                    <Link href={route.link.href} context="prose">
-                      {route.link.label}
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </details>
-          </div>
         </div>
       </div>
 

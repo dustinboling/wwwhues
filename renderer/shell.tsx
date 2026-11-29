@@ -112,7 +112,7 @@ function RouteAnnouncer(): null {
   return null
 }
 
-// Route chrome modes (P10c, P10d): most routes wear the unified shell
+// Route chrome modes (P10c, P10d, P10e1): most routes wear the unified shell
 // — TopBar + phone footer below 768px, SiteHeader + desktop footer
 // above. Four routes match production's own chrome instead: /nursery
 // has no /m page, so phones get production's desktop header and
@@ -122,13 +122,25 @@ function RouteAnnouncer(): null {
 // on them: /volunteer/admin wears the desktop header + footer without
 // the tab bar (chrome-desktop plus the admin hides), while /play/admin
 // is a bare shell in production (Layout isBareShell), so /arcade/admin
-// hides the whole shell frame below 768px. Prerender-safe:
-// urlPathname is known at build time.
+// hides the whole shell frame below 768px. P10e1: production's inner
+// /m pages (gather, help, account, volunteer, visit) carry no footer
+// at all — only /m home does — so the shell's phone footer stays away
+// there too (the 404 rule keys off the rendered NotFound in CSS, since
+// unknown URLs share no one path). Prerender-safe: urlPathname is
+// known at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (pathname === '/nursery') return 'hues-shell--chrome-desktop'
   if (pathname === '/about') return 'hues-shell--chrome-story'
   if (pathname === '/volunteer/admin') return 'hues-shell--chrome-desktop hues-shell--chrome-admin'
   if (pathname === '/arcade/admin') return 'hues-shell--chrome-bare'
+  if (
+    pathname === '/gather' ||
+    pathname === '/help' ||
+    pathname === '/account' ||
+    pathname === '/volunteer' ||
+    pathname === '/visit'
+  )
+    return 'hues-shell--chrome-nofoot'
   return undefined
 }
 

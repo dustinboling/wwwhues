@@ -63,6 +63,15 @@
   }
 }
 
+/* Phone parity (P10e1): production's /m/account panel section is py-8 —
+ * 32px below the panel, then the shell reservation (production's pb-28).
+ * The column's own 64px bottom pad would double it below 768px. */
+@media (max-width: 767px) {
+  .account-body {
+    padding-bottom: 2rem;
+  }
+}
+
 /* Phone card chrome: production's app card (white, 28px, hairline
  * ring, soft lift). Desktop keeps the packet card untouched — the
  * d-packet half of production's pair. */

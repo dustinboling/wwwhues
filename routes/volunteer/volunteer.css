@@ -438,3 +438,18 @@ textarea.vol-finput {
   font-style: italic;
   color: #2e4438;
 }
+
+/* Phone parity (P10e1): production's /m/volunteer carries no snapshot
+ * note (it would split the blurb-to-empty-state text junction) and no
+ * bottom pad of its own (the shell reservation is production's pb-28).
+ * The note stays in the static HTML for the content contract; below
+ * 768px it hides and the phone column meets the reservation. */
+@media (max-width: 767px) {
+  .vol-m .vol-snapshot {
+    display: none;
+  }
+
+  .vol-m {
+    padding-bottom: 0;
+  }
+}
