@@ -186,4 +186,15 @@ describe('Row links', () => {
     expect(current.textContent).toContain('Sponsor');
     expect(current.textContent).toContain('2 items');
   });
+
+  it('renders badge artwork ahead of the label', () => {
+    render(
+      <SheetRow href="/gather" badge={<span data-testid="badge" />}>
+        Gather
+      </SheetRow>,
+    );
+    const row = screen.getByRole('link', { name: 'Gather' });
+    expect(row.firstElementChild?.getAttribute('data-testid')).toBe('badge');
+    expect(row.querySelector('.hues-sheet-row__label')?.textContent).toBe('Gather');
+  });
 });

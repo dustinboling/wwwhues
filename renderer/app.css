@@ -332,3 +332,155 @@ a.hues-account-button {
     display: none;
   }
 }
+
+/* More sheet fidelity (field report 2026-11-29): production's sheet is
+ * a designed object (src/app/m/TabBar.tsx MoreSheet + MenuBadge in
+ * huesflowers-live); staging's was a plain bulleted list with gold
+ * labels. Every value below is production's, verbatim. Scoped to
+ * .hues-sheet--more so the account gate and form sheets keep the kit
+ * dress. This sheet bundles after the kit styles, so plain rules win
+ * ties; the label fix still uses the compound-selector pattern (the
+ * P3/P4F precedent) so it holds at any bundle order. */
+
+/* Title: display face 22/26 semibold deep. The kit h3 carries the face,
+ * weight, and color already — only the size step differs (25px). */
+.hues-sheet--more .hues-sheet__title {
+  font-size: 22px;
+  line-height: 26px;
+}
+
+/* The menu list: no bullets, no UA margin; the top hairline pairs with
+ * the rows' bottom hairlines for production's divide-y + border-y. */
+.hues-sheet__menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, #b08d37 35%, transparent);
+}
+
+/* Label color: Link always emits .hues-link, whose later-bundled gold
+ * rule stole the ink labels (the B3/P4F family). The compound
+ * restates the row's own ink; the current page keeps deep + the gold
+ * underline via the kit's [data-current] label rule. */
+.hues-sheet--more .hues-link.hues-sheet-row {
+  color: var(--color-text);
+}
+
+/* Row rhythm: badge, label, and note in one centred row — the note
+ * rides ml-auto right-aligned at 12.5/16 sage-ink. Label type comes
+ * from the kit's row-display role (display 18 medium), except the
+ * line box: the role's unitless 1.22 computes 21.96px, production's
+ * is exactly 22px. The current-page underline is the kit's untouched. */
+.hues-sheet--more .hues-sheet-row {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 11px 0;
+}
+
+.hues-sheet--more .hues-sheet-row__label {
+  line-height: 22px;
+}
+
+.hues-sheet--more .hues-sheet-row__note {
+  margin-left: auto;
+  font-size: 12.5px;
+  line-height: 16px;
+}
+
+/* MenuBadge: the enamel disc — 34px, gold ring, cream 19px glyph —
+ * with production's per-item fills. */
+.hues-menu-badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  color: #f7f1de;
+  box-shadow:
+    inset 0 0 0 2px rgba(247, 241, 222, 0.22),
+    0 0 0 1px #b08d37;
+}
+
+.hues-menu-badge--account {
+  background-color: #23362b;
+}
+
+.hues-menu-badge--dahlias {
+  background-color: #9e3d34;
+}
+
+.hues-menu-badge--gather {
+  background-color: #a8842f;
+}
+
+.hues-menu-badge--story {
+  background-color: #54707f;
+}
+
+.hues-menu-badge--give {
+  background-color: #54707f;
+}
+
+.hues-menu-badge--volunteer {
+  background-color: #5f7052;
+}
+
+.hues-menu-badge__glyph {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+/* Social row: share first, then the four socials — 44px paper-white
+ * rounds with the gold ring (production's SHEET_ROUND_LINK values),
+ * 20px ink icons, pressing to 95 percent. Focus keeps the kit's
+ * ground-following double signal, like every other round control. */
+.hues-sheet__socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hues-sheet__round {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: #fffdf4;
+  color: #23362b;
+  border: 0;
+  border-radius: 9999px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #b08d37 70%, transparent),
+    0 1px 2px 0 rgb(0 0 0 / 0.05);
+  text-decoration: none;
+  cursor: pointer;
+  transition: scale 150ms ease-out;
+}
+
+.hues-sheet__round:active {
+  scale: 0.95;
+}
+
+.hues-sheet__round-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.hues-sheet__round-icon--check {
+  color: #55644f;
+}
+
+/* Brand marks paint in the round's ink. Scoped to the social anchors:
+ * the share button's line icons carry their own fill="none". */
+.hues-sheet__socials a svg {
+  fill: currentColor;
+}

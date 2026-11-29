@@ -143,13 +143,13 @@ describe('More sheet items with glosses (phone)', () => {
   // gloss wiring in the source. The sheet opens only from the tab bar's
   // More disclosure, which is phone-only (display:none at ≥768px, pinned
   // above), so these rows are the phone-width menu.
-  const ROWS: Array<{ href: string; label: string; note: string | null }> = [
-    { href: '/account', label: 'My Hues Account', note: null },
-    { href: '/dahlias', label: 'Dahlias', note: 'The collection, A to Z' },
-    { href: '/gather', label: 'Gather', note: 'Project days and RSVPs' },
-    { href: '/about', label: 'Our Story', note: 'How the park came to be' },
-    { href: '/sponsor', label: 'Sponsor', note: 'A bed, a tree, a bench — your name in the park' },
-    { href: '/volunteer', label: 'Volunteer', note: 'Lend a hand in the beds' },
+  const ROWS: Array<{ href: string; label: string; note: string | null; badge: string }> = [
+    { href: '/account', label: 'My Hues Account', note: null, badge: 'account' },
+    { href: '/dahlias', label: 'Dahlias', note: 'The collection, A to Z', badge: 'dahlias' },
+    { href: '/gather', label: 'Gather', note: 'Project days and RSVPs', badge: 'gather' },
+    { href: '/about', label: 'Our Story', note: 'How the park came to be', badge: 'story' },
+    { href: '/sponsor', label: 'Sponsor', note: 'A bed, a tree, a bench — your name in the park', badge: 'give' },
+    { href: '/volunteer', label: 'Volunteer', note: 'Lend a hand in the beds', badge: 'volunteer' },
   ]
 
   function moreRowsBlock(): string {
@@ -196,9 +196,64 @@ describe('More sheet items with glosses (phone)', () => {
     }
   })
 
+  it('titles the sheet "More at Hues", production’s words', () => {
+    const shell = readSourceFile('renderer/shell.tsx')
+    expect(shell).toContain('title="More at Hues"')
+    // Verbatim against production’s own sheet title.
+    const production = readSourceFile('src/app/m/TabBar.tsx')
+    expect(production).toContain('More at Hues')
+  })
+
+  it('badges every row with production’s enamel disc kinds, in order', () => {
+    const block = moreRowsBlock()
+    expectOrdered(
+      block,
+      ROWS.map((row) => `badge: '${row.badge}'`),
+    )
+    // The shell renders each row’s disc ahead of its label.
+    const shell = readSourceFile('renderer/shell.tsx')
+    expect(shell).toContain('badge={<MenuBadge kind={item.badge} />}')
+    // Production’s own mapping, verbatim (src/app/m/TabBar.tsx MORE_LINKS).
+    const production = readSourceFile('src/app/m/TabBar.tsx')
+    for (const row of ROWS) {
+      expect(production, `production badge drifted: ${row.label}`).toContain(`badge: '${row.badge}'`)
+    }
+  })
+
+  it('copies production’s badge glyphs verbatim, never redrawn', () => {
+    const badge = readSourceFile('renderer/menu-badge.tsx')
+    const production = readSourceFile('src/components/MenuBadge.tsx')
+    // One distinctive path per disc; each must appear in both files.
+    const PATHS = [
+      'M5.5 19.25c.9-3.1 3.4-4.75 6.5-4.75s5.6 1.65 6.5 4.75',
+      'rx="1.8" ry="2.9"',
+      'M5 10.25h14',
+      'M12 6.75C10.1 5.2 7.6 4.7 5 5v11.75c2.6-.3 5.1.2 7 1.75 1.9-1.55 4.4-2.05 7-1.75V5c-2.6-.3-5.1.2-7 1.75Z',
+      'M12 13.25c-3.1 0-5.25-2.1-5.25-5.25 3.15 0 5.25 2.15 5.25 5.25Z',
+      'M12 8.5V20',
+    ]
+    for (const path of PATHS) {
+      expect(production, `production glyph drifted: ${path}`).toContain(path)
+      expect(badge, `glyph not ported verbatim: ${path}`).toContain(path)
+    }
+  })
+
+  it('keeps the labels ink through the sheet-scoped compound', () => {
+    // Link always emits .hues-link, whose later-bundled gold rule stole
+    // the labels (the B3/P4F family): the compound restates the row ink,
+    // scoped to the sheet (the P3/P4F pattern).
+    const css = readSourceFile('renderer/app.css')
+    expect(css).toContain('.hues-sheet--more .hues-link.hues-sheet-row')
+    const compound = css.slice(css.indexOf('.hues-sheet--more .hues-link.hues-sheet-row'))
+    expect(compound.slice(0, compound.indexOf('}'))).toContain('color: var(--color-text)')
+  })
+
   it('wires each gloss into the sheet row’s right-aligned note', () => {
     const shell = readSourceFile('renderer/shell.tsx')
-    expect(shell).toContain('note={item.note}')
+    // The five destination rows take their static gloss; the account row
+    // takes the dynamic signed-in note (nothing when signed out).
+    expect(shell).toContain(`note={item.href === '/account' ? (accountNote ?? undefined) : item.note}`)
+    expect(shell).toContain('Signed in as ${accountState.visitor.name.split')
     // SheetRow renders label + right-aligned note, production's layout.
     const rows = readSourceFile('packages/ui/src/actions/RowLinks.tsx')
     expect(rows).toContain('rowClass="hues-sheet-row"')
@@ -221,6 +276,37 @@ describe('More sheet items with glosses (phone)', () => {
     expect(sheet).toContain('icon="close"')
     const icons = readSourceFile('packages/ui/src/media/Icon.tsx')
     expect(icons).toContain("close: 'm7 7 10 10M17 7 7 17'")
+  })
+
+  it('closes the sheet with the share round plus the four socials', () => {
+    const shell = readSourceFile('renderer/shell.tsx')
+    expect(shell).toContain('<ShareButton />')
+    expectOrdered(shell, [
+      'https://instagram.com/huesflowers',
+      'Hues on Instagram',
+      'https://www.facebook.com/HuesFlowerFarm',
+      'Hues on Facebook',
+      'https://www.tiktok.com/@www.hues.flowers',
+      'Hues on TikTok',
+      'mailto:hello@hues.flowers',
+      'Email Hues',
+    ])
+    // Externals open a new tab; the email link stays in place.
+    expect(shell).toContain(`href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}`)
+    // The five rounds share one dress: production’s SHEET_ROUND_LINK values.
+    expect(shell).toContain('className="hues-sheet__round"')
+    const css = readSourceFile('renderer/app.css')
+    expect(css).toContain('.hues-sheet__round')
+    // Verbatim against production’s own socials (hrefs and labels).
+    const production = readSourceFile('src/app/m/TabBar.tsx')
+    for (const href of [
+      'https://instagram.com/huesflowers',
+      'https://www.facebook.com/HuesFlowerFarm',
+      'https://www.tiktok.com/@www.hues.flowers',
+      'mailto:hello@hues.flowers',
+    ]) {
+      expect(production, `production social drifted: ${href}`).toContain(href)
+    }
   })
 })
 
