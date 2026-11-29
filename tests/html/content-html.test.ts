@@ -1225,10 +1225,12 @@ describe('prerendered /dahlias HTML — primary content', () => {
     // renders the compact /m plates instead, pinned below).
     expect(html.match(/dahlia in bloom at Hues Floral Park/g)).toHaveLength(70)
     expect(html.match(/dahlias-card__nophoto/g)).toHaveLength(76)
-    // P10b: the desktop card names the cultivar once in the extracted
-    // text — the plate's printed name is artwork (aria-hidden, as
-    // production keeps it) and the body name is the single text name;
-    // production's card has no description slot.
+    // P10e5: the desktop card names the cultivar once in the
+    // extracted text, ahead of "No photo yet" exactly as production
+    // extracts it — the plate name is the single text name
+    // (aria-hidden from AT only; innerText still reads it) and the
+    // no-photo body copy paints through a ::after (out of
+    // innerText); production's card has no description slot.
     expect(html.match(/dahlias-card__name"/g)).toHaveLength(111)
     const plates = [...html.matchAll(/<span[^>]*dahlias-card__noname[^>]*>/g)]
     expect(plates).toHaveLength(76)
