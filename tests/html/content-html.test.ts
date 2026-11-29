@@ -344,8 +344,9 @@ const ROUTES: RouteContract[] = [
     twitterDescription: SPRING_META.twitterDescription,
     heroKey: SPRING.groups[0]?.artKey ?? null,
     contentKeys: SPRING_KEYS,
-    // P9b: phone hero h1 + desktop title h1 (production's outline).
-    h1Count: 2,
+    // P10e5c: one h1 — the single /m composition's hero band carries
+    // it at every width (production has no desktop season page).
+    h1Count: 1,
   },
   {
     dir: 'music',
@@ -1411,10 +1412,10 @@ describe('prerendered /season/spring HTML — primary content', () => {
     expect(html).toContain('href="/season/summer"')
     expect(text).toContain('Next: Summer ›')
     expect(text).toContain('Hues Floral Park, A little world apart.')
-    // The desktop sign-off drops the period (P10e5b): production has
-    // no desktop season page, so d-season-* compare against the /m
-    // page, which prints the line without one.
-    expect(html).toContain('<p class="seasons-signoff">Hues Floral Park, A little world apart</p>')
+    // The page sign-off drops the period (P10e5b): production has no
+    // desktop season page, so d-season-* compare against the /m page,
+    // which prints the line without one.
+    expect(html).toContain('<p class="seas-m__signoff">Hues Floral Park, A little world apart</p>')
     const blocks = jsonLdBlocks(html) as GraphBlock[]
     expect(blocks.filter((block) => block['@type'] !== undefined && block['@graph'] === undefined)).toHaveLength(0)
   })
@@ -1424,18 +1425,19 @@ describe('prerendered /season/spring HTML — primary content', () => {
     expect(html).toContain('hues-shell--chrome-m')
   })
 
-  it('carries the phone /m composition: hero band, stacked cards, sign-off', () => {
+  it('carries the single /m composition: hero band, stacked cards, sign-off', () => {
     const { html, text } = page('season/spring')
-    // One h1 per breakpoint (P9b): the phone hero band carries the page
-    // h1 and the desktop title keeps production's h1 at the same words.
-    expect(html.match(/<h1/g)).toHaveLength(2)
-    expect(html).toContain('<h1 id="season-title"')
+    // One h1 at every width (P10e5c): the hero band carries the page
+    // h1 — the desktop title variant is retired.
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).not.toContain('<h1 id="season-title"')
     expect(text).toContain('Spring at Hues')
-    // All 19 spring flowers render as phone cards (edge-to-edge
-    // paintings, Q6) alongside the 19 desktop cards.
+    // All 19 spring flowers render as stacked cards (edge-to-edge
+    // paintings, Q6); the desktop grid variant is retired.
     expect(html.match(/seas-m__flower"/g)).toHaveLength(19)
-    expect(html.match(/seasons-flower hues-/g)).toHaveLength(19)
-    // The phone sign-off drops the period, as printed on /m.
+    expect(html).not.toContain('seas-d')
+    expect(html).not.toContain('seasons-signoff')
+    // The sign-off drops the period, as printed on /m.
     expect(text).toContain(SEASON_PHONE_SIGNOFF)
   })
 })

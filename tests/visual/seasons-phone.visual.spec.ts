@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// P8 seasons compositions: the hub and the season details render the
-// /m order on the phone (hero bands, /m status + glance + working-on
-// on the hub; group cards with edge-to-edge paintings on the
-// details) while desktop keeps its Slice B composition. DOM
-// assertions only (no screenshots): the active variant is pinned
-// visible and in order by geometry, the inactive one pinned hidden.
+// P8 seasons compositions (P10e5c: details collapsed to one): the hub
+// renders the /m order on the phone (hero band, /m status + glance +
+// working-on) while its desktop keeps the Slice B composition; the
+// season details render the single /m composition at both widths
+// (production has no desktop season page — desktop visitors get the
+// stacked /m list at full width). DOM assertions only (no
+// screenshots): the active variant is pinned visible and in order by
+// geometry, the inactive one pinned hidden.
 
 async function stabilize(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -112,7 +114,8 @@ test.describe('season detail composition', () => {
     await stabilize(page)
     const phone = page.locator('.seas-m')
     await expect(phone).toBeVisible()
-    await expect(page.locator('.seas-d')).toBeHidden()
+    // Single composition (P10e5c): no desktop variant exists.
+    await expect(page.locator('.seas-d')).toHaveCount(0)
 
     // Hero band: eyebrow, h1, lede.
     const hero = phone.locator('.hues-phone-hero')
@@ -171,16 +174,31 @@ test.describe('season detail composition', () => {
     await expect(phone.locator('.seas-m__flower')).toHaveCount(14)
   })
 
-  test('desktop keeps its composition with the phone variant hidden', async ({ page }, testInfo) => {
+  test('desktop renders the same /m composition at full width', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
     await page.goto('/season/spring')
     await stabilize(page)
-    await expect(page.locator('.seas-m')).toBeHidden()
-    const desktop = page.locator('.seas-d')
-    await expect(desktop).toBeVisible()
-    await expect(desktop.locator('h1.c-title')).toContainText('Spring at Hues')
-    await expect(desktop.locator('.c-plate')).toHaveCount(3)
-    await expect(desktop.locator('.seasons-flower')).toHaveCount(19)
-    await expect(desktop.locator('.seasons-footer')).toContainText('Next: Summer ›')
+    // Single composition (P10e5c): production has no desktop season
+    // page, so desktop renders the stacked /m list — the desktop grid
+    // variant is retired.
+    await expect(page.locator('.seas-d')).toHaveCount(0)
+    const composition = page.locator('.seas-m')
+    await expect(composition).toBeVisible()
+    const hero = composition.locator('.hues-phone-hero')
+    await expect(hero.getByRole('heading', { level: 1 })).toContainText('Spring at Hues')
+    await expect(composition.locator('.seas-m__card')).toHaveCount(3)
+    await expect(composition.locator('.seas-m__flower')).toHaveCount(19)
+    await expect(composition.locator('.seas-m__footer')).toContainText('Next: Summer ›')
+    await expect(composition.locator('.seas-m__signoff')).toContainText(
+      'Hues Floral Park, A little world apart',
+    )
+
+    // Geometric order: hero → first group → closing.
+    expect(await topOf(page, '.seas-m .hues-phone-hero')).toBeLessThan(
+      await topOf(page, '.seas-m .seas-m__group'),
+    )
+    expect(await topOf(page, '.seas-m .seas-m__group')).toBeLessThan(
+      await topOf(page, '.seas-m .seas-m__footer'),
+    )
   })
 })
