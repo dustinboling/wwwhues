@@ -263,16 +263,11 @@ a.gather-doorcard:active {
   color: #55644f;
 }
 
-/* Phone parity (P10e1): production's /m/gather has no snapshot note
- * (it would split the intro-to-empty-state text junction) and no
- * bottom pad of its own (the shell reservation is production's pb-28).
- * The note stays in the static HTML for the content contract; below
- * 768px it hides and the page bottom meets the reservation. */
+/* Phone parity (P10e1): production's /m/gather ends with no bottom
+ * pad of its own (the shell reservation is production's pb-28), so
+ * below 768px the page bottom meets the reservation. (The snapshot
+ * note hides globally per P10e4.) */
 @media (max-width: 767px) {
-  .gather .c-snapshot {
-    display: none;
-  }
-
   .gather.c-page {
     padding-bottom: 0;
   }

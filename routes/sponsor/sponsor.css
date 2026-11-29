@@ -30,12 +30,6 @@
   display: none;
 }
 
-/* P10e2b: production's /m sponsor carries no snapshot note — the phone
- * page hides it (HTML kept), desktop keeps it. */
-.spon-m .c-snapshot {
-  display: none;
-}
-
 /* Hero packet: heading row with the pompon beside it, intro, art plate. */
 
 .spon-hero {

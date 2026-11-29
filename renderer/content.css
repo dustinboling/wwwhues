@@ -546,9 +546,13 @@
   color: var(--color-text-strong);
 }
 
+/* P10e4: the snapshot-provenance note is build provenance, not page
+ * copy — production carries it on no page at any width (it splits the
+ * intro-to-content text junctions on gather, sponsor, and the season
+ * hub). The note stays in the static HTML for the content contract and
+ * the live snapshot refresh logic is untouched; it never renders. */
 .c-snapshot {
-  margin: var(--space-300) 0 0;
-  font-size: var(--text-body-sm-size);
+  display: none;
 }
 
 .c-event {

@@ -83,11 +83,8 @@
   color: var(--color-text-faint);
 }
 
-/* P10e2b: production's /m season hub carries no snapshot note — the
- * phone card hides it (HTML kept), desktop keeps it. */
-.seash-m .c-snapshot {
-  display: none;
-}
+/* P10e4: the snapshot note hides globally (content.css) — production
+ * carries it on no page at any width. */
 
 /* Glance: rainbow spot art over the heading, then the chapter cards. */
 
