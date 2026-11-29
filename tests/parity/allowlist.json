@@ -5,22 +5,12 @@
       "text-runs"
     ],
     "d-account": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "d-arcade": [
-      "height-ratio",
       "text-runs"
     ],
     "d-dahlias": [
       "text-runs"
     ],
     "d-gather": [
-      "height-ratio",
-      "text-runs"
-    ],
-    "d-help": [
-      "height-ratio",
       "text-runs"
     ],
     "d-home": [
@@ -34,12 +24,10 @@
       "text-runs"
     ],
     "d-sponsor": [
-      "height-ratio",
-      "text-runs"
+      "height-ratio"
     ],
     "d-whats-in-season": [
-      "height-ratio",
-      "heading-outline"
+      "height-ratio"
     ],
     "d-working-on": [
       "height-ratio"
