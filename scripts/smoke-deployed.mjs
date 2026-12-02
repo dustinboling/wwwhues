@@ -9,7 +9,7 @@
 // always stopping the wrangler dev child it started.
 
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { get as httpGet } from 'node:http'
 import { createServer } from 'node:net'
 import { networkInterfaces, tmpdir } from 'node:os'
@@ -44,6 +44,22 @@ function fail(message) {
 
 if (!existsSync(deployConfig)) fail('dist/server/wrangler.json is missing: run npm run build:app first.')
 if (!existsSync(wranglerBin)) fail('wrangler is not installed: run npm ci first.')
+
+// Boot a routes-stripped copy of the generated config. Since the
+// 2026-12-01 cutover the deploy config carries the production custom
+// domains in routes[]; wrangler dev cannot exercise custom domains over
+// loopback — it answers every worker-first path with a same-URL 301
+// (measured 2026-12-02: /m/help, /give, /api/* all looped identically,
+// while the routes-stripped boot of the SAME build behaved correctly).
+// The routes themselves are pinned by tests/html/deployed-shape.test.ts
+// against both the source config and this generated file; the smoke's
+// job is the app's behavior, which the stripped boot exercises exactly.
+const devConfig = join(serverDir, 'wrangler.dev.json')
+{
+  const config = JSON.parse(readFileSync(deployConfig, 'utf8'))
+  delete config.routes
+  writeFileSync(devConfig, JSON.stringify(config))
+}
 
 const notFoundBytes = (() => {
   try {
@@ -134,7 +150,7 @@ const base = `http://127.0.0.1:${port}`
 // Sandboxes that block interface enumeration (netlink EPERM) need the
 // loopback fallback preloaded into the wrangler child; everywhere else
 // the child runs exactly as the lead would run it by hand.
-let wranglerArgs = [wranglerBin, 'dev', '--config', deployConfig, '--port', String(port)]
+let wranglerArgs = [wranglerBin, 'dev', '--config', devConfig, '--port', String(port)]
 try {
   networkInterfaces()
 } catch {

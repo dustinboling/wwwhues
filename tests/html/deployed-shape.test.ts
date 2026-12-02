@@ -82,6 +82,19 @@ function servicePairs(config: unknown): string[] {
   })
 }
 
+function routePatterns(config: unknown): string[] {
+  const routes = (config as { routes?: unknown }).routes
+  if (!Array.isArray(routes)) return []
+  return routes
+    .map((entry) => {
+      if (entry === null || typeof entry !== 'object') return ''
+      const typed = entry as { pattern?: unknown; custom_domain?: unknown }
+      return typed.custom_domain === true ? String(typed.pattern) : ''
+    })
+    .filter((pattern) => pattern !== '')
+    .sort()
+}
+
 describe('input wrangler-spa.jsonc', () => {
   it('keeps the drop-trailing-slash assets contract in source', () => {
     const config = readJsonc('wrangler-spa.jsonc') as { assets: AssetsConfig }
@@ -94,6 +107,16 @@ describe('input wrangler-spa.jsonc', () => {
     for (const entry of REQUIRED_SERVICES) {
       expect(pairs).toContain(`${entry.binding}→${entry.service}`)
     }
+  })
+
+  it('claims the four production custom domains in source (cutover 2026-12-01)', () => {
+    const config = readJsonc('wrangler-spa.jsonc') as { routes?: unknown }
+    expect(routePatterns(config)).toEqual([
+      'hues.flowers',
+      'huesflowers.com',
+      'www.hues.flowers',
+      'www.huesflowers.com',
+    ])
   })
 })
 
@@ -112,6 +135,15 @@ describe('generated dist/server/wrangler.json', () => {
     for (const entry of REQUIRED_SERVICES) {
       expect(pairs).toContain(`${entry.binding}→${entry.service}`)
     }
+  })
+
+  it('carries the four production custom domains (a deploy without them un-claims hues.flowers)', () => {
+    expect(routePatterns(config)).toEqual([
+      'hues.flowers',
+      'huesflowers.com',
+      'www.hues.flowers',
+      'www.huesflowers.com',
+    ])
   })
 
   it('keeps the entry, assets directory, and html handling the deploy needs', () => {
