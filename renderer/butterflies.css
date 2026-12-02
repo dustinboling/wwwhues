@@ -1,0 +1,48 @@
+/* Seasons butterfly burst: the app-side layer for renderer/butterflies.tsx,
+ * ported from src/app/m/Butterflies.tsx (huesflowers-live). Production
+ * styles the layer in Tailwind (pointer-events-none fixed inset-0 z-[45]
+ * overflow-hidden); the declarations below are those same rules written
+ * out — including production's z-45 slot, above the tab bar (40) and
+ * below the sheet (50). The flap keyframes are production's own,
+ * injected per-layer there, carried once here. */
+
+.hues-butterfly-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hues-butterfly-flyer {
+  position: absolute;
+  opacity: 0;
+}
+
+/* The rotor carries the flight's ±16° bank one level inside the flyer
+ * (see butterflies.tsx): the outer box keeps the 23–36px wingspan. */
+.hues-butterfly-rotor {
+  width: 100%;
+  height: 100%;
+}
+
+.hues-butterfly-flap {
+  width: 100%;
+  height: 100%;
+}
+
+.hues-butterfly-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes hues-butterfly-flap {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.46);
+  }
+}

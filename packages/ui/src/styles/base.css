@@ -2,6 +2,14 @@
 
 .hues-visually-hidden {
   position: absolute;
+  /* The 1px box (the standard visually-hidden constraint): without it
+   * the nowrap announce text sizes the box to its ~602px intrinsic
+   * width, which wedges the mobile layout viewport wide on every
+   * client-side navigation and breaks the next tab tap's hit test.
+   * Spelled with the 1px border token (same value, drift-clean — the
+   * footer rule already uses it as a 1px length in shell.css). */
+  width: var(--shell-topbar-border);
+  height: var(--shell-topbar-border);
   margin: 0;
   padding: 0;
   overflow: hidden;
