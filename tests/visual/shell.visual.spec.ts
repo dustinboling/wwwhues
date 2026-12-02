@@ -17,7 +17,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 /** One second of 8 kHz mono 16-bit sine — valid, playable, tiny. */
 function wavBytes(): Buffer {
-  const samples = 8000
+  // 30 seconds of silence: the fixture track must outlast the test flow.
+  // At 1s (the old value) the song ended mid-test whenever navigation +
+  // stabilize took longer — the engine auto-advanced and the playing
+  // baseline captured the NEXT track (measured 2026-12-01: the shot
+  // showed "Petal Opener" instead of the clicked "Petals Open").
+  const samples = 8000 * 30
   const data = Buffer.alloc(44 + samples * 2)
   data.write('RIFF', 0)
   data.writeUInt32LE(36 + samples * 2, 4)
@@ -128,6 +133,21 @@ async function stabilize(page: Page): Promise<void> {
   // to the snapshot bytes from serve-dist (no layout change either way).
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await page.waitForLoadState('networkidle').catch(() => undefined)
+  // Finite entrance animations settle too: the phone home's first-visit
+  // rise runs ~1.26s (900ms + 360ms stagger), and a baseline captured
+  // mid-rise diffs on exactly the risen elements (measured 2026-12-01:
+  // 1,079 px on miniplayer-idle, all on the staggered masthead text).
+  // Infinite state animations (player pulse, skeleton breathe) are
+  // excluded by the finite-iteration filter; a 3s race caps the wait.
+  await page.evaluate(async () => {
+    const finite = document
+      .getAnimations()
+      .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getTiming().iterations))
+    await Promise.race([
+      Promise.all(finite.map((a) => a.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
+  })
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
