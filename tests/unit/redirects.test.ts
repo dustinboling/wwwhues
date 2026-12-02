@@ -134,11 +134,16 @@ describe('redirect table (§5 chain-proof)', () => {
     }
   })
 
-  it('sends every 302 to a game subdomain (never on-host, never the old tree)', () => {
+  it('sends every 302 off-host: game subdomains, or the og archive (cutover)', () => {
     for (const entry of REDIRECTS.filter((e) => e.status === 302)) {
       expect(entry.to).toMatch(/^https:\/\/[a-z]+\.hues\.flowers(\/.*)?$/)
-      expect(entry.to).not.toContain('/m/')
-      expect(entry.to).not.toContain('/m2')
+      // Game-subdomain targets never point back into the old /m tree.
+      // og.hues.flowers is the sanctioned exception since the 2026-12-01
+      // cutover: the old site lives there, /m/remembrance included.
+      if (!entry.to.startsWith('https://og.hues.flowers')) {
+        expect(entry.to).not.toContain('/m/')
+        expect(entry.to).not.toContain('/m2')
+      }
     }
   })
 
