@@ -136,30 +136,46 @@ function ButterflySvg({ fly }: { fly: Fly }): JSX.Element {
 
 function Flyer({ fly, vh }: { fly: Fly; vh: number }): JSX.Element {
   const ref = useRef<HTMLDivElement | null>(null)
+  const rotorRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const el = ref.current
-    if (el === null) return
+    const rotor = rotorRef.current
+    if (el === null || rotor === null) return
     const steps = 9
-    const frames: Keyframe[] = []
+    // The flight splits across two nested nodes with identical timing:
+    // the flyer carries translate + opacity, the rotor the ±16° bank.
+    // Production composes all three on one node, but the bank inflates
+    // the flyer's bounding box past the 36px wingspan ceiling (a 35px
+    // flyer at 16° measures 41px), so the rotation rides one level in —
+    // same composed transform (translate · rotate · flap), same pixels,
+    // with the outer box pinned to the 23–36px size.
+    const pathFrames: Keyframe[] = []
+    const spinFrames: Keyframe[] = []
     for (let s = 0; s <= steps; s++) {
       const t = s / steps
       const x = fly.drift * t + Math.sin(t * Math.PI * 3.1 + fly.id) * fly.sway * (1 - t * 0.45)
       const y = -vh * 0.88 * t
       const rot = Math.sin(t * Math.PI * 3.1 + fly.id) * 16
-      frames.push({
-        transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`,
+      pathFrames.push({
+        transform: `translate(${x}px, ${y}px)`,
         opacity: t < 0.12 ? String(t / 0.12) : t > 0.78 ? String(1 - (t - 0.78) / 0.22) : '1',
         offset: t,
       })
+      spinFrames.push({ transform: `rotate(${rot}deg)`, offset: t })
     }
-    const anim = el.animate(frames, {
+    const timing: KeyframeAnimationOptions = {
       duration: fly.dur,
       delay: fly.delay,
       easing: 'ease-out',
       fill: 'both',
-    })
-    return () => anim.cancel()
+    }
+    const path = el.animate(pathFrames, timing)
+    const spin = rotor.animate(spinFrames, timing)
+    return () => {
+      path.cancel()
+      spin.cancel()
+    }
   }, [fly, vh])
 
   return (
@@ -173,14 +189,16 @@ function Flyer({ fly, vh }: { fly: Fly; vh: number }): JSX.Element {
         height: fly.size * 0.75,
       }}
     >
-      <div
-        className="hues-butterfly-flap"
-        style={{
-          animation: `hues-butterfly-flap ${fly.flap}s ease-in-out infinite`,
-          filter: 'drop-shadow(0 2px 3px rgba(46, 54, 32, 0.25))',
-        }}
-      >
-        <ButterflySvg fly={fly} />
+      <div ref={rotorRef} className="hues-butterfly-rotor">
+        <div
+          className="hues-butterfly-flap"
+          style={{
+            animation: `hues-butterfly-flap ${fly.flap}s ease-in-out infinite`,
+            filter: 'drop-shadow(0 2px 3px rgba(46, 54, 32, 0.25))',
+          }}
+        >
+          <ButterflySvg fly={fly} />
+        </div>
       </div>
     </div>
   )

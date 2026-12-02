@@ -19,6 +19,13 @@
   opacity: 0;
 }
 
+/* The rotor carries the flight's ±16° bank one level inside the flyer
+ * (see butterflies.tsx): the outer box keeps the 23–36px wingspan. */
+.hues-butterfly-rotor {
+  width: 100%;
+  height: 100%;
+}
+
 .hues-butterfly-flap {
   width: 100%;
   height: 100%;
