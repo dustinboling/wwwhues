@@ -83,6 +83,11 @@ const EXPECTED_FROMS = [
   '/m/arcade/hues-hop',
   '/preview/hues-hop',
   '/preview/hues-hop.html',
+  '/remembrance',
+  '/m/remembrance',
+  '/preview/*',
+  '/music-server',
+  '/music-server/*',
 ]
 
 function coveredByGlob(from: string, target: string): boolean {
@@ -100,7 +105,7 @@ describe('redirect table (§5 chain-proof)', () => {
     const crossApp = REDIRECTS.filter((entry) => entry.status === 302)
     expect(REDIRECTS.length).toBe(EXPECTED_FROMS.length)
     expect(moved.length).toBe(34)
-    expect(crossApp.length).toBe(15)
+    expect(crossApp.length).toBe(20)
     for (const entry of REDIRECTS) {
       if (entry.status === 301) {
         expect(entry.to.startsWith('/')).toBe(true)

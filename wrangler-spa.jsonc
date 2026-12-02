@@ -1,13 +1,22 @@
 {
   // Input config for the hues.flowers SPA Worker (architecture-plan §1a).
-  // BUILD ONLY: nothing deploys in this slice. Production hosts move into
-  // routes[] only at the cutover commit (a later, separately gated step).
+  // CUTOVER (2026-12-01, Dustin's go): the production custom domains live
+  // in routes[] below — deploying this config puts the SPA on hues.flowers.
+  // The old Next.js site moved to og.hues.flowers the same night (its own
+  // worker, huesflowers-live repo). The workers.dev URL keeps working as
+  // the staging/preview address.
   // Worker name is deliberately NOT the live `huesflowers` worker.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "huesflowers-spa",
   "compatibility_date": "2026-11-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "vike:server",
+  "routes": [
+    { "pattern": "hues.flowers", "custom_domain": true },
+    { "pattern": "www.hues.flowers", "custom_domain": true },
+    { "pattern": "huesflowers.com", "custom_domain": true },
+    { "pattern": "www.huesflowers.com", "custom_domain": true }
+  ],
   "assets": {
     // NO "directory": with the Vite plugin it automatically points to the
     // client build output.
@@ -39,7 +48,10 @@
       "/thank-you",
       "/this-or-that",
       "/this-or-that/*",
-      "/preview/*"
+      "/preview/*",
+      "/remembrance",
+      "/music-server",
+      "/music-server/*"
     ]
   },
   "observability": {

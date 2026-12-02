@@ -64,16 +64,17 @@ export interface AppDeps {
 
 export function securityHeadersForWorker(): Record<string, string> {
   // Same suite as the static _headers file (generated from this same
-  // module): one policy, two serving paths (SecOps #1). HSTS starts at
-  // the 300-second ramp without includeSubDomains; Turnstile sources
-  // are allowlisted because every public write carries its widget.
+  // module): one policy, two serving paths (SecOps #1). HSTS carries the
+  // full one-year max-age since the 2026-12-01 production cutover (the
+  // 300-second staging ramp is over), still without includeSubDomains;
+  // Turnstile sources are allowlisted because every public write
+  // carries its widget.
   return buildSecurityHeaders({
     mediaDomain: 'https://media.hues.flowers',
     allowTurnstile: true,
     // React sets presentation through style props (progress fills,
     // swatches, focal points); script-src stays strict.
     allowInlineStyles: true,
-    hstsMaxAge: 300,
   })
 }
 
