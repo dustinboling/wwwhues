@@ -157,6 +157,61 @@
   }
 }
 
+/* Phone opening rise, first visit only: production's /m masthead
+ * staggers its opening with p-rise (fade + 16px rise, 0.9s house ease)
+ * across four steps — 0 / 100 / 220 / 360ms. The page applies the kit's
+ * .hues-rise (same 900ms, same ease) to the SPA opening in order —
+ * masthead brand, tagline + rule, Procession figure, status block —
+ * gated on the session's first home mount (see +Page.tsx). These rules
+ * carry production's delays plus the backwards fill that holds each
+ * step hidden through its delay (production's `both`); they are scoped
+ * to the phone home styles — no global delay utilities. */
+@media (max-width: 767px) {
+  .home-rise-0 {
+    animation-delay: 0ms;
+    animation-fill-mode: both;
+  }
+
+  .home-rise-1 {
+    animation-delay: 100ms;
+    animation-fill-mode: both;
+  }
+
+  .home-rise-2 {
+    animation-delay: 220ms;
+    animation-fill-mode: both;
+  }
+
+  .home-rise-3 {
+    animation-delay: 360ms;
+    animation-fill-mode: both;
+  }
+}
+
+/* Reduced motion keeps the kit's plain fade (motion.css converts
+ * reveal/rise to hues-fade-in) but drops the stagger, so first-visit
+ * content settles immediately instead of holding hidden on a delay. */
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .home-rise-0,
+  .home-rise-1,
+  .home-rise-2,
+  .home-rise-3 {
+    animation-delay: 0ms;
+  }
+}
+
+/* Desktop home has no rise — production's is /m-only. The status block
+ * is the only opener shared with desktop, so its animation stands down
+ * at the split; the masthead and figure are display:none here either
+ * way, but the rule names them so the intent is total. */
+@media (min-width: 768px) {
+  .home-masthead .hues-rise,
+  .home-procession.hues-rise,
+  .home-status.hues-rise {
+    animation: none;
+  }
+}
+
 /* Hero (desktop-only; phone renders the masthead opening instead). */
 
 .home-hero {

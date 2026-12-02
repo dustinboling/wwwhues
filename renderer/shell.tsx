@@ -25,6 +25,7 @@ import type { TabDefinition } from '@hues/ui'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
+import { ButterflyLayer } from './butterflies'
 import { HuesScriptLogo } from './logo'
 import { MenuBadge } from './menu-badge'
 import { huesQueryClient, useHourBoundarySync } from './queries'
@@ -214,6 +215,10 @@ export function SiteShell({ children }: { children: ReactNode }): JSX.Element {
 function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   const { urlPathname } = usePageContext()
   const [moreOpen, setMoreOpen] = useState(false)
+  // Seasons butterfly burst (production src/app/m/TabBar.tsx): each disc
+  // press bumps the counter and the layer flies one batch of 16. Held in
+  // the shell — the bar is a kit component, the burst host app-side.
+  const [burstKey, setBurstKey] = useState(0)
   const [swApply, setSwApply] = useState<(() => void) | null>(null)
   const [offlineSince, setOfflineSince] = useState<number | null>(null)
   const art = tabArt()
@@ -404,6 +409,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             discArt={art.discArt}
             plateArt={art.plateArt}
             musicPlaying={player.playing}
+            onSeasonsPress={() => setBurstKey((k) => k + 1)}
             onMoreTab={() => setMoreOpen(true)}
             moreOpen={moreOpen}
           />
@@ -463,6 +469,10 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             ))}
           </div>
           </Sheet>
+          {/* The burst layer rides with the notices, next to the sheet —
+              production mounts it beside the More sheet too (z-45, under
+              the sheet's z-50). Null until the first Seasons press. */}
+          <ButterflyLayer burstKey={burstKey} />
         </>
       }
     >

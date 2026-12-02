@@ -1,4 +1,4 @@
-import { Fragment, type JSX } from 'react'
+import { Fragment, useEffect, useState, type JSX } from 'react'
 import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import {
   CardRail,
@@ -40,6 +40,23 @@ function Eyebrow({ children }: { children: string }): JSX.Element {
   return <p className="home-eyebrow">{children}</p>
 }
 
+// First-visit gate for the phone opening rise (motion.css: "First-visit
+// grace treatments; never on a tab return (apps gate on revealed)").
+// Module state survives client-side navigation for the session, so the
+// rise plays on the first home mount only; later returns render settled.
+// The render reads the flag (pure — StrictMode-safe), the mount marks it
+// in an effect (which never runs in the prerender, so the static HTML
+// always carries the rise and hydration matches).
+let homeOpeningPlayed = false
+
+function useFirstHomeVisit(): boolean {
+  const [first] = useState(() => !homeOpeningPlayed)
+  useEffect(() => {
+    homeOpeningPlayed = true
+  }, [])
+  return first
+}
+
 // Home (/): prerendered with the complete primary content. The composition
 // is per-breakpoint (Slice H opening + P6 sections): phone renders the /m
 // page order (masthead, Procession, status, Right Now with spot art, the
@@ -53,23 +70,35 @@ function Eyebrow({ children }: { children: string }): JSX.Element {
 // from the content module; link targets stay on the unified canonicals.
 export default function Page(): JSX.Element {
   const buildDate = parkTodayLabel()
+  // Phone opening rise: production's /m masthead staggers its opening
+  // with p-rise (0.9s, house ease) across four steps — logo 0ms, caps
+  // 100ms, tagline 220ms, rule 360ms. The port reuses the kit's
+  // .hues-rise (same 900ms, same ease) and maps production's four steps
+  // onto the SPA opening in order: the brand block merges production's
+  // logo + caps lines into step 0, the tagline and rule share the
+  // masthead's second step, then the Procession figure and the status
+  // block. First mount of the session only (see the gate above);
+  // phone-only and desktop-stood-down in home.css.
+  const firstVisit = useFirstHomeVisit()
+  const rise = (step: 0 | 1 | 2 | 3): string =>
+    firstVisit ? ` hues-rise home-rise-${step}` : ''
   return (
     <div className="home">
       <section className="home-masthead">
         {/* Brand block, not a heading (P10e2b): production's /m
             masthead carries no h1 — the status packet below holds the
             page h1 at phone width. */}
-        <p className="home-masthead__brand">
+        <p className={`home-masthead__brand${rise(0)}`}>
           <HuesScriptLogo className="home-masthead__logo" />
           <span className="home-masthead__park">{MASTHEAD.park}</span>
         </p>
-        <p className="home-masthead__tagline">{MASTHEAD.tagline}</p>
-        <div className="home-masthead__rule" aria-hidden="true">
+        <p className={`home-masthead__tagline${rise(1)}`}>{MASTHEAD.tagline}</p>
+        <div className={`home-masthead__rule${rise(1)}`} aria-hidden="true">
           <i />
         </div>
       </section>
 
-      <figure className="home-procession">
+      <figure className={`home-procession${rise(2)}`}>
         <Image
           src={PROCESSION.artKey}
           alt={PROCESSION.artAlt}
@@ -114,7 +143,7 @@ export default function Page(): JSX.Element {
         </PlateFrame>
       </section>
 
-      <section className="home-status hues-packet-card" aria-label="Season status">
+      <section className={`home-status hues-packet-card${rise(3)}`} aria-label="Season status">
         <Eyebrow>{`${SEASON_STATUS.eyebrow} · ${buildDate}`}</Eyebrow>
         {/* Dual-level status headline (P10e2b): production's /m home
             holds its page h1 here, while desktop keeps the h2 under
