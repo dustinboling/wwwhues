@@ -36,7 +36,6 @@ const headers = buildSecurityHeaders({
   // Same justification as the Worker path (server/api.ts): React sets
   // presentation through style props; script-src stays strict.
   allowInlineStyles: true,
-  hstsMaxAge: 300,
 })
 const lines = ['/*']
 for (const [name, value] of Object.entries(headers)) {

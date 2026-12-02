@@ -82,6 +82,17 @@ export const REDIRECTS: ReadonlyArray<RedirectEntry> = [
   { from: '/m/arcade/hues-hop', to: 'https://hueshop.hues.flowers', status: 302 },
   { from: '/preview/hues-hop', to: 'https://hueshop.hues.flowers', status: 302 },
   { from: '/preview/hues-hop.html', to: 'https://hueshop.hues.flowers', status: 302 },
+  // Cutover (2026-12-01): the old site lives on at og.hues.flowers.
+  // Paths the SPA does not carry — the remembrance page, the standalone
+  // preview pages, and the music-server update feed — 302 to their og
+  // homes (302, not 301: a future SPA port may reclaim these URLs).
+  // Exact entries above (the two hues-hop previews) win over the glob:
+  // resolveRedirect checks exact matches first.
+  { from: '/remembrance', to: 'https://og.hues.flowers/remembrance', status: 302 },
+  { from: '/m/remembrance', to: 'https://og.hues.flowers/m/remembrance', status: 302 },
+  { from: '/preview/*', to: 'https://og.hues.flowers/preview/*', status: 302 },
+  { from: '/music-server', to: 'https://og.hues.flowers/music-server', status: 302 },
+  { from: '/music-server/*', to: 'https://og.hues.flowers/music-server/*', status: 302 },
 ]
 
 export interface ResolvedRedirect {
