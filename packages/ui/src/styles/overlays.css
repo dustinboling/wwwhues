@@ -242,7 +242,9 @@
  * inside the header's existing content height so the header never grows.
  * Title wins: the set label shrinks three times faster and hides at the
  * nav-pill width (1280px) where the nine-item pill leaves the player
- * narrowest. Later in source than the corner-card block, so it wins
+ * narrowest. The titles floor at 4ch so the narrowest player still shows
+ * an ellipsized title sliver instead of collapsing to zero.
+ * Later in source than the corner-card block, so it wins
  * at equal specificity wherever both match. */
 .hues-player--header {
   position: static;
@@ -253,7 +255,7 @@
   flex: 0 1 auto;
   min-width: 0;
   width: auto;
-  max-width: var(--player-desktop-width);
+  max-width: 18ch;
   margin: 0;
   padding: var(--space-050) var(--space-100);
   gap: var(--space-050);
@@ -265,8 +267,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-050);
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: 4ch;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -307,6 +309,52 @@
   .hues-player--header .hues-player__set {
     display: none;
   }
+}
+
+/* Header stability while the in-header player shows (repair): the header
+ * is full idle (brand + nine-item pill + cluster fill the row), so the
+ * player inevitably narrows its neighbours. Narrowed text must truncate,
+ * never wrap to extra lines, or the header grows (measured 94.375px idle
+ * → 116.0625px playing: brand 51→73px, plan 65→87px). These playing-only
+ * rules clamp every header text to its idle line count — brand tagline
+ * and plan pill to two lines, overline and nav links to one — so the
+ * header total measures identical idle and playing. Idle pixels are
+ * untouched: the plan rule keys off the player sibling (absent idle),
+ * the rest off :has(.hues-player) (no match idle), and the clamps bind
+ * only when narrowed text wants more lines than idle. */
+.hues-player--header + .hues-site-header__plan {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__cluster {
+  min-width: auto;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__lockup-tagline {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__lockup-overline {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill li {
+  min-width: 0;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Notices */
