@@ -119,4 +119,9 @@ export const CANONICAL_ROUTES: RouteEntry[] = [
     label: 'The Music of Hues',
     summary: 'the Sound of Hues — 38 songs, with vocals and instrumentals.',
   },
+  {
+    path: '/team',
+    label: 'The team',
+    summary: 'the studio team behind the park, organized the way it works.',
+  },
 ]

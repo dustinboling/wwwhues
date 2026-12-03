@@ -20,6 +20,7 @@ import {
   ABOUT_STORY_SIGNOFF,
   ABOUT_STORY_TAGLINE,
   ABOUT_STORY_THANKS,
+  ABOUT_TEAM_ONWARD,
 } from '../../content/about'
 import { HuesScriptLogo } from '../../renderer/logo'
 import '../../renderer/content.css'
@@ -43,8 +44,9 @@ function Paragraph({ lead, em, tail }: { lead: string; em?: string; tail?: strin
 // mode in renderer/shell.tsx). Desktop keeps its Slice B composition
 // with production's desktop words. The inactive variant is
 // display:none, so the visible outline holds one h1 per breakpoint
-// (the P7/P8 phone pattern, P9b precedent); the P8 onward pill closes
-// both tellings, as production's story carries it.
+// (the P7/P8 phone pattern, P9b precedent); the onward pills close
+// both tellings — production's plan-your-visit pill plus the team
+// page link in the same pattern.
 export default function Page(): JSX.Element {
   return (
     <div className="about">
@@ -84,6 +86,13 @@ export default function Page(): JSX.Element {
             className="hues-button hues-button--primary about-m__pill"
           >
             {ABOUT_ONWARD.label}
+          </Link>
+          <Link
+            href={ABOUT_TEAM_ONWARD.href}
+            context="nav"
+            className="hues-button hues-button--primary about-m__pill about-m__pill--team"
+          >
+            {ABOUT_TEAM_ONWARD.label}
           </Link>
         </section>
 
@@ -130,6 +139,13 @@ export default function Page(): JSX.Element {
                   className="hues-button hues-button--primary"
                 >
                   {ABOUT_ONWARD.label}
+                </Link>{' '}
+                <Link
+                  href={ABOUT_TEAM_ONWARD.href}
+                  context="nav"
+                  className="hues-button hues-button--primary"
+                >
+                  {ABOUT_TEAM_ONWARD.label}
                 </Link>
               </p>
             </div>

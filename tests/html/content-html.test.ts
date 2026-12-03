@@ -37,6 +37,7 @@ import {
   seasonBySlug,
   seasonDetailMeta,
 } from '../../content/seasons'
+import { TEAM_ALL_SEATS, TEAM_GROUPS, TEAM_LEADERSHIP } from '../../content/team'
 import { formatEventDate, formatPrice, type PlaySnapshot } from '../../content/play'
 import { UCUT_DAHLIA_GUIDE, UCUT_FACTS, UCUT_GUIDE_GROUPS, UCUT_STEPS } from '../../content/ucut'
 import { VISIT_DRIVING, VISIT_FACTS, VISIT_FAQS, VISIT_NEXT_STEPS } from '../../content/visit'
@@ -363,6 +364,20 @@ const ROUTES: RouteContract[] = [
     // P9b: phone hero h1 + desktop title h1 (production's outline).
     h1Count: 2,
   },
+  {
+    dir: 'team',
+    path: '/team',
+    title: 'The Team - Hues Flower Farm',
+    description:
+      'The studio team behind Hues Floral Park in Junction City, Oregon — the designers, writers, builders, and crew who run everything, organized the way the work actually works.',
+    ogImageKey: 'hues/og/home.webp',
+    twitterTitle: 'The Team — Hues Floral Park',
+    twitterDescription:
+      'The studio team behind Hues Floral Park — designers, writers, builders, and the animation crew, organized the way the work actually works.',
+    // No lead visual: the medallions are CSS discs, not media.
+    heroKey: null,
+    contentKeys: [],
+  },
 ]
 
 const pages = new Map<string, { html: string; text: string }>()
@@ -642,6 +657,15 @@ describe('prerendered /about HTML — primary content', () => {
     // The shell links /visit too — the pill's own words pin the story link.
     expect(text).toContain('Plan your visit')
     expect(html).toContain('Plan your visit</a>')
+  })
+
+  it('links onward to the team page in both tellings', () => {
+    const { html, text } = page('about')
+    // The shell never links /team (new surface, not a chrome change),
+    // so both pills are the story's own — one per telling.
+    expect(text).toContain('Meet the team')
+    expect(html.match(/href="\/team"/g)).toHaveLength(2)
+    expect(html.match(/Meet the team<\/a>/g)).toHaveLength(2)
   })
 
   it('carries the phone telling from production /m/story in order', () => {
@@ -1540,5 +1564,101 @@ describe('prerendered /help HTML — primary content', () => {
       const { text } = page(dir)
       expect(text).toContain('hues-tab hues-tab--help" data-active')
     }
+  })
+})
+
+describe('prerendered /team HTML — primary content', () => {
+  it('carries the page title once, with the intro in the site voice', () => {
+    const { html, text } = page('team')
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).toContain('<h1 data-route-title="true"')
+    expect(text).toContain('The team')
+    expect(text).toContain('organized here the way it actually works')
+    expect(text).toContain('Dusty founded the park and has the final word on everything')
+    expect(text).toContain('Hue runs the team day to day')
+  })
+
+  it('carries every seat as a card — names, roles, and remits', () => {
+    const { html, text } = page('team')
+    // The brief's "85" miscounts its own enumerated roster:
+    // leadership (2) + 6 + 11 + 9 + 4 + 9 + 3 + 1 + 39 sums to 84,
+    // and the canon forbids adding a seat — so 84 is the pinned count.
+    expect(html.match(/<article[^>]*team-card/g)).toHaveLength(84)
+    expect(html.match(/<h3 class="team-card__name">/g)).toHaveLength(84)
+    expect(TEAM_ALL_SEATS).toHaveLength(84)
+    for (const seat of TEAM_ALL_SEATS) {
+      // The h3 pins the seat itself (short names would substring-match
+      // elsewhere in the page); roles and remits match decoded text.
+      // React escapes the one ampersand in the roster (Catalog & Data).
+      const display = (seat.name ?? seat.role).replace(/&/g, '&amp;')
+      expect(html).toContain(`<h3 class="team-card__name">${display}</h3>`)
+      expect(text).toContain(seat.role)
+      expect(text).toContain(seat.remit)
+    }
+  })
+
+  it('samples names from every group, so a dropped seat shows', () => {
+    const { html } = page('team')
+    const h3 = (name: string): void => {
+      expect(html).toContain(`<h3 class="team-card__name">${name}</h3>`)
+    }
+    h3('Dusty')
+    h3('Hue')
+    h3('Quinn')
+    h3('Tally')
+    h3('Nadia')
+    h3('Elena')
+    h3('Character Design')
+    h3('Floral Design')
+    h3('Wren')
+    h3('Marlowe')
+    h3('Stella')
+    h3('Bea Discovery')
+    h3('Research')
+    h3('Catalog &amp; Data')
+    h3('Octavia Harvest')
+    h3('Poppy Gatehouse')
+    h3('Sana Matchwell')
+    h3('Aria')
+    h3('Calla')
+    h3('Margot Ledger')
+    h3('Tessa Direction')
+    h3('Mira')
+    h3('Vivi')
+  })
+
+  it('keeps the hierarchy order with anchored group sections', () => {
+    const { html, text } = page('team')
+    expect(html.match(/<h2 id="[a-z-]+-title" class="c-section__title team-group__title">/g)).toHaveLength(9)
+    let from = 0
+    for (const group of [TEAM_LEADERSHIP, ...TEAM_GROUPS]) {
+      const marker = `id="${group.id}"`
+      const at = html.indexOf(marker, from)
+      expect(at, `missing group section in order: ${group.id}`).toBeGreaterThanOrEqual(0)
+      from = at + marker.length
+      expect(text).toContain(group.name)
+      expect(text).toContain(group.intro)
+      expect(html).toContain(`aria-labelledby="${group.id}-title"`)
+    }
+    // Leadership is tier order (an ordered list); groups are unordered.
+    expect(html).toContain('<ol class="team-grid team-grid--lead">')
+    expect(html.match(/<ul class="team-grid/g)).toHaveLength(8)
+  })
+
+  it('renders the medallions as decorative initial discs', () => {
+    const { html } = page('team')
+    expect(html.match(/aria-hidden="true" class="team-medallion/g)).toHaveLength(84)
+    expect(html).toContain(
+      '<span aria-hidden="true" class="team-medallion team-medallion--leadership">H</span>',
+    )
+    expect(html).toContain(
+      '<span aria-hidden="true" class="team-medallion team-medallion--standards">AC</span>',
+    )
+    expect(html).toContain(
+      '<span aria-hidden="true" class="team-medallion team-medallion--design">CD</span>',
+    )
+    expect(html).toContain(
+      '<span aria-hidden="true" class="team-medallion team-medallion--web-data">R</span>',
+    )
   })
 })
