@@ -103,6 +103,19 @@ describe('SiteHeader', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('renders the player slot first in the right-hand cluster', () => {
+    render(<SiteHeader logo={<span>L</span>} items={items} account={<button type="button">A</button>} player={<div data-testid="player" />} />);
+    const player = screen.getByTestId('player');
+    const cluster = player.closest('.hues-site-header__cluster');
+    expect(cluster).not.toBeNull();
+    expect(cluster?.firstElementChild).toBe(player);
+  });
+
+  it('omits the player slot when idle (no player prop, no player node)', () => {
+    const { container } = render(<SiteHeader logo={<span>L</span>} items={items} />);
+    expect(container.querySelector('.hues-site-header__cluster')?.children).toHaveLength(1);
+  });
+
   it('brand accessible name contains the lockup text (WCAG 2.5.3)', () => {
     render(
       <SiteHeader
