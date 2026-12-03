@@ -241,6 +241,28 @@ test.describe('shell baselines', () => {
     const player = page.locator('.hues-player')
     await expect(player).toBeVisible()
     await expect(player).toHaveAttribute('data-playing', 'true')
+    if (testInfo.project.name !== 'mobile') {
+      // Header placement: exactly one player, inside the header box — no
+      // corner card anywhere — and the header keeps its idle height while
+      // the player comes and goes.
+      await expect(player).toHaveCount(1)
+      const header = page.locator('.hues-site-header').first()
+      const headerBox = await header.boundingBox()
+      const playerBox = await player.boundingBox()
+      expect(headerBox).not.toBeNull()
+      expect(playerBox).not.toBeNull()
+      expect(playerBox!.x).toBeGreaterThanOrEqual(headerBox!.x)
+      expect(playerBox!.x + playerBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width)
+      expect(playerBox!.y).toBeGreaterThanOrEqual(headerBox!.y)
+      expect(playerBox!.y + playerBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height)
+    }
     await expect(player).toHaveScreenshot('miniplayer-playing.png')
+    if (testInfo.project.name !== 'mobile') {
+      const header = page.locator('.hues-site-header').first()
+      const playingHeight = (await header.boundingBox())?.height
+      await player.getByRole('button', { name: /^Stop / }).click()
+      await expect(player).toHaveCount(0)
+      expect((await header.boundingBox())?.height).toBe(playingHeight)
+    }
   })
 })
