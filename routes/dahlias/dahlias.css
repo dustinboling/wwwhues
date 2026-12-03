@@ -45,6 +45,24 @@
   padding: var(--space-300);
 }
 
+/* Rail fit (Dustin 2026-12-02, /dahlias at iPad landscape): grid
+ * items default to min-width:auto, so the search field's intrinsic
+ * width wedged the card's contents past its stitched border (the
+ * card reported scrollWidth 258 against clientWidth 254). Letting
+ * the children shrink keeps every descendant inside the padding box
+ * at all widths; where there is room to spare this changes nothing.
+ * The input also names border-box explicitly (the .c-form__input
+ * precedent): width:100% must resolve to the field's content box on
+ * engines whose UA sheet does not border-box search inputs. */
+.dahlias-filters > * {
+  min-width: 0;
+}
+
+.dahlias-filters .hues-field__input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
 /* Phone: the filter row sticks under the top bar while the grid
  * scrolls beneath it. Positioned paint order keeps it above the
  * (non-positioned) cards with no z-index of its own. */
@@ -66,6 +84,21 @@
   .dahlias-filters {
     position: sticky;
     top: calc(var(--shell-top-clearance) + var(--space-300));
+  }
+
+  /* The 256px rail cannot hold the three segments side by side —
+   * every label wrapped ("No / photo / yet" onto three lines) — so
+   * the photo selector stacks vertically here: each segment
+   * full-width and single-line (nowrap pins it), keeping the
+   * track's selected/hover/focus dress untouched. Below 1024px the
+   * horizontal control is unchanged. */
+  .dahlias-filters .hues-segmented {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dahlias-filters .hues-segmented__segment {
+    white-space: nowrap;
   }
 }
 
