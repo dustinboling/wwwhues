@@ -259,27 +259,27 @@
 }
 
 .hues-player--header .hues-player__title {
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: var(--player-header-title-size);
+  line-height: var(--player-header-title-leading);
 }
 
 .hues-player--header .hues-player__set {
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: var(--player-header-set-size);
+  line-height: var(--player-header-set-leading);
 }
 
 .hues-player--header .hues-player__toggle,
 .hues-player--header .hues-player__next,
 .hues-player--header .hues-player__stop {
-  width: 28px;
-  height: 28px;
+  width: var(--player-header-control-size);
+  height: var(--player-header-control-size);
 }
 
 .hues-player--header .hues-player__toggle svg,
 .hues-player--header .hues-player__next svg,
 .hues-player--header .hues-player__stop svg {
-  width: 16px;
-  height: 16px;
+  width: var(--player-header-icon-size);
+  height: var(--player-header-icon-size);
 }
 
 /* Notices */

@@ -22,6 +22,7 @@ import {
   useAnnouncer,
 } from '@hues/ui'
 import type { TabDefinition } from '@hues/ui'
+import { tokens } from '@hues/tokens/tokens'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
@@ -196,18 +197,21 @@ function chromeClassFor(pathname: string): string | undefined {
 // Prerender-safe: no window on the server, and the prerender is idle, so
 // the player is absent either way until the client restores playback.
 function useHeaderPlayer(pathname: string): boolean {
+  // The bound is the shell's desktop-breakpoint token, never a literal:
+  // quasis carry no px, the value arrives from @hues/tokens.
+  const media = `(min-width: ${tokens['shell-desktop-breakpoint']})`
   const [wide, setWide] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(min-width: 768px)').matches
+      ? window.matchMedia(media).matches
       : false,
   )
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 768px)')
+    const query = window.matchMedia(media)
     const update = (): void => setWide(query.matches)
     update()
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
-  }, [])
+  }, [media])
   if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/')) return false
   return wide
 }

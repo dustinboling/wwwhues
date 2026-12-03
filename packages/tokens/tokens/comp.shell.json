@@ -37,6 +37,12 @@
         "$description": "Update notice stacking: same slot family as the player; the two never stack.",
         "$extensions": { "hues": { "source": "Mina §2.7 (same slot family as the player, never stacked)" } }
       },
+      "desktop-breakpoint": {
+        "$value": "768px",
+        "$type": "dimension",
+        "$description": "Shell desktop composition starts here: SiteHeader + desktop footer replace the TopBar + tab bar, and the player rides in the header. Read by the shell's placement query; mirrors the 768px CSS media preludes (var() cannot appear there).",
+        "$extensions": { "hues": { "source": "Mina §1.3 breakpoints; header player placement (Dustin 2026-12-02)" } }
+      },
       "topbar-height": {
         "$value": "64px",
         "$type": "dimension",

@@ -131,6 +131,26 @@ describe('MiniPlayer', () => {
     expect(document.documentElement.style.getPropertyValue('--shell-player-height')).toBe('');
     vi.unstubAllGlobals();
   });
+
+  it('reserves no shell space when reserveSpace is false (in-header placement)', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const spies = { observe, disconnect };
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = spies.observe;
+        disconnect = spies.disconnect;
+      },
+    );
+    const { unmount } = render(<MiniPlayer track={track} reserveSpace={false} />);
+    expect(document.querySelector('.hues-player')).not.toBeNull();
+    expect(observe).not.toHaveBeenCalled();
+    unmount();
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(document.documentElement.style.getPropertyValue('--shell-player-height')).toBe('');
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('Notices', () => {
