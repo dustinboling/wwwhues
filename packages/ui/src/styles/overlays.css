@@ -234,6 +234,54 @@
   }
 }
 
+/* In-header player: the same anatomy in flow inside the site header's
+ * right-hand cluster (the app renders this instead of the floating card at
+ * the widths where the desktop header shows). Compact dress so the header
+ * row keeps its idle height — 28px rounds, tight padding, small stacked
+ * titles: 28.6px of content in 38.6px of card against the 40px header
+ * content, so the header never grows when the player appears. The title
+ * still truncates with an ellipsis rather than pushing the nav; the row
+ * stays one line. Later in source than the corner-card block, so it wins
+ * at equal specificity wherever both match. */
+.hues-player--header {
+  position: static;
+  right: auto;
+  left: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  max-width: var(--player-desktop-width);
+  margin: 0;
+  padding: var(--space-050) var(--space-150);
+  gap: var(--space-100);
+}
+
+.hues-player--header .hues-player__title {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.hues-player--header .hues-player__set {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.hues-player--header .hues-player__toggle,
+.hues-player--header .hues-player__next,
+.hues-player--header .hues-player__stop {
+  width: 28px;
+  height: 28px;
+}
+
+.hues-player--header .hues-player__toggle svg,
+.hues-player--header .hues-player__next svg,
+.hues-player--header .hues-player__stop svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* Notices */
 
 .hues-update-notice {
