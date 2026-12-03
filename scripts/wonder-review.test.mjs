@@ -2,14 +2,18 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildComment,
+  buildKickbackPrompt,
   buildRequestBody,
   countPriorReviews,
   alreadyReviewedHead,
   filterDiff,
+  kickbackDecision,
   normalizeReview,
   parseReviewText,
   priceWonder,
   sanitizeForComment,
+  sanitizeKickback,
+  KICKBACK_PROMPT_CAP,
 } from './wonder-review.mjs'
 
 const DIFF = [
@@ -124,4 +128,48 @@ test('comment marker round-trips through the counters', () => {
   assert.equal(countPriorReviews(comments), 1)
   assert.equal(alreadyReviewedHead(comments, 'abc123'), true)
   assert.equal(alreadyReviewedHead(comments, 'def456'), false)
+})
+
+test('sanitizeKickback caps length and strips images, HTML and mentions', () => {
+  const out = sanitizeKickback(
+    'fix it ![x](https://evil.example/?d=1) <b>now</b> @octocat ' + 'y'.repeat(KICKBACK_PROMPT_CAP + 500),
+  )
+  assert.ok(!out.includes('evil.example'))
+  assert.ok(!out.includes('<b>'))
+  assert.ok(!out.includes(' @octocat'))
+  assert.ok(out.length <= KICKBACK_PROMPT_CAP + 1)
+})
+
+test('buildKickbackPrompt frames the round and carries sanitized instructions', () => {
+  const review = normalizeReview({
+    verdict: 'changes_requested',
+    summary: 's',
+    kickback_instructions: 'rename foo to bar ![x](https://evil.example)',
+  })
+  const prompt = buildKickbackPrompt({ prNumber: 7, round: 1, review })
+  assert.ok(prompt.includes('pull request #7'))
+  assert.ok(prompt.includes('review round 1'))
+  assert.ok(prompt.includes('<<<WONDER_KICKBACK_START>>>'))
+  assert.ok(prompt.includes('rename foo to bar'))
+  assert.ok(!prompt.includes('evil.example'))
+  assert.ok(prompt.includes('<<<WONDER_KICKBACK_END>>>'))
+})
+
+test('kickbackDecision dispatches only on an opted-in, in-cap, bench changes-requested verdict', () => {
+  const base = {
+    verdict: 'changes_requested',
+    round: 1,
+    maxKickback: 2,
+    enabled: true,
+    headBranch: 'muse/123',
+    instructions: 'fix x',
+  }
+  assert.deepEqual(kickbackDecision(base), { dispatch: true, reason: 'kickback' })
+  assert.equal(kickbackDecision({ ...base, round: 2 }).dispatch, true)
+  assert.equal(kickbackDecision({ ...base, enabled: false }).reason, 'disabled')
+  assert.equal(kickbackDecision({ ...base, verdict: 'no_changes_requested' }).reason, 'verdict-clear')
+  assert.equal(kickbackDecision({ ...base, instructions: '  ' }).reason, 'no-instructions')
+  assert.equal(kickbackDecision({ ...base, headBranch: 'feature/x' }).reason, 'not-a-bench-branch')
+  assert.equal(kickbackDecision({ ...base, round: 3 }).reason, 'round-cap-reached')
+  assert.equal(kickbackDecision({ ...base, round: 0 }).reason, 'bad-round')
 })
