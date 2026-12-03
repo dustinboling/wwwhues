@@ -103,6 +103,66 @@ async function railGeometry(page: Page): Promise<RailGeometry> {
   })
 }
 
+interface CardLetters {
+  chips: number
+  headings: number
+  // `"nav"` plus any chip text escaping the card's border box.
+  outside: string[]
+  last: boolean
+}
+
+async function cardLetters(page: Page): Promise<CardLetters> {
+  const card = page.locator('.dahl-d form[role="search"]')
+  await expect(card).toBeVisible()
+  return card.evaluate((el): CardLetters => {
+    const box = el.getBoundingClientRect()
+    const letters = el.querySelector('nav[aria-label="Jump to a letter"]')
+    const headings = document.querySelectorAll('.dahl-d .dahlias-letter__heading').length
+    if (letters === null) return { chips: 0, headings, outside: ['nav missing'], last: false }
+    const inside = (rect: DOMRect): boolean =>
+      rect.left >= box.left - 1 &&
+      rect.right <= box.right + 1 &&
+      rect.top >= box.top - 1 &&
+      rect.bottom <= box.bottom + 1
+    const outside: string[] = []
+    if (!inside(letters.getBoundingClientRect())) outside.push('nav')
+    for (const chip of letters.querySelectorAll('a')) {
+      if (!inside(chip.getBoundingClientRect())) outside.push(chip.textContent ?? 'chip')
+    }
+    return {
+      chips: letters.querySelectorAll('a').length,
+      headings,
+      outside,
+      last: el.lastElementChild === letters,
+    }
+  })
+}
+
+interface TrackDress {
+  borderWidth: string
+  borderStyle: string
+  padding: string
+  radius: string
+  selectedBackground: string | null
+}
+
+async function trackDress(page: Page): Promise<TrackDress> {
+  const track = page.locator('.dahl-d form[role="search"] .hues-segmented')
+  await expect(track).toBeVisible()
+  return track.evaluate((el): TrackDress => {
+    const style = getComputedStyle(el)
+    const selected = el.querySelector('[role="radio"][data-selected]')
+    return {
+      borderWidth: style.borderTopWidth,
+      borderStyle: style.borderTopStyle,
+      padding: style.paddingTop,
+      radius: style.borderTopLeftRadius,
+      selectedBackground:
+        selected === null ? null : getComputedStyle(selected).backgroundColor,
+    }
+  })
+}
+
 test.describe('dahlias filter rail', () => {
   for (const viewport of WIDTHS) {
     test(`filter card fits the rail at ${viewport.width}×${viewport.height}`, async ({
@@ -139,6 +199,59 @@ test.describe('dahlias filter rail', () => {
       ).toEqual([])
       expect(geometry.segmentHeights).toEqual(referenceHeights)
       expect(geometry.stacked, 'segments stack full-width in the rail').toBe(true)
+    })
+
+    // Alphabet in the card (Dustin 2026-12-02): the letters nav is
+    // the card's last block with one chip per letter group, and the
+    // results column holds groups only.
+    test(`alphabet lives in the card at ${viewport.width}×${viewport.height}`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'rail widths only')
+      await page.setViewportSize(viewport)
+      await page.goto('/dahlias')
+      await stabilize(page)
+
+      await expect(
+        page.locator('.dahl-d .dahlias-results nav[aria-label="Jump to a letter"]'),
+      ).toHaveCount(0)
+      const nav = page.locator('.dahl-d form[role="search"] nav[aria-label="Jump to a letter"]')
+      await expect(nav).toBeVisible()
+      await expect(nav.locator('.dahlias-letters__chip').first()).toHaveAttribute(
+        'href',
+        '#letter-A',
+      )
+
+      const placement = await cardLetters(page)
+      expect(
+        placement.outside,
+        `nav/chips escaping the card: ${placement.outside.join('; ')}`,
+      ).toEqual([])
+      expect(placement.chips, 'one chip per letter group').toBe(placement.headings)
+      expect(placement.chips).toBeGreaterThan(0)
+      expect(placement.last, 'nav is the card’s last block').toBe(true)
+    })
+
+    // Stacked selector ring fix (Dustin 2026-12-02): the vertical
+    // track loses the horizontal pill ring while the selected segment
+    // keeps its filled pill.
+    test(`stacked track loses its ring at ${viewport.width}×${viewport.height}`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'rail widths only')
+      await page.setViewportSize(viewport)
+      await page.goto('/dahlias')
+      await stabilize(page)
+
+      const dress = await trackDress(page)
+      expect(dress.borderWidth, 'track border width').toBe('0px')
+      expect(dress.borderStyle, 'track border style').toBe('none')
+      expect(dress.padding, 'track padding').toBe('0px')
+      expect(dress.radius, 'track radius').toBe('0px')
+      expect(dress.selectedBackground).not.toBeNull()
+      expect(dress.selectedBackground, 'selected segment stays filled').not.toBe(
+        'rgba(0, 0, 0, 0)',
+      )
     })
   }
 })

@@ -1,5 +1,6 @@
-/* Dahlias collection: hero stats, the filter row (sticky on phone, a
- * rail on desktop per Nadia §2), the letter nav, and the cultivar
+/* Dahlias collection: hero stats, the filter card (a sticky rail on
+ * desktop per Nadia §2; in normal flow below 1024px since the
+ * alphabet moved inside), the in-card letter nav, and the cultivar
  * grid. Type, color, and space name token roles only. */
 
 .dahlias-stats {
@@ -63,15 +64,10 @@
   min-width: 0;
 }
 
-/* Phone: the filter row sticks under the top bar while the grid
- * scrolls beneath it. Positioned paint order keeps it above the
- * (non-positioned) cards with no z-index of its own. */
-@media (max-width: 1023px) {
-  .dahlias-filters {
-    position: sticky;
-    top: var(--shell-top-clearance);
-  }
-}
+/* Below 1024px the card is NOT sticky (decided trade-off, Dustin
+ * 2026-12-02): with the alphabet inside it is too tall to stay
+ * pinned, and production /m had no sticky filter either. At ≥1024px
+ * the rail card stays sticky, below. */
 
 @media (min-width: 1024px) {
   .dahlias-browse {
@@ -90,11 +86,18 @@
    * every label wrapped ("No / photo / yet" onto three lines) — so
    * the photo selector stacks vertically here: each segment
    * full-width and single-line (nowrap pins it), keeping the
-   * track's selected/hover/focus dress untouched. Below 1024px the
+   * track's selected/hover/focus dress untouched. The stacked track
+   * also loses its ring (Dustin 2026-12-02): the horizontal pill
+   * border renders as a tall stray oval around all three options,
+   * so no border, no track padding, no pill radius here — the
+   * selected segment keeps its own filled pill. Below 1024px the
    * horizontal control is unchanged. */
   .dahlias-filters .hues-segmented {
     flex-direction: column;
     align-items: stretch;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
   }
 
   .dahlias-filters .hues-segmented__segment {
@@ -375,6 +378,12 @@
   gap: 0.375rem;
 }
 
+/* Inside the filter card the grid gap sets the spacing — the flow
+ * margin the standalone phone nav carried would double it. */
+.dahlias-filters .dahl-m__letters {
+  margin-top: 0;
+}
+
 .dahl-m__chip {
   display: inline-flex;
   align-items: center;
@@ -406,7 +415,7 @@
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  /* The sticky filter row rides above the anchored heading. */
+  /* The anchored heading lands clear of the top bar. */
   scroll-margin-top: calc(var(--shell-top-clearance) + 12rem);
 }
 
