@@ -139,15 +139,26 @@ function PhoneCultivarCard({ cultivar }: { cultivar: DahliaCultivar }): JSX.Elem
 // The filter surface, shared by both variants (P8 keeps search +
 // filters at both widths): same state, same behavior — the TextField
 // and SegmentedControl mint their own ids per instance, so the two
-// mounted forms never share one.
+// mounted forms never share one. The alphabet nav rides as the card's
+// last block (Dustin 2026-12-02): anchors only, no form controls, so
+// the search landmark stays sane — it renders only when groups exist
+// and shows exactly the surviving letters, as the standalone navs did.
 function CollectionFilters({
   query,
   visibleCount,
   applyQuery,
+  letters,
+  anchorPrefix,
+  navClassName,
+  chipClassName,
 }: {
   query: DahliasQuery
   visibleCount: number
   applyQuery: (next: DahliasQuery, push: boolean) => void
+  letters: string[]
+  anchorPrefix: string
+  navClassName: string
+  chipClassName: string
 }): JSX.Element {
   const filtered = query.q !== '' || query.photo !== 'all'
   return (
@@ -183,6 +194,15 @@ function CollectionFilters({
         <Button variant="quiet" onClick={() => applyQuery(EMPTY_DAHLIAS_QUERY, true)}>
           Clear filters
         </Button>
+      )}
+      {letters.length > 0 && (
+        <nav aria-label="Jump to a letter" className={navClassName}>
+          {letters.map((letter) => (
+            <a key={letter} href={`#${anchorPrefix}${letter}`} className={chipClassName}>
+              {letter}
+            </a>
+          ))}
+        </nav>
       )}
     </form>
   )
@@ -230,9 +250,10 @@ function PhoneLetterGroups({ groups }: { groups: CultivarLetterGroup[] }): JSX.E
 
 // Dahlias (/dahlias): per-breakpoint composition (P8 phone, P9b
 // desktop heading repair). Phone renders the /m/dahlias order — the
-// tall photo hero, stats, the collection with production tiles, letter
-// nav, and the arcade game card — keeping the staging search + photo
-// filters above the grid. Desktop keeps its Slice B composition with
+// tall photo hero, stats, the collection with production tiles (the
+// letter nav rides inside the filter card), and the arcade game
+// card — keeping the staging search + photo filters above the grid.
+// Desktop keeps its Slice B composition with
 // its h1 title, as production renders it. The grid's filter state is
 // client state mirrored into the URL query (q + photo): the
 // prerender carries the full A–Z grid in both variants, typing
@@ -262,6 +283,7 @@ export default function Page(): JSX.Element {
 
   const visible = useMemo(() => filterCultivars(DAHLIAS, query), [query])
   const groups = useMemo(() => groupCultivarsByLetter(visible), [visible])
+  const letters = useMemo(() => groups.map((group) => group.letter), [groups])
   const photoCount = useMemo(() => DAHLIAS.filter(hasPhoto).length, [])
   const filtered = query.q !== '' || query.photo !== 'all'
 
@@ -331,18 +353,16 @@ export default function Page(): JSX.Element {
             </p>
 
             <div className="dahl-m__filters">
-              <CollectionFilters query={query} visibleCount={visible.length} applyQuery={applyQuery} />
+              <CollectionFilters
+                query={query}
+                visibleCount={visible.length}
+                applyQuery={applyQuery}
+                letters={letters}
+                anchorPrefix="m-letter-"
+                navClassName="dahl-m__letters"
+                chipClassName="dahl-m__chip"
+              />
             </div>
-
-            {groups.length > 0 && (
-              <nav aria-label="Jump to a letter" className="dahl-m__letters">
-                {groups.map((group) => (
-                  <a key={group.letter} href={`#m-letter-${group.letter}`} className="dahl-m__chip">
-                    {group.letter}
-                  </a>
-                ))}
-              </nav>
-            )}
 
             {emptyState ?? <PhoneLetterGroups groups={groups} />}
           </section>
@@ -413,21 +433,17 @@ export default function Page(): JSX.Element {
           </div>
 
           <div className="dahlias-browse">
-            <CollectionFilters query={query} visibleCount={visible.length} applyQuery={applyQuery} />
+            <CollectionFilters
+              query={query}
+              visibleCount={visible.length}
+              applyQuery={applyQuery}
+              letters={letters}
+              anchorPrefix="letter-"
+              navClassName="dahlias-letters"
+              chipClassName="dahlias-letters__chip"
+            />
 
-            <div className="dahlias-results">
-              {groups.length > 0 && (
-                <nav aria-label="Jump to a letter" className="dahlias-letters">
-                  {groups.map((group) => (
-                    <a key={group.letter} href={`#letter-${group.letter}`} className="dahlias-letters__chip">
-                      {group.letter}
-                    </a>
-                  ))}
-                </nav>
-              )}
-
-              {emptyState ?? <LetterGroups groups={groups} />}
-            </div>
+            <div className="dahlias-results">{emptyState ?? <LetterGroups groups={groups} />}</div>
           </div>
         </section>
 

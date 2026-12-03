@@ -53,13 +53,14 @@ test.describe('dahlias composition', () => {
     await expect(filters.locator('input[type="search"]')).toHaveCount(1)
     await expect(filters.getByRole('radio', { name: 'With photos' })).toHaveCount(1)
 
-    // Letter nav with the phone-prefixed anchors.
-    const letters = phone.locator('.dahl-m__letters')
+    // Letter nav with the phone-prefixed anchors, inside the card.
+    const letters = phone.locator('.dahl-m__filters form[role="search"] .dahl-m__letters')
     await expect(letters).toBeVisible()
     await expect(letters.locator('.dahl-m__chip').first()).toHaveAttribute(
       'href',
       '#m-letter-A',
     )
+    await expect(phone.locator('.dahl-m__collection > .dahl-m__letters')).toHaveCount(0)
 
     // All 111 cultivars as production tiles: photo tiles carry the
     // name once with no link; the 76 compact no-photo plates carry
@@ -126,10 +127,67 @@ test.describe('dahlias composition', () => {
     await expect(desktop.locator('.dahlias-stats__stat')).toHaveCount(3)
     await expect(desktop.locator('form[role="search"]')).toBeVisible()
     await expect(desktop.locator('.dahlias-card')).toHaveCount(111)
-    await expect(desktop.locator('.dahlias-letters__chip').first()).toHaveAttribute(
-      'href',
-      '#letter-A',
-    )
+    await expect(
+      desktop.locator('form[role="search"] .dahlias-letters__chip').first(),
+    ).toHaveAttribute('href', '#letter-A')
+    await expect(desktop.locator('.dahlias-results nav')).toHaveCount(0)
     await expect(desktop.locator('.dahlias-game')).toContainText('This or That?')
+  })
+
+  test('phone card scrolls with the page and keeps the horizontal ring', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone composition only')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/dahlias')
+    await stabilize(page)
+    const phone = page.locator('.dahl-m')
+    const card = phone.locator('.dahl-m__filters form[role="search"]')
+    await expect(card).toBeVisible()
+
+    // Decided trade-off: with the alphabet inside, the phone card is
+    // too tall to stay pinned — it scrolls with the page.
+    await expect
+      .poll(async () => card.evaluate((el) => getComputedStyle(el).position))
+      .toBe('static')
+
+    // The letters nav is the card's last block; every chip sits fully
+    // inside the card's border box.
+    const nav = card.locator('nav[aria-label="Jump to a letter"]')
+    await expect(nav).toBeVisible()
+    const placement = await card.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const letters = el.querySelector('nav[aria-label="Jump to a letter"]')
+      if (letters === null) return { outside: ['nav missing'], last: false }
+      const inside = (rect: DOMRect): boolean =>
+        rect.left >= box.left - 1 &&
+        rect.right <= box.right + 1 &&
+        rect.top >= box.top - 1 &&
+        rect.bottom <= box.bottom + 1
+      const outside: string[] = []
+      if (!inside(letters.getBoundingClientRect())) outside.push('nav')
+      for (const chip of letters.querySelectorAll('a')) {
+        if (!inside(chip.getBoundingClientRect())) outside.push(chip.textContent ?? 'chip')
+      }
+      return { outside, last: el.lastElementChild === letters }
+    })
+    expect(placement.outside, `nav/chips escaping the card: ${placement.outside.join('; ')}`).toEqual(
+      [],
+    )
+    expect(placement.last, 'nav is the card’s last block').toBe(true)
+
+    // Below 1024px the control stays horizontal and keeps its ring.
+    const track = card.locator('.hues-segmented')
+    const dress = await track.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return {
+        direction: style.flexDirection,
+        borderWidth: style.borderTopWidth,
+        borderStyle: style.borderTopStyle,
+      }
+    })
+    expect(dress.direction, 'track stays horizontal').toBe('row')
+    expect(dress.borderStyle, 'track keeps its ring').toBe('solid')
+    expect(dress.borderWidth).not.toBe('0px')
   })
 })
