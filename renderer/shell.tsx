@@ -188,6 +188,30 @@ function chromeClassFor(pathname: string): string | undefined {
   return undefined
 }
 
+// Header-player placement: at the widths where the desktop header shows
+// (≥768px) the player rides in the header's right-hand cluster instead of
+// the floating card — one instance only, never both at the same width. The
+// chrome-m routes (/help, /arcade, /season/*) wear the phone TopBar + tab
+// bar at every width, so their player stays floating above the tab bar.
+// Prerender-safe: no window on the server, and the prerender is idle, so
+// the player is absent either way until the client restores playback.
+function useHeaderPlayer(pathname: string): boolean {
+  const [wide, setWide] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 768px)').matches
+      : false,
+  )
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)')
+    const update = (): void => setWide(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/')) return false
+  return wide
+}
+
 function tabArt(): { tabs: TabDefinition[]; discArt: string; plateArt: string } {
   return {
     tabs: HUES_TABS.map((tab) => ({
@@ -250,6 +274,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   useEffect(() => {
     restorePlayback()
   }, [])
+  const headerPlayer = useHeaderPlayer(urlPathname)
 
   // Route changes close the More sheet (the overlay-history hook drops
   // the pushed entry silently on this path).
@@ -307,6 +332,19 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             items={HEADER_NAV}
             currentHref={urlPathname}
             account={<AccountLink />}
+            player={
+              headerPlayer ? (
+                <MiniPlayer
+                  track={miniTrack}
+                  playing={player.playing}
+                  onPlayPause={togglePlay}
+                  onStop={stopPlayer}
+                  onNext={nextTrack}
+                  reserveSpace={false}
+                  className="hues-player--header"
+                />
+              ) : undefined
+            }
           />
         </>
       }
@@ -416,13 +454,15 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
         </>
       }
       player={
-        <MiniPlayer
-          track={miniTrack}
-          playing={player.playing}
-          onPlayPause={togglePlay}
-          onStop={stopPlayer}
-          onNext={nextTrack}
-        />
+        headerPlayer ? undefined : (
+          <MiniPlayer
+            track={miniTrack}
+            playing={player.playing}
+            onPlayPause={togglePlay}
+            onStop={stopPlayer}
+            onNext={nextTrack}
+          />
+        )
       }
       notices={
         <>
