@@ -182,11 +182,17 @@ jobs:
 
       - name: Fail if Muse made no changes
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "::error::Muse finished but the working tree has no changes. Failing visibly instead of opening an empty PR."
+          # No changes = clean working tree AND HEAD still at the
+          # dispatch base. An agent that commits checkpoints as it
+          # works (the standing recovery pattern) leaves a clean tree
+          # with HEAD advanced — that is success, not emptiness
+          # (run 47050791111 false-failed here on 2026-12-02).
+          if [ -z "$(git status --porcelain)" ] && [ "$(git rev-parse HEAD)" = "${{ github.sha }}" ]; then
+            echo "::error::Muse finished but made no changes (clean tree, HEAD at the dispatch base). Failing visibly instead of opening an empty PR."
             exit 1
           fi
           git status --porcelain
+          git log --oneline "${{ github.sha }}..HEAD" || true
 
       - name: Verify→repair loop (agent sees failures and fixes them in-run)
         env:
