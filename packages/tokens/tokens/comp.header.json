@@ -109,6 +109,24 @@
         "$description": "Desktop header gap between the script logo and the lockup stack.",
         "$extensions": { "hues": { "source": "Plan P4 (production src/components/Header.tsx gap-3.5, Dustin 2026-11-24)" } }
       },
+      "brand-player-floor": {
+        "$value": "202px",
+        "$type": "dimension",
+        "$description": "Site header brand floor while the in-header player shows: logo 136 + gap 14 + a 52px lockup that keeps 'a little' on line one.",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
+      },
+      "cluster-player-floor": {
+        "$value": "289px",
+        "$type": "dimension",
+        "$description": "Header right-hand cluster floor while the player shows: floored player + Plan + account + gaps, so nothing spills into the padding.",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
+      },
+      "plan-player-floor": {
+        "$value": "87px",
+        "$type": "dimension",
+        "$description": "Header Plan pill floor while the player shows: the full 'Plan a visit' two-line width + 2px slack — the CTA never truncates.",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
+      },
       "lockup-overline-size": {
         "$value": "11px",
         "$type": "dimension",

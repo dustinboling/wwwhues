@@ -90,6 +90,48 @@
         "$type": "dimension",
         "$description": "Desktop corner card width cap (min of 92vw and this).",
         "$extensions": { "hues": { "source": "Mina §2.6 desktop placement (min(92vw, 384px))" } }
+      },
+      "header-control-size": {
+        "$value": "28px",
+        "$type": "dimension",
+        "$description": "In-header player round size: 28px rounds keep the card at 38.6px against the 40px header content, so the header never grows.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-title-size": {
+        "$value": "13px",
+        "$type": "dimension",
+        "$description": "In-header player song title size.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-title-leading": {
+        "$value": "1.2",
+        "$type": "number",
+        "$description": "In-header player song title unitless line height.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-set-size": {
+        "$value": "10px",
+        "$type": "dimension",
+        "$description": "In-header player set label size.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-set-leading": {
+        "$value": "1.3",
+        "$type": "number",
+        "$description": "In-header player set label unitless line height.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-icon-size": {
+        "$value": "16px",
+        "$type": "dimension",
+        "$description": "In-header player control glyph size inside the 28px rounds.",
+        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-chrome-floor": {
+        "$value": "108px",
+        "$type": "dimension",
+        "$description": "In-header player fixed chrome (dot + gaps + three 28px rounds): the content-box floor beneath the 2ch title sliver.",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
       }
     }
   }

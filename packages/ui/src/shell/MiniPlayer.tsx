@@ -18,22 +18,29 @@ export interface MiniPlayerProps {
   onPlayPause?: () => void;
   onStop?: () => void;
   onNext?: () => void;
+  /**
+   * When false the player never writes --shell-player-height: the in-header
+   * placement needs no page-space reservation at any width (a phone concern).
+   */
+  reserveSpace?: boolean;
   className?: string;
 }
 
 /**
  * Shell music mini-player, one component for both form factors: phone floats
- * above the tab bar, desktop docks bottom-right. Anatomy dot, title (linking
- * back to /music), next, play/pause, stop. Track changes crossfade the title
- * and announce politely without stealing focus; the bar never resizes.
+ * above the tab bar, desktop rides in the site header. Anatomy dot, title
+ * (linking back to /music), set label, next, play/pause, stop. Track changes
+ * crossfade the title and announce politely without stealing focus; the bar
+ * never resizes.
  */
-export function MiniPlayer({ track, playing = false, onPlayPause, onStop, onNext, className }: MiniPlayerProps): JSX.Element | null {
+export function MiniPlayer({ track, playing = false, onPlayPause, onStop, onNext, reserveSpace = true, className }: MiniPlayerProps): JSX.Element | null {
   const announce = useAnnouncer();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lastTitle = useRef<string | null>(null);
 
   // The shell reserves the measured player height while present.
   useEffect(() => {
+    if (!reserveSpace) return;
     const node = rootRef.current;
     if (node === null || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
@@ -44,7 +51,7 @@ export function MiniPlayer({ track, playing = false, onPlayPause, onStop, onNext
       observer.disconnect();
       document.documentElement.style.removeProperty('--shell-player-height');
     };
-  }, [track !== null]);
+  }, [track !== null, reserveSpace]);
 
   useEffect(() => {
     if (track !== null && track.title !== lastTitle.current) {

@@ -220,6 +220,18 @@ test.describe('shell baselines', () => {
   })
 
   test('mini player playing', async ({ page }, testInfo) => {
+    // Idle-before header height (desktop only): the header with no player
+    // anywhere, measured on / — the same route the playing assertions use.
+    // The repair's core proof is rendered, not token arithmetic: the header
+    // total must measure IDENTICAL idle-before, playing, and idle-after.
+    let idleBeforeHeight: number | undefined
+    if (testInfo.project.name !== 'mobile') {
+      await page.goto('/')
+      await stabilize(page)
+      await expect(page.locator('.hues-player')).toHaveCount(0)
+      idleBeforeHeight = (await page.locator('.hues-site-header').first().boundingBox())?.height
+      expect(idleBeforeHeight).toBeDefined()
+    }
     await page.goto('/music')
     await stabilize(page)
     // A real tap on a real song: headless Chromium plays the fulfilled
@@ -241,6 +253,99 @@ test.describe('shell baselines', () => {
     const player = page.locator('.hues-player')
     await expect(player).toBeVisible()
     await expect(player).toHaveAttribute('data-playing', 'true')
+    if (testInfo.project.name !== 'mobile') {
+      // Header placement: exactly one player, inside the header box — no
+      // corner card anywhere — and the header keeps its idle height while
+      // the player comes and goes.
+      await expect(player).toHaveCount(1)
+      const header = page.locator('.hues-site-header').first()
+      const headerBox = await header.boundingBox()
+      const playerBox = await player.boundingBox()
+      expect(headerBox).not.toBeNull()
+      expect(playerBox).not.toBeNull()
+      expect(playerBox!.x).toBeGreaterThanOrEqual(headerBox!.x)
+      expect(playerBox!.x + playerBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width)
+      expect(playerBox!.y).toBeGreaterThanOrEqual(headerBox!.y)
+      expect(playerBox!.y + playerBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height)
+      // Rendered content fit (repair gate): the player must not exceed the
+      // header's CONTENT height — the inner box minus its own rendered
+      // vertical padding — measured live, never from token arithmetic.
+      const innerBox = await page.locator('.hues-site-header__inner').first().boundingBox()
+      expect(innerBox).not.toBeNull()
+      const paddingY = await page.evaluate(() => {
+        const el = document.querySelector('.hues-site-header__inner')
+        if (el === null) return null
+        const cs = getComputedStyle(el)
+        return Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom)
+      })
+      expect(paddingY).not.toBeNull()
+      const contentHeight = innerBox!.height - (paddingY as number)
+      expect(playerBox!.height).toBeLessThanOrEqual(contentHeight)
+      // One-line compact row, rendered: dot, title, set (when visible —
+      // it hides at the 1280 nav-pill width so the title wins), next,
+      // play/pause, stop share one vertical center within the player, and
+      // the player is shallower than two stacked control rows.
+      const playerCenterY = playerBox!.y + playerBox!.height / 2
+      const dotBox = await player.locator('.hues-player__dot').boundingBox()
+      const titleBox = await player.locator('.hues-player__title').boundingBox()
+      const setLocator = player.locator('.hues-player__set')
+      const setVisible = await setLocator.isVisible().catch(() => false)
+      const setBox = setVisible ? await setLocator.boundingBox() : null
+      const nextBox = await player.getByRole('button', { name: 'Next track' }).boundingBox()
+      const toggleBox = await player.getByRole('button', { name: /^(Play|Pause) / }).boundingBox()
+      const stopBox = await player.getByRole('button', { name: /^Stop / }).boundingBox()
+      for (const box of [dotBox, titleBox, nextBox, toggleBox, stopBox]) {
+        expect(box).not.toBeNull()
+        expect(Math.abs(box!.y + box!.height / 2 - playerCenterY)).toBeLessThanOrEqual(2)
+        expect(box!.y).toBeGreaterThanOrEqual(playerBox!.y)
+        expect(box!.y + box!.height).toBeLessThanOrEqual(playerBox!.y + playerBox!.height)
+      }
+      if (setBox !== null) {
+        expect(Math.abs(setBox.y + setBox.height / 2 - playerCenterY)).toBeLessThanOrEqual(2)
+        expect(setBox.y).toBeGreaterThanOrEqual(playerBox!.y)
+        expect(setBox.y + setBox.height).toBeLessThanOrEqual(playerBox!.y + playerBox!.height)
+        // Same line as the title, not stacked below it.
+        expect(Math.abs(setBox.y + setBox.height / 2 - (titleBox!.y + titleBox!.height / 2))).toBeLessThanOrEqual(2)
+        await expect(setLocator).toHaveCSS('white-space', 'nowrap')
+        await expect(setLocator).toHaveCSS('text-overflow', 'ellipsis')
+      }
+      await expect(player.locator('.hues-player__title')).toHaveCSS('white-space', 'nowrap')
+      await expect(player.locator('.hues-player__title')).toHaveCSS('text-overflow', 'ellipsis')
+      expect(toggleBox).not.toBeNull()
+      expect(playerBox!.height).toBeLessThan(2 * toggleBox!.height)
+      // Idle-before identical: the header total with the player playing
+      // matches the idle header measured before playback started.
+      expect(headerBox!.height).toBe(idleBeforeHeight)
+      // Row fit (continuation gate): nothing renders outside the header's
+      // box at 1280px — the header never scrolls horizontally, and the
+      // Plan pill + account round (the row's right edge, the spill the
+      // repair head showed) stay inside the viewport.
+      const overflow = await page.evaluate(() => {
+        const el = document.querySelector('.hues-site-header')
+        if (el === null) return null
+        return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+      })
+      expect(overflow).not.toBeNull()
+      expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+      const viewport = page.viewportSize()
+      expect(viewport).not.toBeNull()
+      const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
+      const accountBox = await page.locator('.hues-site-header .hues-account-button').first().boundingBox()
+      for (const box of [planBox, accountBox]) {
+        expect(box).not.toBeNull()
+        expect(box!.x).toBeGreaterThanOrEqual(0)
+        expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
+      }
+    }
     await expect(player).toHaveScreenshot('miniplayer-playing.png')
+    if (testInfo.project.name !== 'mobile') {
+      const header = page.locator('.hues-site-header').first()
+      const playingHeight = (await header.boundingBox())?.height
+      await player.getByRole('button', { name: /^Stop / }).click()
+      await expect(player).toHaveCount(0)
+      const idleAfterHeight = (await header.boundingBox())?.height
+      expect(idleAfterHeight).toBe(playingHeight)
+      expect(idleAfterHeight).toBe(idleBeforeHeight)
+    }
   })
 })

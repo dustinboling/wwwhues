@@ -24,6 +24,8 @@ export interface SiteHeaderProps {
   planHref?: string;
   planLabel?: string;
   account?: ReactNode;
+  /** In-header player (the MiniPlayer with its header modifier), first in the right-hand cluster. */
+  player?: ReactNode;
   /** Force the Menu popover in tests and stories. */
   menuOpen?: boolean;
   onMenuChange?: (open: boolean) => void;
@@ -44,6 +46,7 @@ export function SiteHeader({
   planHref = '/visit',
   planLabel = 'Plan a visit',
   account,
+  player,
   menuOpen,
   onMenuChange,
   className,
@@ -78,6 +81,7 @@ export function SiteHeader({
           </ul>
         </nav>
         <div className="hues-site-header__cluster">
+          {player}
           <Link href={planHref} context="nav" className="hues-button hues-button--primary hues-site-header__plan">
             {planLabel}
           </Link>
