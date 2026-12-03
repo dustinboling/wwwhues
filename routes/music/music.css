@@ -38,6 +38,19 @@
   margin-top: var(--space-400);
 }
 
+/* Two set columns (Dustin 2026-12-02): at the widths where the
+ * desktop composition shows (≥768px — desktop and iPad landscape),
+ * the vocal and instrumental cards sit side by side in two equal
+ * columns, tops aligned, with the row gap above doubling as the
+ * column gap. Cards size to their content (no forced equal heights).
+ * Below 768px the phone stack below is untouched. */
+@media (min-width: 768px) {
+  .music-sets {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 .music-set {
   padding: var(--space-400);
 }
