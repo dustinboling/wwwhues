@@ -126,6 +126,12 @@
         "$type": "dimension",
         "$description": "In-header player control glyph size inside the 28px rounds.",
         "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+      },
+      "header-chrome-floor": {
+        "$value": "108px",
+        "$type": "dimension",
+        "$description": "In-header player fixed chrome (dot + gaps + three 28px rounds): the content-box floor beneath the 2ch title sliver.",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
       }
     }
   }

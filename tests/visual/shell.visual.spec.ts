@@ -316,6 +316,26 @@ test.describe('shell baselines', () => {
       // Idle-before identical: the header total with the player playing
       // matches the idle header measured before playback started.
       expect(headerBox!.height).toBe(idleBeforeHeight)
+      // Row fit (continuation gate): nothing renders outside the header's
+      // box at 1280px — the header never scrolls horizontally, and the
+      // Plan pill + account round (the row's right edge, the spill the
+      // repair head showed) stay inside the viewport.
+      const overflow = await page.evaluate(() => {
+        const el = document.querySelector('.hues-site-header')
+        if (el === null) return null
+        return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+      })
+      expect(overflow).not.toBeNull()
+      expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+      const viewport = page.viewportSize()
+      expect(viewport).not.toBeNull()
+      const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
+      const accountBox = await page.locator('.hues-site-header .hues-account-button').first().boundingBox()
+      for (const box of [planBox, accountBox]) {
+        expect(box).not.toBeNull()
+        expect(box!.x).toBeGreaterThanOrEqual(0)
+        expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
+      }
     }
     await expect(player).toHaveScreenshot('miniplayer-playing.png')
     if (testInfo.project.name !== 'mobile') {
