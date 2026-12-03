@@ -20,6 +20,32 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://media.hues.flowers/**', (route) => route.abort())
 })
 
+interface Rect {
+  left: number
+  right: number
+  top: number
+  bottom: number
+  width: number
+}
+
+async function rectOf(page: Page, selector: string, index: number): Promise<Rect> {
+  const box = await page.locator(selector).nth(index).boundingBox()
+  expect(box, `${selector}[${index}] has a box`).not.toBeNull()
+  const x = box?.x ?? -1
+  const y = box?.y ?? -1
+  const width = box?.width ?? -1
+  const height = box?.height ?? -1
+  return { left: x, right: x + width, top: y, bottom: y + height, width }
+}
+
+async function expectNoHorizontalOverflow(page: Page, width: number): Promise<void> {
+  const overflow = await page.evaluate(() => {
+    const el = document.scrollingElement ?? document.documentElement
+    return el.scrollWidth - el.clientWidth
+  })
+  expect(overflow, `no horizontal overflow at ${width}px (got ${overflow}px)`).toBeLessThanOrEqual(1)
+}
+
 test.describe('music composition', () => {
   test('phone renders the hero band over the shared song lists', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone composition only')
@@ -84,5 +110,70 @@ test.describe('music composition', () => {
     await expect(page.locator('.music-staytuned__d')).toBeVisible()
     await expect(page.locator('.music-signoff')).toBeVisible()
     await expect(page.locator('.music-signoff-m')).toBeHidden()
+  })
+})
+
+test.describe('music set columns', () => {
+  // Dustin 2026-12-02: on desktop and iPad landscape (≥768px) the
+  // vocal and instrumental cards sit side by side in two equal
+  // columns, tops aligned; below 768px they stack as before.
+  // Geometry with bounding boxes, not pixels: no baselines.
+  test('desktop lays the two set cards out as two equal side-by-side columns', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
+    await page.goto('/music')
+    await stabilize(page)
+    await expect(page.locator('.music-set')).toHaveCount(2)
+
+    for (const width of [1280, 1024]) {
+      await page.setViewportSize({ width, height: 900 })
+      await stabilize(page)
+      const first = await rectOf(page, '.music-set', 0)
+      const second = await rectOf(page, '.music-set', 1)
+      expect(
+        second.left,
+        `second card left (${second.left}) sits right of the first card right (${first.right}) at ${width}px`,
+      ).toBeGreaterThan(first.right)
+      expect(
+        Math.abs(first.top - second.top),
+        `card tops align at ${width}px (got ${first.top} and ${second.top})`,
+      ).toBeLessThanOrEqual(2)
+      expect(
+        Math.abs(first.width - second.width),
+        `columns are equal at ${width}px (got ${first.width} and ${second.width})`,
+      ).toBeLessThanOrEqual(2)
+      await expectNoHorizontalOverflow(page, width)
+    }
+
+    // iPad portrait width still shows the desktop composition: the
+    // columns hold with no horizontal overflow.
+    await page.setViewportSize({ width: 768, height: 900 })
+    await stabilize(page)
+    const first = await rectOf(page, '.music-set', 0)
+    const second = await rectOf(page, '.music-set', 1)
+    expect(
+      second.left,
+      `second card left (${second.left}) sits right of the first card right (${first.right}) at 768px`,
+    ).toBeGreaterThan(first.right)
+    await expectNoHorizontalOverflow(page, 768)
+  })
+
+  test('phone stacks the two set cards', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone composition only')
+    await page.goto('/music')
+    await stabilize(page)
+    await expect(page.locator('.music-set')).toHaveCount(2)
+    const first = await rectOf(page, '.music-set', 0)
+    const second = await rectOf(page, '.music-set', 1)
+    expect(
+      second.top,
+      `second card top (${second.top}) sits below the first card bottom (${first.bottom}) at 390px`,
+    ).toBeGreaterThanOrEqual(first.bottom - 1)
+    expect(
+      Math.abs(first.left - second.left),
+      `stacked cards share a left edge at 390px (got ${first.left} and ${second.left})`,
+    ).toBeLessThanOrEqual(2)
+    await expectNoHorizontalOverflow(page, 390)
   })
 })
