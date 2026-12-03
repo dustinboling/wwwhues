@@ -66,6 +66,10 @@ export const ABOUT_SIGNOFF_NAME = 'Dusty'
 // the story — the full-width plan-your-visit pill.
 export const ABOUT_ONWARD = { href: '/visit', label: 'Plan your visit' }
 
+// The second onward link from the story (2026-12-02): the team page,
+// in the same pill pattern, in both tellings.
+export const ABOUT_TEAM_ONWARD = { href: '/team', label: 'Meet the team' }
+
 // The phone telling (P10c): production's /m/story is its own shorter
 // story — different copy, order, and composition from the desktop
 // telling above, down to the punctuation (the /m telling uses curly

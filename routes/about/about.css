@@ -146,6 +146,16 @@
   text-align: center;
 }
 
+/* Stacked onward pills sit closer than the pill sits to the sign-off. */
+.about-m__pill + .about-m__pill {
+  margin-top: 0.75rem;
+}
+
+/* Desktop telling: the two onward pills share one paragraph. */
+.about-d .hues-button + .hues-button {
+  margin-left: var(--space-150);
+}
+
 /* The story's own tagline footer: rabbit, script logo, sign-off. */
 
 .about-m__foot {

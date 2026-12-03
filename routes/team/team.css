@@ -1,0 +1,160 @@
+/* Team composition: the specialist roster in hierarchy order. Phones
+ * read a single column of tier groups; at and above 768px each group
+ * opens into a card grid (two across for the small groups, three for
+ * the large ones) with the leadership tier centered. Cards follow the
+ * gallery's "Grid with round images" pattern adapted to the site's own
+ * kit: a round enamel medallion (initials, in the MenuBadge spirit —
+ * no portraits exist for these seats), name, role, and a one-line
+ * remit. Medallion fills rotate through the brand palette per group;
+ * every fill holds cream initials at or above Ada's 4.5:1 text floor
+ * (deep 11.38, brick 5.93, clay 5.38, info 4.89, leaf 5.62, pine-2
+ * 7.22, ink 9.30, seeds-deep 9.81, fern 5.66). Role lines take
+ * gold-ink on the paper-0 card surface (5.08:1) — never on paper-2. */
+
+.team-grid {
+  list-style: none;
+  margin: var(--space-300) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-200);
+}
+
+.team-grid > li {
+  min-width: 0;
+}
+
+/* Cards size to their content: no height:100% — the app sets
+ * border-box per component (the button precedent), so a content-box
+ * percentage height would overflow the grid area by the card's own
+ * padding and overlap the next row. */
+.team-card {
+  display: flex;
+  gap: var(--space-200);
+  align-items: flex-start;
+}
+
+.team-card__body {
+  min-width: 0;
+}
+
+.team-card__name {
+  margin: 0;
+  font-family: var(--text-h3-face);
+  font-size: var(--text-h3-size);
+  font-weight: var(--text-h3-weight);
+  color: var(--color-text-strong);
+}
+
+.team-card__role {
+  margin: var(--space-050) 0 0;
+  font-family: var(--text-overline-face);
+  font-size: var(--text-overline-size);
+  letter-spacing: var(--text-overline-tracking);
+  font-weight: var(--text-overline-weight);
+  text-transform: var(--text-overline-case);
+  color: var(--color-accent-ink);
+}
+
+.team-card__remit {
+  margin: var(--space-100) 0 0;
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-leading);
+  color: var(--color-text);
+}
+
+.team-medallion {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  font-family: var(--text-display-face);
+  font-size: 1.125rem;
+  font-weight: var(--weight-semibold);
+  color: var(--ref-color-paper-1);
+  background-color: var(--ref-color-deep);
+  box-shadow:
+    inset 0 0 0 2px rgba(247, 241, 222, 0.22),
+    0 0 0 1px var(--ref-color-gold-2);
+}
+
+.team-medallion--leadership {
+  background-color: var(--ref-color-deep);
+}
+
+.team-medallion--standards {
+  background-color: var(--ref-color-brick);
+}
+
+.team-medallion--design {
+  background-color: var(--ref-color-clay);
+}
+
+.team-medallion--words {
+  background-color: var(--ref-color-info);
+}
+
+.team-medallion--web-data {
+  background-color: var(--ref-color-leaf);
+}
+
+.team-medallion--marketing {
+  background-color: var(--ref-color-pine-2);
+}
+
+.team-medallion--music {
+  background-color: var(--ref-color-ink);
+}
+
+.team-medallion--operations {
+  background-color: var(--ref-color-seeds-deep);
+}
+
+.team-medallion--animation {
+  background-color: var(--ref-color-fern);
+}
+
+@media (min-width: 768px) {
+  .team-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Small groups stop at two across; the lone operations card stays a
+   * single centered column. */
+  .team-grid--single {
+    grid-template-columns: 1fr;
+    max-width: 32rem;
+  }
+
+  /* Leadership centers its two cards as the top of the hierarchy. */
+  .team-grid--lead {
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+
+  #leadership .team-group__title,
+  #leadership .team-group__intro {
+    text-align: center;
+  }
+
+  #leadership .team-group__intro {
+    margin-inline: auto;
+  }
+
+  .team-medallion {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Large groups open to three across; duo, lead, and single grids
+   * keep their narrower compositions. */
+  .team-grid:not(.team-grid--duo):not(.team-grid--lead):not(.team-grid--single) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
