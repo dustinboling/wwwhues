@@ -236,12 +236,13 @@
 
 /* In-header player: the same anatomy in flow inside the site header's
  * right-hand cluster (the app renders this instead of the floating card at
- * the widths where the desktop header shows). Compact dress so the header
- * row keeps its idle height — 28px rounds, tight padding, small stacked
- * titles: 28.6px of content in 38.6px of card against the 40px header
- * content, so the header never grows when the player appears. The title
- * still truncates with an ellipsis rather than pushing the nav; the row
- * stays one line. Later in source than the corner-card block, so it wins
+ * the widths where the desktop header shows). True one-line compact row:
+ * dot, titles (title + set side by side, single line each, ellipsis),
+ * next, play/pause, stop — all on one line, vertically centered, fitting
+ * inside the header's existing content height so the header never grows.
+ * Title wins: the set label shrinks three times faster and hides at the
+ * nav-pill width (1280px) where the nine-item pill leaves the player
+ * narrowest. Later in source than the corner-card block, so it wins
  * at equal specificity wherever both match. */
 .hues-player--header {
   position: static;
@@ -254,16 +255,35 @@
   width: auto;
   max-width: var(--player-desktop-width);
   margin: 0;
-  padding: var(--space-050) var(--space-150);
-  gap: var(--space-100);
+  padding: var(--space-050) var(--space-100);
+  gap: var(--space-050);
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.hues-player--header .hues-player__titles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-050);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .hues-player--header .hues-player__title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--player-header-title-size);
   line-height: var(--player-header-title-leading);
 }
 
 .hues-player--header .hues-player__set {
+  flex: 0 3 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--player-header-set-size);
   line-height: var(--player-header-set-leading);
 }
@@ -273,6 +293,7 @@
 .hues-player--header .hues-player__stop {
   width: var(--player-header-control-size);
   height: var(--player-header-control-size);
+  flex: none;
 }
 
 .hues-player--header .hues-player__toggle svg,
@@ -280,6 +301,12 @@
 .hues-player--header .hues-player__stop svg {
   width: var(--player-header-icon-size);
   height: var(--player-header-icon-size);
+}
+
+@media (min-width: 1280px) {
+  .hues-player--header .hues-player__set {
+    display: none;
+  }
 }
 
 /* Notices */
