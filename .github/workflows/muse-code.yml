@@ -38,6 +38,17 @@
 # never printed, committed, or passed as a command-line flag. All
 # third-party actions are pinned to commit SHAs.
 #
+# WONDER KICKBACK (phase 2, 2026-12-02): two optional inputs let an
+# automated Wonder review send a PR back to Spark with NO human relay.
+# `task_prompt` carries the reviewer's sanitized fix instructions —
+# at run start it is written to a file OUTSIDE the repo tree and used
+# instead of `task_file` (which then serves only as a label).
+# `target_branch` names an existing branch (the PR's head branch):
+# the run checks it out and pushes fixes straight to it, and the
+# publish job is skipped — the push fires the PR's synchronize event
+# and Wonder re-reviews on its own. Human dispatches leave both
+# inputs empty and behave exactly as before.
+#
 # Exit code 0 from `muse exec` means the turn finished — NOT that the
 # work is correct. Correctness is gated on the verify command passing
 # in full, twice (in-loop and at the gate).
@@ -67,11 +78,21 @@ on:
         type: string
         required: true
         default: "npm run build"
+      task_prompt:
+        description: "Free-text task prompt (Wonder kickback). When set, overrides task_file"
+        type: string
+        required: false
+        default: ""
+      target_branch:
+        description: "Existing branch to continue (Wonder kickback: the PR's head branch). When set, no new PR is opened"
+        type: string
+        required: false
+        default: ""
 
 permissions: {}
 
 concurrency:
-  group: muse-code-${{ inputs.task_file }}
+  group: muse-code-${{ inputs.task_file }}-${{ inputs.target_branch }}
   queue: max
   cancel-in-progress: false
 
@@ -89,20 +110,46 @@ jobs:
           fetch-depth: 0
 
       - name: Create or resume the WIP branch (deterministic — the agent never switches branches)
+        id: branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="muse/${{ github.run_id }}"
-          # github.run_id is stable across re-runs, so a re-run finds the
-          # branch already pushed: resume from its checkpoints instead of
-          # colliding with it.
-          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null 2>&1; then
-            echo "WIP branch $BRANCH already exists — resuming from its checkpoints."
-            git fetch origin "$BRANCH"
-            git switch "$BRANCH"
+          if [ -n "${{ inputs.target_branch }}" ]; then
+            # Wonder kickback / continuation: work on the PR's existing
+            # branch so the fix push lands on the open PR itself.
+            echo "work_branch=${{ inputs.target_branch }}" >> "$GITHUB_OUTPUT"
+            git fetch origin "${{ inputs.target_branch }}"
+            git switch "${{ inputs.target_branch }}"
+            echo "Continuing target branch ${{ inputs.target_branch }}."
           else
-            git switch -c "$BRANCH"
-            git push -u origin "$BRANCH"
+            BRANCH="muse/${{ github.run_id }}"
+            echo "work_branch=$BRANCH" >> "$GITHUB_OUTPUT"
+            # github.run_id is stable across re-runs, so a re-run finds the
+            # branch already pushed: resume from its checkpoints instead of
+            # colliding with it.
+            if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null 2>&1; then
+              echo "WIP branch $BRANCH already exists — resuming from its checkpoints."
+              git fetch origin "$BRANCH"
+              git switch "$BRANCH"
+            else
+              git switch -c "$BRANCH"
+              git push -u origin "$BRANCH"
+            fi
+          fi
+
+      - name: Resolve the task file (Wonder kickback prompt -> temp file)
+        id: task
+        env:
+          TASK_PROMPT: ${{ inputs.task_prompt }}
+          TASK_FILE_INPUT: ${{ inputs.task_file }}
+        run: |
+          if [ -n "$TASK_PROMPT" ]; then
+            mkdir -p "${{ runner.temp }}/bench"
+            printf '%s\n' "$TASK_PROMPT" > "${{ runner.temp }}/bench/task-prompt.md"
+            echo "task_file=${{ runner.temp }}/bench/task-prompt.md" >> "$GITHUB_OUTPUT"
+            echo "Task source: free-text prompt input (Wonder kickback), materialized outside the repo tree."
+          else
+            echo "task_file=$TASK_FILE_INPUT" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Node.js
@@ -160,7 +207,7 @@ jobs:
       - name: Run the Muse task
         env:
           META_API_KEY: ${{ secrets.META_API_KEY }}
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ steps.task.outputs.task_file }}
           MAX_MODEL_STEPS: ${{ inputs.max_model_steps }}
         run: |
           set -o pipefail
@@ -192,7 +239,7 @@ jobs:
         env:
           META_API_KEY: ${{ secrets.META_API_KEY }}
           VERIFY_COMMAND: ${{ inputs.verify_command }}
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ steps.task.outputs.task_file }}
           MAX_MODEL_STEPS: ${{ inputs.max_model_steps }}
         run: |
           BENCH="${{ runner.temp }}/bench"
@@ -203,7 +250,7 @@ jobs:
               return 0
             fi
             git commit -m "Muse checkpoint: $1"
-            git push origin "muse/${{ github.run_id }}"
+            git push origin "${{ steps.branch.outputs.work_branch }}"
           }
           checkpoint "initial agent turn"
           for round in 1 2 3 4; do
@@ -238,13 +285,13 @@ jobs:
       - name: Gate — re-run the verify command on the final tree
         env:
           VERIFY_COMMAND: ${{ inputs.verify_command }}
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ steps.task.outputs.task_file }}
         run: |
           eval "$VERIFY_COMMAND"
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Muse: $(basename "$TASK_FILE")"
-            git push origin "muse/${{ github.run_id }}"
+            git push origin "${{ steps.branch.outputs.work_branch }}"
           fi
 
       - name: Save the npm download cache
@@ -257,7 +304,7 @@ jobs:
       - name: Log token usage (Dustin, 2026-11-24)
         if: always()
         env:
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ steps.task.outputs.task_file }}
         run: |
           node scripts/bench-usage.mjs "${{ runner.temp }}/bench" >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -272,6 +319,9 @@ jobs:
 
   publish:
     name: Open the pull request
+    # Wonder kickback runs push straight to the PR's existing
+    # branch — that push IS the delivery, so no new PR is opened.
+    if: inputs.target_branch == ''
     needs: muse-task
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -288,7 +338,7 @@ jobs:
       - name: Open a pull request with the changes
         env:
           GH_TOKEN: ${{ github.token }}
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ steps.task.outputs.task_file }}
           VERIFY_COMMAND: ${{ inputs.verify_command }}
         run: |
           if [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
