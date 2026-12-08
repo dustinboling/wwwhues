@@ -217,6 +217,19 @@ export const MUSIC_CARD = {
   href: '/music',
 }
 
+// Homepage Sound of Hues card (Dustin 2026-12-07): the shared player's
+// home control surface, between the Procession figure and the
+// season-status packet. One gentle, factual line in the site's voice —
+// no hype, no promises about specific songs, never a list of coming
+// songs (the no-sample rule).
+export const HOME_SOUND = {
+  eyebrow: 'Listen',
+  heading: 'The Sound of Hues',
+  copy: 'Music drifts through the park from open to close — press play and hear what the beds hear.',
+  playLabel: 'Play the park music',
+  more: { href: '/music', label: 'Every song, by name →' },
+}
+
 // Social-card art, pending the media migration (1200×630 source).
 export const OG_IMAGE_KEY = 'hues/og/home.webp'
 

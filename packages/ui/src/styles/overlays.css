@@ -435,15 +435,9 @@
  * and playing-expanded;
  * the panel is an absolute overlay anchored under the header bar and never
  * reflows the page. ≥768px untouched: the shell never renders the chip
- * there, and the guard below hides it if it ever arrives anyway.
- * Later in source than the corner-card block; distinct classes throughout,
- * so the desktop :has(.hues-player) rules never match the chip. */
-@media (min-width: 768px) {
-  .hues-player-chip {
-    display: none;
-  }
-}
-
+ * there, and the guard after the base rule hides it if it ever arrives
+ * anyway. Later in source than the corner-card block; distinct classes
+ * throughout, so the desktop :has(.hues-player) rules never match the chip. */
 .hues-player-chip {
   position: static;
   display: flex;
@@ -463,6 +457,15 @@
   border: var(--shell-topbar-border) solid var(--player-ring);
   border-radius: var(--radius-full);
   cursor: pointer;
+}
+
+/* ≥768px chip guard: later in source than the base rule, so it wins at
+ * equal specificity. (Guard-before-base lost the cascade — the base
+ * display:flex overrode the guard and the chip showed at desktop widths.) */
+@media (min-width: 768px) {
+  .hues-player-chip {
+    display: none;
+  }
 }
 
 .hues-player-chip__dot {

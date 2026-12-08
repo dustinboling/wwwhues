@@ -1,3 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+// Node's URL, aliased: the jsdom test environment's global URL resolves
+// relative URLs against the document base and drops file:// bases, and a
+// same-name import is silently shadowed by that global.
+import { URL as NodeURL, fileURLToPath } from 'node:url';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -203,6 +209,64 @@ describe('PlayerChip', () => {
     await user.click(expand);
     expect(screen.queryByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeNull();
     expect(expand.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('dot and chip-gap taps toggle the panel through the root', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const chip = document.querySelector('.hues-player-chip') as HTMLElement;
+    const dot = chip.querySelector('.hues-player-chip__dot') as HTMLElement;
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    // The dot carries no button: a tap there opens through the root.
+    await user.click(dot);
+    expect(expand.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    // The chip's own gaps are the root itself: a tap there closes again.
+    await user.click(chip);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('panel title and background taps never collapse the open panel', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    await user.click(expand);
+    const dialog = screen.getByRole('dialog', { name: 'Now playing: Meadow Song' });
+    // The panel title is a span, no button: tapping it stays open.
+    await user.click(within(dialog).getByText('Meadow Song'));
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    expect(expand.getAttribute('aria-expanded')).toBe('true');
+    // The panel background (the dialog host itself): tapping it stays open.
+    await user.click(dialog);
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    expect(expand.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('desktop guard sits after the base chip rule so it wins the cascade', () => {
+    const sheet = readFileSync(
+      join(fileURLToPath(new NodeURL('.', import.meta.url)), '..', 'src', 'styles', 'overlays.css'),
+      'utf8',
+    );
+    const code = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+    // The base rule paints the chip flex; both selectors are one class, so
+    // source order alone decides at ≥768px — the guard must come later.
+    const baseRule = code.match(/\.hues-player-chip\s*\{[^}]*\}/)?.[0];
+    expect(baseRule).toContain('display: flex');
+    const baseAt = code.indexOf('.hues-player-chip {');
+    const guardAt = code.indexOf('@media (min-width: 768px)');
+    expect(baseAt).toBeGreaterThanOrEqual(0);
+    expect(guardAt).toBeGreaterThan(baseAt);
+    const guardRule = code.match(/@media \(min-width: 768px\)\s*\{\s*\.hues-player-chip\s*\{[^}]*\}/)?.[0];
+    expect(guardRule).toContain('display: none');
   });
 
   it('chip play/pause toggles without opening the panel', async () => {
