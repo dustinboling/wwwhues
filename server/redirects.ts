@@ -53,9 +53,13 @@ export const REDIRECTS: ReadonlyArray<RedirectEntry> = [
   // Retired WordPress shop URLs → the dahlia collection (keep exactly).
   { from: '/product', to: '/dahlias', status: 301 },
   { from: '/product/*', to: '/dahlias', status: 301 },
-  // N2: /play is retired; the hub is /arcade (admin moves with it).
+  // N2: /play is retired; the hub is /arcade.
   { from: '/play', to: '/arcade', status: 301 },
-  { from: '/play/admin', to: '/arcade/admin', status: 301 },
+  // One dashboard: the retired per-board admin pages land on /admin
+  // (which Part 2 builds; until then the 404, never a dead page).
+  { from: '/play/admin', to: '/admin', status: 301 },
+  { from: '/arcade/admin', to: '/admin', status: 301 },
+  { from: '/volunteer/admin', to: '/admin', status: 301 },
   // Starter-template leftovers (next.config.mjs, upgraded to 301 per §5).
   { from: '/articles', to: '/', status: 301 },
   { from: '/articles/*', to: '/', status: 301 },

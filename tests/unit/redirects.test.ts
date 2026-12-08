@@ -16,7 +16,6 @@ const CANONICAL_EXACT = new Set([
   '/music',
   '/working-on',
   '/volunteer',
-  '/volunteer/admin',
   '/dahlias',
   '/nursery',
   '/about',
@@ -25,7 +24,7 @@ const CANONICAL_EXACT = new Set([
   '/privacy',
   '/terms',
   '/arcade',
-  '/arcade/admin',
+  '/admin',
   '/account',
   '/help',
 ])
@@ -62,6 +61,8 @@ const EXPECTED_FROMS = [
   '/product/*',
   '/play',
   '/play/admin',
+  '/arcade/admin',
+  '/volunteer/admin',
   '/articles',
   '/articles/*',
   '/projects',
@@ -104,7 +105,7 @@ describe('redirect table (§5 chain-proof)', () => {
     const moved = REDIRECTS.filter((entry) => entry.status === 301)
     const crossApp = REDIRECTS.filter((entry) => entry.status === 302)
     expect(REDIRECTS.length).toBe(EXPECTED_FROMS.length)
-    expect(moved.length).toBe(34)
+    expect(moved.length).toBe(36)
     expect(crossApp.length).toBe(20)
     for (const entry of REDIRECTS) {
       if (entry.status === 301) {
@@ -169,7 +170,9 @@ describe('redirect table (§5 chain-proof)', () => {
     expect(resolveRedirect('/m/season/summer')).toEqual({ to: '/season/summer', status: 301 })
     expect(resolveRedirect('/m/season/fall')).toEqual({ to: '/season/fall', status: 301 })
     expect(resolveRedirect('/play')).toEqual({ to: '/arcade', status: 301 })
-    expect(resolveRedirect('/play/admin')).toEqual({ to: '/arcade/admin', status: 301 })
+    expect(resolveRedirect('/play/admin')).toEqual({ to: '/admin', status: 301 })
+    expect(resolveRedirect('/arcade/admin')).toEqual({ to: '/admin', status: 301 })
+    expect(resolveRedirect('/volunteer/admin')).toEqual({ to: '/admin', status: 301 })
     expect(resolveRedirect('/m/arcade')).toEqual({ to: '/arcade', status: 301 })
     expect(resolveRedirect('/m/play')).toEqual({ to: '/arcade', status: 301 })
   })

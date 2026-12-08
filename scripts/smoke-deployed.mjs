@@ -3,7 +3,10 @@
 //   / → 200; /help, /dahlias, /visit, /season/spring → 200 with NO redirect;
 //   /help/, /visit/ → one-hop 301 to the slash-less canonical;
 //   /m/help → one-hop 301 to /help (legacy map intact);
-//   a missing path → the true 404 page (status 404, 404.html bytes).
+//   a missing path → the true 404 page (status 404, 404.html bytes);
+//   /api/play/public-state + /api/volunteer/public-state → 200 with the
+//   seed catalogs (the SiteBoard Durable Object boots in the worker);
+//   /api/admin/status → the pre-setup probe (fresh local board).
 // Run: npm run test:app:deployed (after npm run build:app; wired into
 // verify:app). Exits 0 when every assertion passes, 1 otherwise, after
 // always stopping the wrangler dev child it started.
@@ -261,6 +264,62 @@ try {
       'GET /definitely-not-a-route',
       res.status === 404 && res.body === notFoundBytes,
       `-> ${res.status} ${res.type} (${res.body.length} bytes; 404.html is ${notFoundBytes.length} bytes)`,
+    )
+  }
+
+  // 6. The SiteBoard answers through the built worker: seed catalogs on
+  // the public-state routes, the pre-setup probe on the admin route.
+  {
+    const res = await get(`${base}/api/play/public-state`)
+    let data = null
+    try {
+      data = JSON.parse(res.body)
+    } catch {
+      data = null
+    }
+    const items = Array.isArray(data?.items) ? data.items : null
+    check(
+      'GET /api/play/public-state',
+      res.status === 200 &&
+        Array.isArray(data?.events) &&
+        items !== null &&
+        items.length === 4 &&
+        items[0]?.id === 'item-dahlia-bed' &&
+        Array.isArray(data?.paverSizes),
+      `-> ${res.status} ${res.type} (${items === null ? 'no items' : `${items.length} items`})`,
+    )
+  }
+  {
+    const res = await get(`${base}/api/volunteer/public-state`)
+    let data = null
+    try {
+      data = JSON.parse(res.body)
+    } catch {
+      data = null
+    }
+    check(
+      'GET /api/volunteer/public-state',
+      res.status === 200 &&
+        Array.isArray(data?.tasks) &&
+        data.tasks.length === 4 &&
+        Array.isArray(data?.slots) &&
+        data !== null &&
+        typeof data.counts === 'object',
+      `-> ${res.status} ${res.type} (${Array.isArray(data?.tasks) ? `${data.tasks.length} tasks` : 'no tasks'})`,
+    )
+  }
+  {
+    const res = await get(`${base}/api/admin/status`)
+    let data = null
+    try {
+      data = JSON.parse(res.body)
+    } catch {
+      data = null
+    }
+    check(
+      'GET /api/admin/status',
+      res.status === 200 && data?.setupDone === false && data?.authed === false,
+      `-> ${res.status} ${res.type} (${res.body.slice(0, 80)})`,
     )
   }
 } finally {

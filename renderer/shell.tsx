@@ -138,12 +138,10 @@ function RouteAnnouncer(): null {
 // mode to /terms, /privacy, /working-on, and /floral-park, which
 // likewise have no /m edition — production's phone presentation IS
 // the desktop page. /about's phone telling carries the story's own
-// tagline footer, so the shell's phone footer stays away. The admin
-// pages likewise have no /m edition and production shows no phone tab
-// bar on them: /volunteer/admin wears the desktop header + footer
-// without the tab bar (chrome-desktop plus the admin hides), while
-// /play/admin is a bare shell in production (Layout isBareShell), so
-// /arcade/admin hides the whole shell frame below 768px. P10e1:
+// tagline footer, so the shell's phone footer stays away. The /admin
+// dashboard (Part 2) carries its own chrome; the retired per-board
+// admin pages and their mappings are gone with them (the chrome-admin
+// and chrome-bare CSS stays for Part 2 to reuse). P10e1:
 // production's inner /m pages (gather, help, account, volunteer,
 // visit) carry no footer at all — only /m home does — so the shell's
 // phone footer stays away there too (the 404 rule keys off the
@@ -172,8 +170,6 @@ function chromeClassFor(pathname: string): string | undefined {
   )
     return 'hues-shell--chrome-desktop'
   if (pathname === '/about') return 'hues-shell--chrome-story'
-  if (pathname === '/volunteer/admin') return 'hues-shell--chrome-desktop hues-shell--chrome-admin'
-  if (pathname === '/arcade/admin') return 'hues-shell--chrome-bare'
   if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/'))
     return 'hues-shell--chrome-m hues-shell--chrome-nofoot'
   if (

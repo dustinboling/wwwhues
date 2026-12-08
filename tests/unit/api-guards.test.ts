@@ -1,9 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import {
-  backendBase,
-  forwardedPreconditions,
-  splitSetCookie,
-} from '../../server/backends'
 import { checkCsrf, isAllowedOrigin } from '../../server/csrf'
 import {
   accountSessionCookie,
@@ -17,7 +12,7 @@ import {
 import { clientIp, createRateLimiter } from '../../server/rate-limit'
 import { verifyTurnstile } from '../../server/turnstile'
 
-// Guard-unit coverage: cookies, CSRF, rate limits, Turnstile, backends.
+// Guard-unit coverage: cookies, CSRF, rate limits, Turnstile.
 
 function request(url: string, init?: RequestInit): Request {
   return new Request(url, init)
@@ -35,11 +30,11 @@ describe('cookies', () => {
     expect(expireGameVoterCookie()).toBe(
       'tot_voter=; Path=/; Domain=.hues.flowers; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
     )
-    expect(adminSessionCookie('vol_admin', 't')).toBe(
-      'vol_admin=t; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax',
+    expect(adminSessionCookie('hues_admin', 't')).toBe(
+      'hues_admin=t; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax',
     )
-    expect(expireAdminCookie('play_admin')).toBe(
-      'play_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
+    expect(expireAdminCookie('hues_admin')).toBe(
+      'hues_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
     )
   })
 
@@ -153,36 +148,3 @@ describe('turnstile', () => {
   })
 })
 
-describe('backends', () => {
-  it('resolves the live workers.dev origins by default', () => {
-    expect(backendBase({}, 'ACCOUNTS_API_URL')).toBe(
-      'https://hues-accounts-api.dustin-boling.workers.dev',
-    )
-    expect(backendBase({}, 'PLAY_API_URL')).toBe('https://hues-play-api.dustin-boling.workers.dev')
-    expect(backendBase({}, 'VOLUNTEER_API_URL')).toBe(
-      'https://hues-volunteers-api.dustin-boling.workers.dev',
-    )
-    expect(backendBase({}, 'THISORThat_API_URL')).toBe(
-      'https://hues-thisorthat-api.dustin-boling.workers.dev',
-    )
-    expect(backendBase({ PLAY_API_URL: 'https://staging.example/' }, 'PLAY_API_URL')).toBe(
-      'https://staging.example',
-    )
-  })
-
-  it('forwards preconditions and idempotency keys verbatim', () => {
-    const req = request('https://hues.flowers/api/x', {
-      headers: { 'If-Match': '"7"', 'Idempotency-Key': 'k-1' },
-    })
-    expect(forwardedPreconditions(req)).toEqual({ 'If-Match': '"7"', 'Idempotency-Key': 'k-1' })
-    expect(forwardedPreconditions(request('https://hues.flowers/api/x'))).toEqual({})
-  })
-
-  it('splits backend Set-Cookie values', () => {
-    const headers = new Headers()
-    headers.append('Set-Cookie', 'a=1')
-    headers.append('Set-Cookie', 'b=2')
-    expect(splitSetCookie(headers)).toEqual(['a=1', 'b=2'])
-    expect(splitSetCookie(new Headers())).toEqual([])
-  })
-})

@@ -10,16 +10,16 @@
 // | hues_account | .hues.flowers (parent domain) | HttpOnly, Secure, SameSite=Lax, Path=/ | 90 days | account session (SSO: hues.flowers + every game subdomain) |
 // | hues_account | host-only (legacy)  | expired on every sign-in/out | — | legacy duplicate, expired in the same response so no second identity lingers |
 // | tot_voter    | .hues.flowers       | expired on sign-in/out     | —        | This-or-That voter session: cleared so picks follow the current account (Nadia §4.1) |
-// | vol_admin    | host-only           | HttpOnly, Secure, SameSite=Lax, Path=/ | 30 days | volunteer-admin session |
-// | play_admin   | host-only           | HttpOnly, Secure, SameSite=Lax, Path=/ | 30 days | arcade-admin session |
+// | hues_admin   | host-only           | HttpOnly, Secure, SameSite=Lax, Path=/ | 30 days | dashboard admin session (one sign-in for every /api/admin/* route) |
 //
 // __Host- prefix: NOT applied. hues_account MUST stay parent-domain
 // scoped (game SSO breaks under __Host-, which forbids Domain) —
-// documented and justified per §2.1(b), not widened. The admin cookies
-// stay unprefixed so sessions survive the cutover byte-identical; a
-// rename would sign every operator out mid-program for no gain.
-// No other cookies exist: hues-full (the dead "Full website" escape
-// hatch) is ignored, never read or set (Nadia §3).
+// documented and justified per §2.1(b), not widened. The admin cookie
+// stays unprefixed for the same operational reason (no forced mass
+// sign-out on renames). No other cookies exist: hues-full (the dead
+// "Full website" escape hatch) is ignored, never read or set (Nadia §3).
+// The retired per-board cookies (vol_admin, play_admin) are gone with
+// the old backends — one sign-in, one cookie.
 
 export const ACCOUNT_COOKIE = 'hues_account'
 
@@ -29,9 +29,7 @@ export const PARENT_DOMAIN = '.hues.flowers'
 
 export const GAME_VOTER_COOKIE = 'tot_voter'
 
-export const VOLUNTEER_ADMIN_COOKIE = 'vol_admin'
-
-export const PLAY_ADMIN_COOKIE = 'play_admin'
+export const ADMIN_COOKIE = 'hues_admin'
 
 export const ADMIN_COOKIE_MAX_AGE = 30 * 24 * 60 * 60
 
@@ -90,7 +88,7 @@ export function expireGameVoterCookie(): string {
   ])
 }
 
-/** Host-only admin session (volunteer + arcade share the shape). */
+/** Host-only admin session (one sign-in for the whole dashboard). */
 export function adminSessionCookie(name: string, token: string): string {
   return attrs([
     `${name}=${token}`,
