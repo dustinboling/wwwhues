@@ -185,15 +185,19 @@ describe('redirect table (§5 chain-proof)', () => {
     }
   })
 
-  it('sends every 302 off-host: game subdomains, or the og archive (cutover)', () => {
+  it('sends every 302 off-host: game subdomains, or the old worker direct address', () => {
     for (const entry of REDIRECTS.filter((e) => e.status === 302)) {
-      expect(entry.to).toMatch(/^https:\/\/[a-z]+\.hues\.flowers(\/.*)?$/)
+      const gameSubdomain = /^https:\/\/[a-z]+\.hues\.flowers(\/.*)?$/.test(entry.to)
+      const ogWorker = entry.to.startsWith('https://huesflowers.dustin-boling.workers.dev')
+      expect(gameSubdomain || ogWorker).toBe(true)
       // Game-subdomain targets never point back into the old /m tree.
-      // og.hues.flowers is the sanctioned exception since the 2026-12-01
-      // cutover: the standalone preview pages and the music-server feed
-      // still live there (the remembrance page left on 2026-12-08 — it
-      // lives in the SPA now).
-      if (!entry.to.startsWith('https://og.hues.flowers')) {
+      // The old worker direct address is the sanctioned exception
+      // since the 2026-12-08 lockdown: og.hues.flowers is no longer
+      // public, and the standalone preview pages and the music-server
+      // feed are served by that worker at its workers.dev address
+      // (the remembrance page left on 2026-12-08 — it lives in the
+      // SPA now).
+      if (!ogWorker) {
         expect(entry.to).not.toContain('/m/')
         expect(entry.to).not.toContain('/m2')
       }
@@ -299,17 +303,17 @@ describe('redirect table (§5 chain-proof)', () => {
     expect(CANONICAL_EXACT.has('/remembrance')).toBe(true)
   })
 
-  it('keeps the remaining og forwards exactly as they were', () => {
+  it('keeps the remaining old-worker forwards, re-pointed at its direct address', () => {
     expect(resolveRedirect('/preview/spring-visitors')).toEqual({
-      to: 'https://og.hues.flowers/preview/spring-visitors',
+      to: 'https://huesflowers.dustin-boling.workers.dev/preview/spring-visitors',
       status: 302,
     })
     expect(resolveRedirect('/music-server')).toEqual({
-      to: 'https://og.hues.flowers/music-server',
+      to: 'https://huesflowers.dustin-boling.workers.dev/music-server',
       status: 302,
     })
     expect(resolveRedirect('/music-server/feed.xml')).toEqual({
-      to: 'https://og.hues.flowers/music-server/feed.xml',
+      to: 'https://huesflowers.dustin-boling.workers.dev/music-server/feed.xml',
       status: 302,
     })
   })

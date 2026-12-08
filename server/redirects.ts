@@ -87,17 +87,19 @@ export const REDIRECTS: ReadonlyArray<RedirectEntry> = [
   { from: '/m/arcade/hues-hop', to: 'https://hueshop.hues.flowers', status: 302 },
   { from: '/preview/hues-hop', to: 'https://hueshop.hues.flowers', status: 302 },
   { from: '/preview/hues-hop.html', to: 'https://hueshop.hues.flowers', status: 302 },
-  // Cutover (2026-12-01): the old site lives on at og.hues.flowers.
-  // Paths the SPA does not carry — the standalone preview pages and
-  // the music-server update feed — 302 to their og homes (302, not
-  // 301: a future SPA port may reclaim these URLs). The remembrance
-  // page left this table on 2026-12-08: it lives in the SPA now
-  // (Dustin's ruling — the og site should not be public).
+  // Cutover (2026-12-01) sent these to og.hues.flowers; the lockdown
+  // (2026-12-08, Dustin's ruling — the og site should not be public)
+  // took that subdomain off the old worker. Paths the SPA does not
+  // carry — the standalone preview pages and the music-server update
+  // feed — 302 to the old worker at its direct workers.dev address
+  // (302, not 301: a future SPA port may reclaim these URLs). The
+  // remembrance page left this table on 2026-12-08: it lives in the
+  // SPA now.
   // Exact entries above (the two hues-hop previews) win over the glob:
   // resolveRedirect checks exact matches first.
-  { from: '/preview/*', to: 'https://og.hues.flowers/preview/*', status: 302 },
-  { from: '/music-server', to: 'https://og.hues.flowers/music-server', status: 302 },
-  { from: '/music-server/*', to: 'https://og.hues.flowers/music-server/*', status: 302 },
+  { from: '/preview/*', to: 'https://huesflowers.dustin-boling.workers.dev/preview/*', status: 302 },
+  { from: '/music-server', to: 'https://huesflowers.dustin-boling.workers.dev/music-server', status: 302 },
+  { from: '/music-server/*', to: 'https://huesflowers.dustin-boling.workers.dev/music-server/*', status: 302 },
 ]
 
 export interface ResolvedRedirect {
