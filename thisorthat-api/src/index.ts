@@ -9,7 +9,7 @@
   worker except on admin-authenticated endpoints.
 */
 
-import { SEED_CULTIVARS } from './seed'
+import { SEED_CULTIVARS } from '../../server/seed-cultivars'
 
 interface Env {
   BOARD: DurableObjectNamespace

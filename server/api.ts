@@ -1,33 +1,27 @@
 // The hues.flowers Worker app: Hono routes for canonicalization,
-// legacy redirects, and the /api proxy (architecture-plan §1a.4, §2.1).
+// legacy redirects, and the /api server (architecture-plan §1a.4, §2.1).
 //
 // Order inside +server.ts (vike(app) runs first, installing Vike's
 // handler last, after these routes): scheme/host canonicalization →
-// legacy 301/302s → /api proxy → Vike fallthrough (SPA shells / 404,
+// legacy 301/302s → /api → Vike fallthrough (SPA shells / 404,
 // never the shell with 200 for an /api miss — those 404 as JSON here).
 //
-// Pure factory: registerApp() takes an (optional) env + fetch + clock
-// so the whole proxy is unit-testable in Node; +server.ts only binds
-// worker bindings. Handlers merge injected env with c.env (worker
-// bindings win), so tests inject and production reads wrangler vars.
+// One database: every /api route is served by the SiteBoard, the
+// single Durable Object in this worker (server/site-board.ts). Pure
+// factory: registerApp() takes an (optional) env + fetch + clock +
+// board resolver so the whole server is unit-testable in Node;
+// +server.ts only binds the worker bindings. Handlers merge injected
+// env with c.env (worker bindings win), so tests inject and
+// production reads wrangler bindings.
 
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { buildSecurityHeaders } from '@hues/ui'
-import {
-  backendBase,
-  backendFetcher,
-  backendGetJson,
-  backendPostJson,
-  forwardedPreconditions,
-  type BackendEnv,
-  type BackendName,
-} from './backends'
 import { checkCsrf } from './csrf'
 import {
   ACCOUNT_COOKIE,
-  PLAY_ADMIN_COOKIE,
-  VOLUNTEER_ADMIN_COOKIE,
+  ADMIN_COOKIE,
+  GAME_VOTER_COOKIE,
   accountSessionCookie,
   adminSessionCookie,
   appendSetCookie,
@@ -56,10 +50,29 @@ function isLocal(request: Request): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
 }
 
+/** Minimal shape of the SITE_BOARD Durable Object binding. */
+export interface SiteBoardBinding {
+  idFromName(name: string): unknown
+  get(id: unknown): { fetch(request: Request): Promise<Response> }
+}
+
+export interface AppEnv {
+  SITE_BOARD?: SiteBoardBinding
+  TURNSTILE_SECRET_KEY?: string
+}
+
+/** One board call: a Request to an internal /<domain>/* path. */
+export type BoardFetch = (request: Request) => Promise<Response>
+
 export interface AppDeps {
-  env: BackendEnv
+  env: AppEnv
   fetcher?: typeof fetch
   clock?: Clock
+  /**
+   * Board resolver by env. Tests inject an in-process SiteBoardStore
+   * here; production (+server.ts) dispatches to the SITE_BOARD stub.
+   */
+  board?: (env: AppEnv) => BoardFetch
 }
 
 export function securityHeadersForWorker(): Record<string, string> {
@@ -78,6 +91,9 @@ export function securityHeadersForWorker(): Record<string, string> {
   })
 }
 
+export const BOARD_UNREACHABLE_MESSAGE =
+  'The park’s board didn’t answer — please try again in a moment.'
+
 function jsonError(message: string, status: number, extra?: Record<string, string>): Response {
   const headers = new Headers({ 'Content-Type': 'application/json' })
   for (const [name, value] of Object.entries(securityHeadersForWorker())) {
@@ -90,44 +106,101 @@ function jsonError(message: string, status: number, extra?: Record<string, strin
   return new Response(JSON.stringify({ error: message }), { status, headers })
 }
 
-function backendPassthrough(
-  status: number,
-  data: Record<string, unknown>,
-  setCookies: string[],
-  cache: string,
-): Response {
+function boardJsonResponse(status: number, data: Record<string, unknown>, cache: string): Response {
   const headers = new Headers({ 'Content-Type': 'application/json' })
   for (const [name, value] of Object.entries(securityHeadersForWorker())) {
     headers.set(name, value)
   }
   headers.set('Cache-Control', cache)
-  for (const cookie of setCookies) appendSetCookie(headers, cookie)
   return new Response(JSON.stringify(data), { status, headers })
 }
 
-type App = Hono<{ Bindings: BackendEnv }>
+type App = Hono<{ Bindings: AppEnv }>
 
-type ApiContext = Context<{ Bindings: BackendEnv }>
+type ApiContext = Context<{ Bindings: AppEnv }>
 
 export function registerApp(app: App, deps: AppDeps): App {
   const fetcher = deps.fetcher ?? fetch
   const limiter = createRateLimiter(deps.clock)
 
   /** Worker bindings win over injected env (tests inject, prod binds). */
-  function effEnv(c: ApiContext): BackendEnv {
+  function effEnv(c: ApiContext): AppEnv {
     return { ...deps.env, ...c.env }
   }
 
-  /**
-   * Fetcher for a backend call (Slice K): the injected test fetcher wins
-   * outright when present (the seam stays as it is); otherwise the
-   * backend's service binding routes the dispatch when the env carries
-   * it (deployed worker), else global fetch (local dev, tests).
-   * Turnstile verification never routes through here (external host).
-   */
-  function fetchFor(c: ApiContext, backend: BackendName): typeof fetch {
-    if (deps.fetcher !== undefined) return deps.fetcher
-    return backendFetcher(effEnv(c), backend, fetcher)
+  /** Production board dispatch: the SITE_BOARD stub in this worker. */
+  function stubBoard(env: AppEnv): BoardFetch {
+    const binding = env.SITE_BOARD
+    if (binding === undefined) {
+      return () => Promise.reject(new Error('SITE_BOARD binding is missing'))
+    }
+    const stub = binding.get(binding.idFromName('site'))
+    return (request) => stub.fetch(request)
+  }
+
+  function boardFor(c: ApiContext): BoardFetch {
+    const resolve = deps.board ?? stubBoard
+    return resolve(effEnv(c))
+  }
+
+  function boardRequest(
+    path: string,
+    method: string,
+    headers: Record<string, string>,
+    body?: Record<string, unknown>,
+  ): Request {
+    const init: RequestInit = { method, headers: { ...headers } }
+    if (body !== undefined) {
+      ;(init.headers as Record<string, string>)['Content-Type'] = 'application/json'
+      init.body = JSON.stringify(body)
+    }
+    // Host is a placeholder — the DO stub routes by binding, not URL.
+    return new Request(`https://siteboard.internal${path}`, init)
+  }
+
+  interface BoardJson {
+    status: number
+    data: Record<string, unknown>
+  }
+
+  async function boardJson(
+    c: ApiContext,
+    path: string,
+    method: string,
+    headers: Record<string, string>,
+    body?: Record<string, unknown>,
+  ): Promise<BoardJson> {
+    let res: Response
+    try {
+      res = await boardFor(c)(boardRequest(path, method, headers, body))
+    } catch {
+      return { status: 502, data: { error: BOARD_UNREACHABLE_MESSAGE } }
+    }
+    let data: Record<string, unknown>
+    try {
+      data = (await res.json()) as Record<string, unknown>
+    } catch {
+      return { status: 502, data: { error: BOARD_UNREACHABLE_MESSAGE } }
+    }
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+      return { status: 502, data: { error: BOARD_UNREACHABLE_MESSAGE } }
+    }
+    return { status: res.status, data }
+  }
+
+  /** Raw board passthrough (pair photos, CSV exports). */
+  async function boardRaw(
+    c: ApiContext,
+    path: string,
+    method: string,
+    headers: Record<string, string>,
+    body?: Record<string, unknown>,
+  ): Promise<Response> {
+    try {
+      return await boardFor(c)(boardRequest(path, method, headers, body))
+    } catch {
+      return jsonError(BOARD_UNREACHABLE_MESSAGE, 502)
+    }
   }
 
   // Every Worker response carries the security suite + no-store unless
@@ -175,7 +248,7 @@ export function registerApp(app: App, deps: AppDeps): App {
     return c.redirect(resolved.to, 302)
   })
 
-  const api = new Hono<{ Bindings: BackendEnv }>()
+  const api = new Hono<{ Bindings: AppEnv }>()
 
   // CSRF required custom header + Origin/Sec-Fetch-Site second layer.
   api.use('*', async (c, next) => {
@@ -227,22 +300,16 @@ export function registerApp(app: App, deps: AppDeps): App {
 
   // ---- account (signup/signin/me/update/signout) ----
 
-  async function accountWrite(c: ApiContext, path: '/signup' | '/signin', rule: string): Promise<Response> {
+  async function accountWrite(c: ApiContext, path: '/account/signup' | '/account/signin', rule: string): Promise<Response> {
     const limited = checkLimit(c, rule)
     if (limited !== null) return limited
     const body = await readBody(c)
     if (body === null) return jsonError('Invalid request.', 400)
     const gated = await turnstileGate(c, body)
     if (gated !== null) return gated
-    const { status, data, setCookies } = await backendPostJson(
-      backendBase(effEnv(c), 'ACCOUNTS_API_URL'),
-      path,
-      body,
-      forwardedPreconditions(c.req.raw),
-      fetchFor(c, 'ACCOUNTS_API_URL'),
-    )
+    const { status, data } = await boardJson(c, path, 'POST', {}, body)
     if (status !== 200 || typeof data.sessionToken !== 'string') {
-      return backendPassthrough(status, data, setCookies, 'no-store')
+      return boardJsonResponse(status, data, 'no-store')
     }
     // Same responses as today's routes: SSO cookie on the parent domain,
     // legacy host-only duplicate expired, game voter session cleared so
@@ -252,7 +319,6 @@ export function registerApp(app: App, deps: AppDeps): App {
       headers.set(name, value)
     }
     headers.set('Cache-Control', 'no-store')
-    for (const cookie of setCookies) appendSetCookie(headers, cookie)
     appendSetCookie(headers, accountSessionCookie(data.sessionToken))
     appendSetCookie(headers, expireHostAccountCookie())
     appendSetCookie(headers, expireGameVoterCookie())
@@ -262,21 +328,15 @@ export function registerApp(app: App, deps: AppDeps): App {
     })
   }
 
-  api.post('/account/signup', (c) => accountWrite(c, '/signup', 'account-public'))
-  api.post('/account/signin', (c) => accountWrite(c, '/signin', 'account-signin'))
+  api.post('/account/signup', (c) => accountWrite(c, '/account/signup', 'account-public'))
+  api.post('/account/signin', (c) => accountWrite(c, '/account/signin', 'account-signin'))
 
   api.post('/account/signout', async (c) => {
     const limited = checkLimit(c, 'account-authed')
     if (limited !== null) return limited
     const session = readCookie(c.req.raw.headers.get('Cookie'), ACCOUNT_COOKIE)
     if (session !== null) {
-      await backendPostJson(
-        backendBase(effEnv(c), 'ACCOUNTS_API_URL'),
-        '/signout',
-        {},
-        { 'X-Account-Session': session },
-        fetchFor(c, 'ACCOUNTS_API_URL'),
-      )
+      await boardJson(c, '/account/signout', 'POST', { 'X-Account-Session': session }, {})
     }
     const headers = new Headers({ 'Content-Type': 'application/json' })
     for (const [name, value] of Object.entries(securityHeadersForWorker())) {
@@ -294,14 +354,14 @@ export function registerApp(app: App, deps: AppDeps): App {
     if (limited !== null) return limited
     const session = readCookie(c.req.raw.headers.get('Cookie'), ACCOUNT_COOKIE)
     if (session === null) return jsonError('Not signed in.', 401)
-    const { status, data, setCookies } = await backendGetJson(
-      backendBase(effEnv(c), 'ACCOUNTS_API_URL'),
-      '/me',
+    const { status, data } = await boardJson(
+      c,
+      '/account/me',
+      'GET',
       { 'X-Account-Session': session },
-      fetchFor(c, 'ACCOUNTS_API_URL'),
     )
     // Per-user read: private, no-cache (§1a.4).
-    return backendPassthrough(status, data, setCookies, 'private, no-cache')
+    return boardJsonResponse(status, data, 'private, no-cache')
   })
 
   api.post('/account/update', async (c) => {
@@ -311,14 +371,14 @@ export function registerApp(app: App, deps: AppDeps): App {
     if (session === null) return jsonError('Not signed in.', 401)
     const body = await readBody(c)
     if (body === null) return jsonError('Invalid request.', 400)
-    const { status, data, setCookies } = await backendPostJson(
-      backendBase(effEnv(c), 'ACCOUNTS_API_URL'),
-      '/update',
+    const { status, data } = await boardJson(
+      c,
+      '/account/update',
+      'POST',
+      { 'X-Account-Session': session },
       body,
-      { 'X-Account-Session': session, ...forwardedPreconditions(c.req.raw) },
-      fetchFor(c, 'ACCOUNTS_API_URL'),
     )
-    return backendPassthrough(status, data, setCookies, 'no-store')
+    return boardJsonResponse(status, data, 'no-store')
   })
 
   // ---- volunteer ----
@@ -330,41 +390,30 @@ export function registerApp(app: App, deps: AppDeps): App {
     if (body === null) return jsonError('Invalid request.', 400)
     const gated = await turnstileGate(c, body)
     if (gated !== null) return gated
-    const { status, data, setCookies } = await backendPostJson(
-      backendBase(effEnv(c), 'VOLUNTEER_API_URL'),
-      '/signup',
-      body,
-      forwardedPreconditions(c.req.raw),
-      fetchFor(c, 'VOLUNTEER_API_URL'),
-    )
-    return backendPassthrough(status, data, setCookies, 'no-store')
+    const { status, data } = await boardJson(c, '/volunteer/signup', 'POST', {}, body)
+    return boardJsonResponse(status, data, 'no-store')
   })
 
   api.get('/volunteer/public-state', async (c) => {
     const limited = checkLimit(c, 'public-state')
     if (limited !== null) return limited
-    const { status, data, setCookies } = await backendGetJson(
-      backendBase(effEnv(c), 'VOLUNTEER_API_URL'),
-      '/public-state',
-      {},
-      fetchFor(c, 'VOLUNTEER_API_URL'),
-    )
+    const { status, data } = await boardJson(c, '/volunteer/public-state', 'GET', {})
     // Public unauthenticated GET: edge TTLs are the freshness contract
     // (§1a.4 / Data #2.2).
-    return backendPassthrough(status, data, setCookies, 'public, max-age=60, stale-while-revalidate=300')
+    return boardJsonResponse(status, data, 'public, max-age=60, stale-while-revalidate=300')
   })
 
   // ---- play (sponsor, rsvp, interests) ----
 
   const PLAY_WRITES: Record<string, string> = {
-    '/play/sponsor': '/sponsor',
-    '/play/rsvp': '/rsvp',
-    '/play/item-interest': '/item-interest',
-    '/play/paver-interest': '/paver-interest',
-    '/play/paver-order': '/paver-order',
+    '/play/sponsor': '/play/sponsor',
+    '/play/rsvp': '/play/rsvp',
+    '/play/item-interest': '/play/item-interest',
+    '/play/paver-interest': '/play/paver-interest',
+    '/play/paver-order': '/play/paver-order',
   }
 
-  for (const [route, backendPath] of Object.entries(PLAY_WRITES)) {
+  for (const [route, boardPath] of Object.entries(PLAY_WRITES)) {
     api.post(route, async (c) => {
       const limited = checkLimit(c, 'public-write')
       if (limited !== null) return limited
@@ -372,137 +421,103 @@ export function registerApp(app: App, deps: AppDeps): App {
       if (body === null) return jsonError('Invalid request.', 400)
       const gated = await turnstileGate(c, body)
       if (gated !== null) return gated
-      const { status, data, setCookies } = await backendPostJson(
-        backendBase(effEnv(c), 'PLAY_API_URL'),
-        backendPath,
-        body,
-        forwardedPreconditions(c.req.raw),
-        fetchFor(c, 'PLAY_API_URL'),
-      )
-      return backendPassthrough(status, data, setCookies, 'no-store')
+      const { status, data } = await boardJson(c, boardPath, 'POST', {}, body)
+      return boardJsonResponse(status, data, 'no-store')
     })
   }
 
   api.get('/play/public-state', async (c) => {
     const limited = checkLimit(c, 'public-state')
     if (limited !== null) return limited
-    const { status, data, setCookies } = await backendGetJson(
-      backendBase(effEnv(c), 'PLAY_API_URL'),
-      '/public-state',
-      {},
-      fetchFor(c, 'PLAY_API_URL'),
-    )
-    return backendPassthrough(status, data, setCookies, 'public, max-age=60, stale-while-revalidate=300')
+    const { status, data } = await boardJson(c, '/play/public-state', 'GET', {})
+    return boardJsonResponse(status, data, 'public, max-age=60, stale-while-revalidate=300')
   })
 
-  // ---- admin proxies (volunteer + arcade share the contract) ----
+  // ---- admin: one sign-in for the whole dashboard ----
 
-  function adminRoutes(
-    prefix: '/volunteer/admin' | '/play/admin',
-    cookie: string,
-    backend: 'VOLUNTEER_API_URL' | 'PLAY_API_URL',
-  ): void {
-    api.get(prefix, async (c) => {
-      const limited = checkLimit(c, 'admin-authed')
-      if (limited !== null) return limited
-      const base = backendBase(effEnv(c), backend)
-      const backendFetch = fetchFor(c, backend)
-      const statusRes = await backendGetJson(base, '/auth/status', {}, backendFetch)
-      const setupDone = (statusRes.data as { setupDone?: boolean }).setupDone
-      if (setupDone !== true) {
-        return backendPassthrough(200, { setupDone: false, authed: false }, statusRes.setCookies, 'no-store')
-      }
-      const session = readCookie(c.req.raw.headers.get('Cookie'), cookie)
-      if (session === null) {
-        return backendPassthrough(200, { setupDone: true, authed: false }, statusRes.setCookies, 'no-store')
-      }
-      const { status, data, setCookies } = await backendGetJson(
-        base,
-        '/admin/state',
-        { 'X-Session': session },
-        backendFetch,
-      )
-      return backendPassthrough(status, data, [...statusRes.setCookies, ...setCookies], 'no-store')
-    })
-
-    api.post(prefix, async (c) => {
-      const body = await readBody(c)
-      if (body === null) return jsonError('Invalid request.', 400)
-      const action = typeof body.action === 'string' ? body.action : ''
-      const base = backendBase(effEnv(c), backend)
-      const backendFetch = fetchFor(c, backend)
-
-      if (action === 'setup' || action === 'login') {
-        const limited = checkLimit(c, 'admin-auth')
-        if (limited !== null) return limited
-        const { status, data, setCookies } = await backendPostJson(
-          base,
-          action === 'setup' ? '/auth/setup' : '/auth/login',
-          { code: body.code, password: body.password },
-          {},
-          backendFetch,
-        )
-        if (status !== 200 || typeof data.sessionToken !== 'string') {
-          return backendPassthrough(status, data, setCookies, 'no-store')
-        }
-        const headers = new Headers({ 'Content-Type': 'application/json' })
-        for (const [name, value] of Object.entries(securityHeadersForWorker())) {
-          headers.set(name, value)
-        }
-        headers.set('Cache-Control', 'no-store')
-        for (const cookieValue of setCookies) appendSetCookie(headers, cookieValue)
-        appendSetCookie(headers, adminSessionCookie(cookie, data.sessionToken))
-        return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
-      }
-
-      if (action === 'logout') {
-        const headers = new Headers({ 'Content-Type': 'application/json' })
-        for (const [name, value] of Object.entries(securityHeadersForWorker())) {
-          headers.set(name, value)
-        }
-        headers.set('Cache-Control', 'no-store')
-        appendSetCookie(headers, expireAdminCookie(cookie))
-        return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
-      }
-
-      const limited = checkLimit(c, 'admin-authed')
-      if (limited !== null) return limited
-      const session = readCookie(c.req.raw.headers.get('Cookie'), cookie)
-      if (session === null) return jsonError('Not signed in.', 401)
-      const { status, data, setCookies } = await backendPostJson(
-        base,
-        '/admin/action',
-        body,
-        { 'X-Session': session, ...forwardedPreconditions(c.req.raw) },
-        backendFetch,
-      )
-      return backendPassthrough(status, data, setCookies, 'no-store')
-    })
+  function adminSession(c: ApiContext): string | null {
+    return readCookie(c.req.raw.headers.get('Cookie'), ADMIN_COOKIE)
   }
 
-  adminRoutes('/volunteer/admin', VOLUNTEER_ADMIN_COOKIE, 'VOLUNTEER_API_URL')
-  // N2: the page route moved /play/admin → /arcade/admin, but API paths
-  // do NOT rename (§2.1) — the arcade admin posts to /api/play/admin.
-  adminRoutes('/play/admin', PLAY_ADMIN_COOKIE, 'PLAY_API_URL')
+  function adminHeaders(): Headers {
+    const headers = new Headers({ 'Content-Type': 'application/json' })
+    for (const [name, value] of Object.entries(securityHeadersForWorker())) {
+      headers.set(name, value)
+    }
+    headers.set('Cache-Control', 'no-store')
+    return headers
+  }
 
-  // Plaque CSV export (authed, same contract as today's route).
-  api.get('/play/admin/plaques', async (c) => {
+  // Pre-login probe: setup vs login vs signed in.
+  api.get('/admin/status', async (c) => {
     const limited = checkLimit(c, 'admin-authed')
     if (limited !== null) return limited
-    const session = readCookie(c.req.raw.headers.get('Cookie'), PLAY_ADMIN_COOKIE)
-    if (session === null) return jsonError('Not signed in.', 401)
-    let res: Response
-    try {
-      res = await fetchFor(c, 'PLAY_API_URL')(
-        `${backendBase(effEnv(c), 'PLAY_API_URL')}/admin/plaques.csv`,
-        {
-          headers: { 'X-Session': session },
-          cache: 'no-store',
-        },
-      )
-    } catch {
-      return jsonError('The park’s board didn’t answer — please try again in a moment.', 502)
+    const session = adminSession(c)
+    const { status, data } = await boardJson(
+      c,
+      '/admin/verify',
+      'GET',
+      session === null ? {} : { 'X-Session': session },
+    )
+    return boardJsonResponse(status, data, 'no-store')
+  })
+
+  async function adminAuth(c: ApiContext, path: '/admin/setup' | '/admin/login'): Promise<Response> {
+    const limited = checkLimit(c, 'admin-auth')
+    if (limited !== null) return limited
+    const body = await readBody(c)
+    if (body === null) return jsonError('Invalid request.', 400)
+    const { status, data } = await boardJson(
+      c,
+      path,
+      'POST',
+      {},
+      { code: body.code, password: body.password },
+    )
+    if (status !== 200 || typeof data.sessionToken !== 'string') {
+      return boardJsonResponse(status, data, 'no-store')
     }
+    const headers = adminHeaders()
+    appendSetCookie(headers, adminSessionCookie(ADMIN_COOKIE, data.sessionToken))
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
+  }
+
+  api.post('/admin/setup', (c) => adminAuth(c, '/admin/setup'))
+  api.post('/admin/login', (c) => adminAuth(c, '/admin/login'))
+
+  api.post('/admin/logout', async (c) => {
+    const headers = adminHeaders()
+    appendSetCookie(headers, expireAdminCookie(ADMIN_COOKIE))
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
+  })
+
+  api.get('/admin/state', async (c) => {
+    const limited = checkLimit(c, 'admin-authed')
+    if (limited !== null) return limited
+    const session = adminSession(c)
+    if (session === null) return jsonError('Not signed in.', 401)
+    const { status, data } = await boardJson(c, '/admin/state', 'GET', { 'X-Session': session })
+    return boardJsonResponse(status, data, 'no-store')
+  })
+
+  api.post('/admin/action', async (c) => {
+    const limited = checkLimit(c, 'admin-authed')
+    if (limited !== null) return limited
+    const session = adminSession(c)
+    if (session === null) return jsonError('Not signed in.', 401)
+    const body = await readBody(c)
+    if (body === null) return jsonError('Invalid request.', 400)
+    const { status, data } = await boardJson(c, '/admin/action', 'POST', { 'X-Session': session }, body)
+    return boardJsonResponse(status, data, 'no-store')
+  })
+
+  // Plaque CSV export (authed, same contract as today's route).
+  api.get('/admin/plaques.csv', async (c) => {
+    const limited = checkLimit(c, 'admin-authed')
+    if (limited !== null) return limited
+    const session = adminSession(c)
+    if (session === null) return jsonError('Not signed in.', 401)
+    const res = await boardRaw(c, '/admin/plaques.csv', 'GET', { 'X-Session': session })
     if (res.status !== 200) return jsonError('Not signed in.', res.status)
     const headers = new Headers({
       'Content-Type': res.headers.get('Content-Type') ?? 'text/plain',
@@ -515,33 +530,41 @@ export function registerApp(app: App, deps: AppDeps): App {
     return new Response(await res.text(), { status: 200, headers })
   })
 
-  // ---- thisorthat passthrough (game reads; same guards, no new paths) ----
+  // ---- thisorthat (game reads + writes; same guards, same paths) ----
+
+  function voterSessionHeaders(c: ApiContext): Record<string, string> {
+    // The game client authenticates with the X-Voter-Session header;
+    // the parent-domain tot_voter cookie carries the same token for
+    // cookie-based clients. The board reads the header either way.
+    const direct = c.req.raw.headers.get('X-Voter-Session')
+    if (direct !== null && direct !== '') return { 'X-Voter-Session': direct }
+    const cookie = readCookie(c.req.raw.headers.get('Cookie'), GAME_VOTER_COOKIE)
+    if (cookie !== null) return { 'X-Voter-Session': cookie }
+    return {}
+  }
+
   api.all('/thisorthat/*', async (c) => {
     const limited = checkLimit(c, c.req.method === 'GET' ? 'public-state' : 'public-write')
     if (limited !== null) return limited
     const suffix = new URL(c.req.url).pathname.slice('/api/thisorthat'.length) || '/'
-    const base = backendBase(effEnv(c), 'THISORThat_API_URL')
-    const backendFetch = fetchFor(c, 'THISORThat_API_URL')
     if (c.req.method === 'GET' || c.req.method === 'HEAD') {
-      const cookie = c.req.raw.headers.get('Cookie')
-      const { status, data, setCookies } = await backendGetJson(
-        base,
-        suffix,
-        cookie === null ? {} : { Cookie: cookie },
-        backendFetch,
-      )
-      return backendPassthrough(status, data, setCookies, 'private, no-cache')
+      // Blind photo bytes pass through untouched (never JSON-parsed).
+      if (suffix.startsWith('/pair-photo/')) {
+        return boardRaw(c, `/thisorthat${suffix}`, c.req.method, {})
+      }
+      const { status, data } = await boardJson(c, `/thisorthat${suffix}`, 'GET', voterSessionHeaders(c))
+      return boardJsonResponse(status, data, 'private, no-cache')
     }
     const body = await readBody(c)
     if (body === null) return jsonError('Invalid request.', 400)
-    const { status, data, setCookies } = await backendPostJson(
-      base,
-      suffix,
+    const { status, data } = await boardJson(
+      c,
+      `/thisorthat${suffix}`,
+      'POST',
+      { ...voterSessionHeaders(c), 'X-Forwarded-IP': clientIp(c.req.raw) },
       body,
-      forwardedPreconditions(c.req.raw),
-      backendFetch,
     )
-    return backendPassthrough(status, data, setCookies, 'no-store')
+    return boardJsonResponse(status, data, 'no-store')
   })
 
   // /api misses 404 as JSON — never the app shell with 200 (§5).
@@ -555,5 +578,5 @@ export function registerApp(app: App, deps: AppDeps): App {
 
 /** Standalone app for tests (production binds via +server.ts instead). */
 export function createApp(deps: AppDeps): App {
-  return registerApp(new Hono<{ Bindings: BackendEnv }>(), deps)
+  return registerApp(new Hono<{ Bindings: AppEnv }>(), deps)
 }
