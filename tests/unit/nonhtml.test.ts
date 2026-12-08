@@ -36,6 +36,8 @@ describe('buildSitemapXml', () => {
     const xml = buildSitemapXml()
     expect(xml).not.toContain('priority')
     expect(xml).not.toContain('changefreq')
+    // Images live in sitemap-images.xml; the main sitemap never carries them.
+    expect(xml).not.toContain('image:')
     for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       expect(match[1]).not.toContain('?')
     }
@@ -90,6 +92,7 @@ describe('buildRobotsTxt', () => {
     // The retired page path stays out: its admin moved per N2.
     expect(robots).not.toContain('/play/admin')
     expect(robots).toContain('Sitemap: https://hues.flowers/sitemap.xml')
+    expect(robots).toContain('Sitemap: https://hues.flowers/sitemap-images.xml')
     expect(robots.endsWith('\n')).toBe(true)
   })
 })

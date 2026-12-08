@@ -57,7 +57,7 @@ export function buildRobotsTxt(): string {
     .join('\n')
   const star = `User-Agent: *\nAllow: /\n${disallows}`
   const bots = `${AI_SEARCH_BOTS.map((bot) => `User-Agent: ${bot}`).join('\n')}\nAllow: /\n${disallows}`
-  return `${star}\n\n${bots}\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  return `${star}\n\n${bots}\n\nSitemap: ${SITE_URL}/sitemap.xml\nSitemap: ${SITE_URL}/sitemap-images.xml\n`
 }
 
 /** Feed: a port of src/app/feed.xml/route.ts — same channel, no items, as today. */
