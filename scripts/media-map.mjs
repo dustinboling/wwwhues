@@ -105,8 +105,11 @@ export const MEDIA_OVERRIDES = {
 /**
  * Conventional prefixes: the key keeps its relative path under a
  * repo dir. Each entry is [key prefix, repo dir]; matched in order.
+ * hues/remembrance/ holds the flock page's v4 illustration + OG crop,
+ * committed as served (self-hosted R2 keys, no Next.js original).
  */
 export const MEDIA_PREFIX_RULES = [
+  ['hues/remembrance/', 'public/m-art/remembrance/'],
   ['hues/m-art/', 'public/m-art/'],
   ['hues/seasons/flowers/', 'public/m-art/flowers/'],
   ['hues/seasons/cards/', 'public/m-art/cards/'],

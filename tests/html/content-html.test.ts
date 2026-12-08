@@ -25,6 +25,11 @@ import { buildGatherEventJsonLd } from '../../content/gather'
 import { HELP_HERO, HELP_SPONSOR_CARD, HELP_VOLUNTEER_CARD } from '../../content/help'
 import { parkTodayLabel } from '../../content/park-date'
 import {
+  REMEMBRANCE_CLOSING,
+  REMEMBRANCE_DESCRIPTION,
+  REMEMBRANCE_PARAGRAPHS,
+} from '../../content/remembrance'
+import {
   SEASONS,
   SEASONS_PHONE_HERO,
   SEASONS_PHONE_STATUS,
@@ -122,6 +127,19 @@ const ROUTES: RouteContract[] = [
     contentKeys: ['hues/park/circle-seating-2025.webp', 'hues/m-art/stones.webp'],
     // P9d: phone hero h1 + desktop title h1 (production's outline).
     h1Count: 2,
+  },
+  {
+    dir: 'remembrance',
+    path: '/remembrance',
+    title: 'For the Flock at Hues',
+    description:
+      'For the flock at Hues — a remembrance for our chickens, our ducks, our male and female guinea fowl, and our female turkey.',
+    ogImageKey: 'hues/remembrance/og-remembrance-v4.jpg',
+    twitterTitle: 'For the Flock at Hues — Hues Floral Park',
+    twitterDescription:
+      'For the flock at Hues — a remembrance for our chickens, our ducks, our male and female guinea fowl, and our female turkey.',
+    heroKey: 'hues/remembrance/flock-remembrance-v4.webp',
+    contentKeys: ['hues/remembrance/flock-remembrance-v4.webp'],
   },
   {
     dir: 'floral-park',
@@ -589,6 +607,73 @@ describe('prerendered /visit HTML — primary content', () => {
       expect(html).toContain(`href="${step.href}"`)
       expect(text).toContain(step.title)
       expect(text).toContain(step.text)
+    }
+  })
+})
+
+describe('prerendered /remembrance HTML — primary content', () => {
+  it('carries the heading, the four paragraphs, and the closing line, word for word', () => {
+    const { html, text } = page('remembrance')
+    // One telling at every width: a single h1, identical words on
+    // phone and desktop.
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).toContain('data-route-title')
+    expect(text).toContain('For the Flock at Hues')
+    // Opening words pin the actual copy; the source loop pins fidelity
+    // between the content module and the rendered page.
+    for (const opening of [
+      'Our flock is gone',
+      'If you walked here',
+      'Hue and Cocoa',
+      'I do not know how to picture',
+    ]) {
+      expect(text).toContain(opening)
+    }
+    for (const paragraph of REMEMBRANCE_PARAGRAPHS) {
+      expect(text).toContain(paragraph)
+    }
+    expect(text).toContain('Hues Floral Park, A little world apart')
+    // The closing stands apart in its own element, with no trailing
+    // period — the page's exact words, not the shell sign-off.
+    expect(html).toContain(`remembrance__closing">${REMEMBRANCE_CLOSING}</p>`)
+  })
+
+  it('frames the flock procession plate with its media URL and alt text', () => {
+    const { html } = page('remembrance')
+    expect(html).toContain('hues/remembrance/flock-remembrance-v4.webp')
+    expect(html).toContain(
+      'alt="The Hues flock — ducks, hens, guinea fowl and our turkey hen — in procession along the pond path"',
+    )
+    expect(html).toContain('hues/remembrance/og-remembrance-v4.jpg')
+  })
+
+  it('carries the remembrance metadata: title, description, canonical, OG/Twitter', () => {
+    const { html, text } = page('remembrance')
+    expect(text).toContain('<title>For the Flock at Hues</title>')
+    expect(text).toContain(REMEMBRANCE_DESCRIPTION)
+    expect(html).toContain('href="https://hues.flowers/remembrance"')
+    expect(text).toContain('property="og:title" content="For the Flock at Hues"')
+    expect(text).toContain(
+      'name="twitter:title" content="For the Flock at Hues — Hues Floral Park"',
+    )
+    expect(html).toContain('content="summary_large_image"')
+  })
+
+  it('keeps the copy discipline: no cause, disease, agency, date, or official detail', () => {
+    const { text } = page('remembrance')
+    // The ruling's forbidden words and their variants, plus any
+    // reopening promise — none may appear anywhere on the page.
+    for (const forbidden of [
+      /\bavian\b/i,
+      /\binfluenza\b/i,
+      /\bhpai\b/i,
+      /\bquarantine[sd]?\b/i,
+      /\boda\b/i,
+      /\bdepopulat\w*\b/i,
+      /\beuthan\w*\b/i,
+      /\breopen\w*\b/i,
+    ]) {
+      expect(text, `forbidden word present: ${forbidden}`).not.toMatch(forbidden)
     }
   })
 })

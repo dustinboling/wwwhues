@@ -10,6 +10,7 @@ import { REDIRECTS, resolveRedirect } from '../../server/redirects'
 const CANONICAL_EXACT = new Set([
   '/',
   '/visit',
+  '/remembrance',
   '/floral-park',
   '/whats-in-season',
   '/season/spring',
@@ -87,8 +88,6 @@ const EXPECTED_FROMS = [
   '/m/arcade/hues-hop',
   '/preview/hues-hop',
   '/preview/hues-hop.html',
-  '/remembrance',
-  '/m/remembrance',
   '/preview/*',
   '/music-server',
   '/music-server/*',
@@ -156,7 +155,7 @@ describe('redirect table (§5 chain-proof)', () => {
     const crossApp = REDIRECTS.filter((entry) => entry.status === 302)
     expect(REDIRECTS.length).toBe(EXPECTED_FROMS.length)
     expect(moved.length).toBe(36)
-    expect(crossApp.length).toBe(20)
+    expect(crossApp.length).toBe(18)
     for (const entry of REDIRECTS) {
       if (entry.status === 301) {
         expect(entry.to.startsWith('/')).toBe(true)
@@ -190,7 +189,9 @@ describe('redirect table (§5 chain-proof)', () => {
       expect(entry.to).toMatch(/^https:\/\/[a-z]+\.hues\.flowers(\/.*)?$/)
       // Game-subdomain targets never point back into the old /m tree.
       // og.hues.flowers is the sanctioned exception since the 2026-12-01
-      // cutover: the old site lives there, /m/remembrance included.
+      // cutover: the standalone preview pages and the music-server feed
+      // still live there (the remembrance page left on 2026-12-08 — it
+      // lives in the SPA now).
       if (!entry.to.startsWith('https://og.hues.flowers')) {
         expect(entry.to).not.toContain('/m/')
         expect(entry.to).not.toContain('/m2')
@@ -283,5 +284,28 @@ describe('redirect table (§5 chain-proof)', () => {
     expect(resolveRedirect('/')).toBeNull()
     expect(resolveRedirect('/visit')).toBeNull()
     expect(resolveRedirect('/m/arcade/unknown-game')).toBeNull()
+  })
+
+  it('serves the remembrance page from the SPA: no forward to the og archive', () => {
+    // Dustin 2026-12-08: the remembrance link must NOT go to the og
+    // site — the page lives in the SPA now, so neither path redirects.
+    expect(resolveRedirect('/remembrance')).toBeNull()
+    expect(resolveRedirect('/m/remembrance')).toBeNull()
+    expect(CANONICAL_EXACT.has('/remembrance')).toBe(true)
+  })
+
+  it('keeps the remaining og forwards exactly as they were', () => {
+    expect(resolveRedirect('/preview/spring-visitors')).toEqual({
+      to: 'https://og.hues.flowers/preview/spring-visitors',
+      status: 302,
+    })
+    expect(resolveRedirect('/music-server')).toEqual({
+      to: 'https://og.hues.flowers/music-server',
+      status: 302,
+    })
+    expect(resolveRedirect('/music-server/feed.xml')).toEqual({
+      to: 'https://og.hues.flowers/music-server/feed.xml',
+      status: 302,
+    })
   })
 })
