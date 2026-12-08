@@ -498,8 +498,9 @@ test.describe('shell baselines', () => {
     })
     expect(overflow).not.toBeNull()
     expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
-    const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
-    for (const box of [playerBox, planBox, accountBox]) {
+    // Winter 2026: no Plan pill in the header — same as the 1280 case.
+    await expect(page.locator('.hues-site-header__plan')).toHaveCount(0)
+    for (const box of [playerBox, accountBox]) {
       expect(box).not.toBeNull()
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(1180)
