@@ -414,6 +414,257 @@
   min-width: 2ch;
 }
 
+/* Phone header player chip + panel (Dustin 2026-12-07): below 768px the
+ * player lives in the header as a miniature chip — status dot, play/pause,
+ * the track title hard-truncated — that expands in place to the full panel.
+ * The chip fits inside the header's existing content height (28px rounds +
+ * 4px padding + 1px ring = 38px against the 40px account round), so the
+ * header measures identical idle, playing-collapsed, and playing-expanded;
+ * the panel is an absolute overlay anchored under the header bar and never
+ * reflows the page. ≥768px untouched: the shell never renders the chip
+ * there, and the guard below hides it if it ever arrives anyway.
+ * Later in source than the corner-card block; distinct classes throughout,
+ * so the desktop :has(.hues-player) rules never match the chip. */
+@media (min-width: 768px) {
+  .hues-player-chip {
+    display: none;
+  }
+}
+
+.hues-player-chip {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: var(--space-050);
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-050);
+  background-color: var(--player-fill);
+  border: var(--shell-topbar-border) solid var(--player-ring);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.hues-player-chip__dot {
+  flex: none;
+  width: var(--player-dot-size);
+  height: var(--player-dot-size);
+  margin-left: var(--space-050);
+  border-radius: var(--radius-full);
+  background-color: var(--player-dot-color);
+  opacity: var(--player-dot-paused-opacity);
+}
+
+.hues-player-chip[data-playing] .hues-player-chip__dot {
+  opacity: 1;
+  animation: hues-pulse var(--motion-highlight) var(--motion-ease-out) infinite;
+}
+
+.hues-player-chip__toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--player-header-control-size);
+  height: var(--player-header-control-size);
+  padding: 0;
+  background-color: var(--player-play-fill);
+  color: var(--player-play-glyph);
+  border: 0;
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-card);
+  cursor: pointer;
+  transition: scale var(--motion-press) var(--motion-ease-out);
+}
+
+.hues-player-chip__toggle:active {
+  scale: var(--button-press-scale);
+}
+
+.hues-player-chip__expand {
+  flex: 1 1 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  padding: 0;
+  padding-right: var(--space-050);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hues-player-chip__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--text-title-face);
+  font-size: var(--player-header-title-size);
+  line-height: var(--player-header-title-leading);
+  font-weight: var(--text-title-weight);
+  color: var(--color-text-strong);
+}
+
+/* The panel anchors to the header BAR, not the chip (the chip stays
+ * position:static, and every wrapper between it and the bar is static too):
+ * top 100% of the fixed TopBar or the sticky SiteHeader, full width less
+ * the phone inset. z-index 1 floats it over the bar's own ground; the
+ * :has rule below lifts the whole TopBar over the offline banner's slot
+ * while the panel shows (sheets still win: same z, later in DOM). */
+.hues-player-chip__panel {
+  position: absolute;
+  top: 100%;
+  right: var(--player-phone-inset-x);
+  left: var(--player-phone-inset-x);
+  z-index: 1;
+  margin-top: var(--space-100);
+  padding: var(--space-200);
+  background-color: var(--player-fill);
+  border: var(--shell-topbar-border) solid var(--player-ring);
+  border-radius: var(--player-radius);
+  box-shadow: var(--player-shadow);
+  cursor: default;
+  animation: hues-fade-in var(--motion-state) var(--motion-ease-out);
+}
+
+.hues-topbar:has(.hues-player-chip__panel) {
+  z-index: var(--shell-z-player);
+}
+
+.hues-player-chip__panel-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-200);
+}
+
+.hues-player-chip__panel-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hues-player-chip__panel-titles[data-track] {
+  animation: hues-fade-in var(--motion-state) var(--motion-ease-out);
+}
+
+.hues-player-chip__panel-title {
+  display: block;
+  font-family: var(--text-title-face);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-leading);
+  font-weight: var(--text-title-weight);
+  color: var(--color-text-strong);
+}
+
+.hues-player-chip__panel-set {
+  display: block;
+  margin-top: var(--space-050);
+  font-family: var(--text-overline-face);
+  font-size: var(--text-overline-size);
+  line-height: var(--text-overline-leading);
+  letter-spacing: var(--text-overline-tracking);
+  font-weight: var(--text-overline-weight);
+  text-transform: var(--text-overline-case);
+  color: var(--color-text-faint);
+}
+
+.hues-player-chip__close {
+  flex: none;
+}
+
+.hues-player-chip__panel-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-150);
+  margin-top: var(--space-150);
+}
+
+.hues-player-chip__next,
+.hues-player-chip__stop {
+  flex: none;
+  width: var(--player-control-size);
+  height: var(--player-control-size);
+}
+
+.hues-player-chip__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--player-control-size);
+  height: var(--player-control-size);
+  padding: 0;
+  background-color: var(--player-play-fill);
+  color: var(--player-play-glyph);
+  border: 0;
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-card);
+  cursor: pointer;
+  transition: scale var(--motion-press) var(--motion-ease-out);
+}
+
+.hues-player-chip__play:active {
+  scale: var(--button-press-scale);
+}
+
+/* Phone header fit while the chip shows: the TopBar row is full at phone
+ * widths, so every neighbour holds its anatomy — logo, Plan pill, and
+ * account round never shrink or wrap — while the chip absorbs the squeeze
+ * and its title ellipsizes to the 2ch floor instead. Idle pixels are
+ * untouched (:has never matches idle). */
+.hues-topbar:has(.hues-player-chip) .hues-topbar__logo {
+  flex: none;
+}
+
+.hues-topbar:has(.hues-player-chip) .hues-topbar__cluster {
+  min-width: 0;
+}
+
+.hues-topbar:has(.hues-player-chip) .hues-topbar__plan {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hues-topbar:has(.hues-player-chip) .hues-topbar__cluster .hues-account-button {
+  flex: none;
+}
+
+/* No-/m routes wear the desktop header below 768px, where the row is
+ * already full (brand + Menu + account): there the row gaps tighten, the
+ * lockup stays away, and the chip title drops its 2ch floor so it takes
+ * only what the row spares (the expand control itself stays rendered and
+ * keyboard-reachable at every width; the panel carries the full title).
+ * Phone-width only: ≥768px untouched. */
+@media (max-width: 767px) {
+  .hues-site-header:has(.hues-player-chip) .hues-site-header__inner {
+    gap: var(--space-100);
+  }
+
+  .hues-site-header:has(.hues-player-chip) .hues-site-header__cluster {
+    gap: var(--space-050);
+    min-width: 0;
+  }
+
+  .hues-site-header:has(.hues-player-chip) .hues-site-header__lockup {
+    display: none;
+  }
+
+  .hues-site-header:has(.hues-player-chip) .hues-player-chip__expand {
+    min-width: 0;
+  }
+}
+
+/* Narrowest band: the decorative dot (aria-hidden throughout) also stays
+ * away, so the row fits at 360px with the title taking the spare pixels.
+ * 391px is the spec's wide-panel bound (one past the locked 390px plate),
+ * so the dot stays away at both fitted widths, 390px and 360px. */
+@media (max-width: 391px) {
+  .hues-site-header:has(.hues-player-chip) .hues-player-chip__dot {
+    display: none;
+  }
+}
+
 /* Notices */
 
 .hues-update-notice {

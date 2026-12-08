@@ -161,11 +161,12 @@
  * staggers its opening with p-rise (fade + 16px rise, 0.9s house ease)
  * across four steps — 0 / 100 / 220 / 360ms. The page applies the kit's
  * .hues-rise (same 900ms, same ease) to the SPA opening in order —
- * masthead brand, tagline + rule, Procession figure, status block —
- * gated on the session's first home mount (see +Page.tsx). These rules
- * carry production's delays plus the backwards fill that holds each
- * step hidden through its delay (production's `both`); they are scoped
- * to the phone home styles — no global delay utilities. */
+ * masthead brand, tagline + rule, Procession figure, then the Sound card
+ * with the status block — gated on the session's first home mount (see
+ * +Page.tsx). These rules carry production's delays plus the backwards
+ * fill that holds each step hidden through its delay (production's
+ * `both`); they are scoped to the phone home styles — no global delay
+ * utilities. */
 @media (max-width: 767px) {
   .home-rise-0 {
     animation-delay: 0ms;
@@ -200,13 +201,15 @@
   }
 }
 
-/* Desktop home has no rise — production's is /m-only. The status block
- * is the only opener shared with desktop, so its animation stands down
- * at the split; the masthead and figure are display:none here either
- * way, but the rule names them so the intent is total. */
+/* Desktop home has no rise — production's is /m-only. The Sound card
+ * and the status block are the openers shared with desktop, so their
+ * animations stand down at the split; the masthead and figure are
+ * display:none here either way, but the rule names them so the intent
+ * is total. */
 @media (min-width: 768px) {
   .home-masthead .hues-rise,
   .home-procession.hues-rise,
+  .home-sound.hues-rise,
   .home-status.hues-rise {
     animation: none;
   }
@@ -346,6 +349,148 @@
  * contract and the refresh logic is untouched; it never renders. */
 .home-status__snapshot {
   display: none;
+}
+
+/* The Sound of Hues card: the shared player's home control surface — one
+ * packet card between the Procession figure and the season-status packet,
+ * shared by both breakpoints (no -m/-d variants). Rhythm matches the
+ * status card (same top margin, centered packet dress); desktop centers
+ * it at the status packet's width above the hero. In-flow only, by
+ * construction: no positioning here, so the card can never become a
+ * fixed or overlay player (the header player owns playback chrome once
+ * music is playing). */
+
+.home-sound {
+  margin-top: var(--space-400);
+  padding: var(--space-500) var(--space-400);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .home-sound {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+}
+
+.home-sound__title {
+  margin: var(--space-150) 0 0;
+  font-family: var(--text-h2-face);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-leading);
+  font-weight: var(--text-h2-weight);
+  color: var(--color-text-strong);
+}
+
+.home-sound__copy {
+  margin: var(--space-200) auto 0;
+  max-width: 44rem;
+  font-family: var(--text-body-serif-face);
+  font-size: var(--text-body-serif-size);
+  line-height: var(--text-body-serif-leading);
+}
+
+/* Idle: the play control wears the primary dress (deep green, gold
+ * ring at 60%) — the same CTA the status packet carries below, so the
+ * card feels native, and axe-clean (a flat-gold ground fails text
+ * contrast at this size). The kit owns the dress, icon gap, and hover;
+ * the route rule only places it. Flat gold stays sparing: the button
+ * ring, the eyebrow, and the state dot. */
+.home-sound__play {
+  margin-top: var(--space-300);
+}
+
+/* While a track is loaded: the state line, the live title (linking to
+ * the full listing, the MiniPlayer precedent), and the standard toggle
+ * + next controls drawn from the shared state. */
+.home-sound__now {
+  margin-top: var(--space-300);
+}
+
+.home-sound__state {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-100);
+  font-family: var(--text-overline-face);
+  font-size: var(--text-overline-size);
+  letter-spacing: var(--text-overline-tracking);
+  font-weight: var(--text-overline-weight);
+  text-transform: var(--text-overline-case);
+  color: var(--color-accent-ink);
+}
+
+.home-sound__dot {
+  width: var(--space-100);
+  height: var(--space-100);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  border: var(--shell-topbar-border) solid var(--color-accent-strong);
+}
+
+.home-sound__state:not([data-playing]) .home-sound__dot {
+  background-color: transparent;
+}
+
+/* Element-qualified: the title link also carries .hues-link (link
+ * color), so the class alone would tie — the element wins regardless
+ * of kit/route bundle order. */
+a.home-sound__track {
+  display: block;
+  margin: var(--space-100) auto 0;
+  max-width: 44rem;
+  font-family: var(--text-title-face);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-leading);
+  font-weight: var(--text-title-weight);
+  color: var(--color-text-strong);
+  text-decoration: none;
+}
+
+a.home-sound__track:hover {
+  text-decoration: underline;
+}
+
+/* Round controls on the music-row precedent: the deep toggle, the
+ * outline next — shell touch-target sizing, kit focus ring. */
+.home-sound__controls {
+  margin-top: var(--space-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-150);
+}
+
+.home-sound__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--shell-target-min);
+  height: var(--shell-target-min);
+  border-radius: var(--radius-full);
+  border: var(--shell-topbar-border) solid var(--color-text-strong);
+  background-color: var(--color-text-strong);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.home-sound__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--shell-target-min);
+  height: var(--shell-target-min);
+  border-radius: var(--radius-full);
+  border: var(--shell-topbar-border) solid var(--color-line);
+  background-color: var(--color-bg);
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.home-sound__more {
+  margin: var(--space-250) 0 0;
+  font-size: var(--text-body-sm-size);
+  font-weight: var(--weight-semibold);
 }
 
 /* Sections. Spacing follows production per breakpoint (phone pt-12/
