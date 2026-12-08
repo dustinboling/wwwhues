@@ -276,13 +276,14 @@ test.describe('shell baselines', () => {
       expect(chipBox!.y).toBeGreaterThanOrEqual(headerBox!.y)
       expect(chipBox!.y + chipBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height)
       expect(headerBox!.height).toBe(idleBeforeHeight)
-      // Row fit: chip + Plan pill + account round inside the viewport,
-      // and the header never scrolls horizontally.
+      // Row fit: chip + account round inside the viewport (winter
+      // 2026: no Plan pill in the header), and the header never scrolls
+      // horizontally.
       const viewport = page.viewportSize()
       expect(viewport).not.toBeNull()
-      const planBox = await page.locator('.hues-topbar__plan').first().boundingBox()
+      await expect(page.locator('.hues-topbar__plan')).toHaveCount(0)
       const accountBox = await page.locator('.hues-topbar .hues-account-button').first().boundingBox()
-      for (const box of [chipBox, planBox, accountBox]) {
+      for (const box of [chipBox, accountBox]) {
         expect(box).not.toBeNull()
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
@@ -349,6 +350,12 @@ test.describe('shell baselines', () => {
       await page.getByRole('heading', { level: 1 }).click()
       await expect(panel).toHaveCount(0)
       await expect(expand).toBeFocused()
+      // The tap can leave the page scrolled (the h1 may sit below the
+      // fold), and a scrolled TopBar legitimately carries its 1px bottom
+      // border — but every geometry assertion below compares against the
+      // scroll-0 idle height, so restore the top first.
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await expect.poll(async () => (await header.boundingBox())?.height).toBe(idleBeforeHeight)
       await expand.click()
       await expect(panel).toBeVisible()
       await expand.click()
@@ -428,8 +435,9 @@ test.describe('shell baselines', () => {
       expect(headerBox!.height).toBe(idleBeforeHeight)
       // Row fit (continuation gate): nothing renders outside the header's
       // box at 1280px — the header never scrolls horizontally, and the
-      // Plan pill + account round (the row's right edge, the spill the
-      // repair head showed) stay inside the viewport.
+      // player + account round (the row's right edge, the spill the
+      // repair head showed) stay inside the viewport. Winter 2026: no
+      // Plan pill in the header.
       const overflow = await page.evaluate(() => {
         const el = document.querySelector('.hues-site-header')
         if (el === null) return null
@@ -439,9 +447,9 @@ test.describe('shell baselines', () => {
       expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
       const viewport = page.viewportSize()
       expect(viewport).not.toBeNull()
-      const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
+      await expect(page.locator('.hues-site-header__plan')).toHaveCount(0)
       const accountBox = await page.locator('.hues-site-header .hues-account-button').first().boundingBox()
-      for (const box of [planBox, accountBox]) {
+      for (const box of [playerBox, accountBox]) {
         expect(box).not.toBeNull()
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
@@ -496,8 +504,9 @@ test.describe('shell baselines', () => {
     })
     expect(overflow).not.toBeNull()
     expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
-    const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
-    for (const box of [playerBox, planBox, accountBox]) {
+    // Winter 2026: no Plan pill in the header — same as the 1280 case.
+    await expect(page.locator('.hues-site-header__plan')).toHaveCount(0)
+    for (const box of [playerBox, accountBox]) {
       expect(box).not.toBeNull()
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(1180)
@@ -529,11 +538,12 @@ test.describe('shell baselines', () => {
     await chip.getByRole('button', { name: /^Show full player/ }).click()
     await expect(page.getByRole('dialog', { name: /^Now playing/ })).toBeVisible()
     expect((await header.boundingBox())?.height).toBe(idleHeight)
-    // Chip + Plan pill + account round inside the viewport, no spill.
+    // Chip + account round inside the viewport, no spill (winter 2026:
+    // no Plan pill in the header).
     const chipBox = await chip.boundingBox()
-    const planBox = await page.locator('.hues-topbar__plan').first().boundingBox()
+    await expect(page.locator('.hues-topbar__plan')).toHaveCount(0)
     const accountBox = await page.locator('.hues-topbar .hues-account-button').first().boundingBox()
-    for (const box of [chipBox, planBox, accountBox]) {
+    for (const box of [chipBox, accountBox]) {
       expect(box).not.toBeNull()
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(360)

@@ -153,7 +153,7 @@ test.describe('home opening', () => {
     ).toBeLessThan(plate.bottom)
   })
 
-  test('phone header carries the script logo and the paper plan pill', async ({
+  test('phone header carries the script logo and no plan pill', async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone header only')
@@ -162,11 +162,10 @@ test.describe('home opening', () => {
     // Script "hues" artwork, drawn in ink — not the serif wordmark.
     await expect(page.locator('.hues-topbar__logo svg')).toBeVisible()
     await expect(page.locator('.hues-topbar .hues-wordmark')).toHaveCount(0)
-    // Paper-white text on the deep-green pill, matching live /m.
-    const planColor = await page
-      .locator('.hues-topbar__plan')
-      .evaluate((el) => getComputedStyle(el).color)
-    expect(planColor).toBe('rgb(247, 241, 222)')
+    // Winter 2026: the Plan pill is out of the header until spring —
+    // the account round is the cluster's only idle child.
+    await expect(page.locator('.hues-topbar__plan')).toHaveCount(0)
+    await expect(page.locator('.hues-topbar .hues-account-button')).toBeVisible()
   })
 
   test('desktop header carries the script lockup', async ({ page }, testInfo) => {
