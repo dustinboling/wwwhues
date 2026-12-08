@@ -53,6 +53,7 @@ const EXPECTED_FROMS = [
   '/m/help',
   '/m/arcade',
   '/m/play',
+  '/m/remembrance',
   '/m/account',
   '/m/give',
   '/give',
@@ -154,7 +155,7 @@ describe('redirect table (§5 chain-proof)', () => {
     const moved = REDIRECTS.filter((entry) => entry.status === 301)
     const crossApp = REDIRECTS.filter((entry) => entry.status === 302)
     expect(REDIRECTS.length).toBe(EXPECTED_FROMS.length)
-    expect(moved.length).toBe(36)
+    expect(moved.length).toBe(37)
     expect(crossApp.length).toBe(18)
     for (const entry of REDIRECTS) {
       if (entry.status === 301) {
