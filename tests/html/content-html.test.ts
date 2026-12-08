@@ -1364,7 +1364,7 @@ describe('prerendered /whats-in-season HTML — primary content', () => {
     expect(text).toMatch(/Season status · [A-Z][a-z]+ \d{1,2}, \d{4}/)
     expect(text).toContain(SEASONS_STATUS.body)
     expect(text).toContain('Status snapshot from')
-    expect(text).toContain('hours and picking change with the season')
+    expect(text).toContain('the picking changes with the season')
     expect(text).toContain('The Year in Blooms')
     for (const season of SEASONS) {
       expect(html).toContain(`href="/season/${season.slug}"`)
