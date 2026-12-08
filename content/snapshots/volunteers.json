@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-08T02:59:19.007Z",
+  "fetchedAt": "2026-12-08T03:41:04.828Z",
   "data": {
     "tasks": [
       {
@@ -81,8 +81,6 @@
         "capacity": 6
       }
     ],
-    "counts": {
-      "slot-tuber-1": 1
-    }
+    "counts": {}
   }
 }
