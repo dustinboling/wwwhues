@@ -3,10 +3,11 @@ import { expect, test, type Page } from '@playwright/test'
 // Phone home opening rise (production's /m p-rise): the kit's .hues-rise
 // (900ms, house ease) staggers the SPA opening in production's order
 // with production's delays — brand 0ms, tagline + rule 100ms,
-// Procession figure 220ms, status block 360ms — on the session's first
-// home mount only. Later tab returns render settled; desktop home has
-// no rise at all; reduced motion keeps the kit's plain fade. DOM and
-// computed-style assertions only (no screenshots).
+// Procession figure 220ms, the Sound card with the status block 360ms —
+// on the session's first home mount only. Later tab returns render
+// settled; desktop home has no rise at all; reduced motion keeps the
+// kit's plain fade. DOM and computed-style assertions only (no
+// screenshots).
 
 async function stabilize(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -34,12 +35,13 @@ test.describe('home opening rise', () => {
     test.skip(testInfo.project.name !== 'mobile', 'phone opening only')
     await page.goto('/')
     await stabilize(page)
-    // All five openers rise, in order, on the kit animation.
+    // All six openers rise, in order, on the kit animation.
     for (const selector of [
       '.home-masthead__brand',
       '.home-masthead__tagline',
       '.home-masthead__rule',
       '.home-procession',
+      '.home-sound',
       '.home-status',
     ]) {
       await expect(page.locator(`${selector}.hues-rise`)).toHaveCount(1)
@@ -48,11 +50,13 @@ test.describe('home opening rise', () => {
       expect(animation.duration, `${selector} rises over the 900ms token`).toBe('0.9s')
     }
     // Production's four steps mapped in order: brand 0, tagline + rule
-    // share the masthead's second step, figure 220, status 360.
+    // share the masthead's second step, figure 220, the Sound card with
+    // the status block 360.
     expect((await animationOf(page, '.home-masthead__brand')).delay).toBe('0s')
     expect((await animationOf(page, '.home-masthead__tagline')).delay).toBe('0.1s')
     expect((await animationOf(page, '.home-masthead__rule')).delay).toBe('0.1s')
     expect((await animationOf(page, '.home-procession')).delay).toBe('0.22s')
+    expect((await animationOf(page, '.home-sound')).delay).toBe('0.36s')
     expect((await animationOf(page, '.home-status')).delay).toBe('0.36s')
   })
 
@@ -60,7 +64,7 @@ test.describe('home opening rise', () => {
     test.skip(testInfo.project.name !== 'mobile', 'phone opening only')
     await page.goto('/')
     await stabilize(page)
-    await expect(page.locator('.home .hues-rise')).toHaveCount(5)
+    await expect(page.locator('.home .hues-rise')).toHaveCount(6)
     // Away and back by client-side tab moves: the same session, a
     // second home mount — the gate holds back the rise.
     await page.locator('.hues-tab--visit a').click()
