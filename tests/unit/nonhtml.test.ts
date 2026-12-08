@@ -134,10 +134,25 @@ describe('buildLlmsTxt', () => {
   it('keeps the key facts and the elsewhere links', () => {
     const llms = buildLlmsTxt()
     expect(llms).toContain('Phone: (458) 245-1323')
-    expect(llms).toContain('9:30 AM to sunset')
+    expect(llms).toContain('Park status: closed')
+    expect(llms).toContain('We lost our ducks and chickens this fall')
     expect(llms).toContain('Instagram: https://www.instagram.com/huesflowers')
     expect(llms).toContain('Facebook: https://www.facebook.com/HuesFlowerFarm')
     expect(llms).toContain('TikTok: https://www.tiktok.com/@www.hues.flowers')
+  })
+
+  it('retires the open-status claims: no hours, no invitations', () => {
+    const llms = buildLlmsTxt()
+    for (const retired of [
+      'open every day, all year, 9:30 AM to sunset',
+      'The park itself stays open all winter',
+      'free to enter and wander',
+      'visitors can feed the ducks and chickens',
+      'Photography sessions are welcome',
+      'Children are welcome',
+    ]) {
+      expect(llms, `retired claim still present: ${retired}`).not.toContain(retired)
+    }
   })
 })
 

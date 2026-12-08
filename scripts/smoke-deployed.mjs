@@ -1,8 +1,10 @@
 // Deployed-shape smoke test: boots the BUILT worker under `wrangler dev`
 // and asserts the staging URL contract (Slice G) —
 //   / → 200; /help, /dahlias, /visit, /season/spring → 200 with NO redirect;
-//   /help/, /visit/ → one-hop 301 to the slash-less canonical;
+//   /help/, /visit/, /admin/ → one-hop 301 to the slash-less canonical;
 //   /m/help → one-hop 301 to /help (legacy map intact);
+//   /admin + /admin/sponsorships → 200 with NO redirect (dashboard shells);
+//   /arcade/admin + /volunteer/admin → one-hop 301 to /admin (task §5);
 //   a missing path → the true 404 page (status 404, 404.html bytes);
 //   /api/play/public-state + /api/volunteer/public-state → 200 with the
 //   seed catalogs (the SiteBoard Durable Object boots in the worker);
@@ -244,7 +246,7 @@ try {
   }
 
   // 3. Trailing-slash variants one-hop 301 to the canonical.
-  for (const path of ['/help/', '/visit/']) {
+  for (const path of ['/help/', '/visit/', '/admin/']) {
     const res = await get(`${base}${path}`)
     const target = locationPath(res.location, base)
     check(`GET ${path}`, res.status === 301 && target === path.slice(0, -1), `-> ${res.status} location=${res.location}`)
@@ -255,6 +257,24 @@ try {
     const res = await get(`${base}/m/help`)
     const target = locationPath(res.location, base)
     check('GET /m/help', res.status === 301 && target === '/help', `-> ${res.status} location=${res.location}`)
+  }
+
+  // 4b. Dashboard shells serve 200 with NO redirect; the retired
+  // per-board admin pages one-hop 301 to /admin (task §5). The probe
+  // follows no redirects, so a 301 here is inherently one hop.
+  for (const path of ['/admin', '/admin/sponsorships']) {
+    const res = await get(`${base}${path}`)
+    const html = (res.type ?? '').includes('text/html')
+    check(
+      `GET ${path}`,
+      res.status === 200 && res.location === null && html && res.body.includes('noindex, nofollow'),
+      `-> ${res.status}${res.location === null ? '' : ` location=${res.location}`} ${res.type} (${res.body.length} bytes)`,
+    )
+  }
+  for (const path of ['/arcade/admin', '/volunteer/admin']) {
+    const res = await get(`${base}${path}`)
+    const target = locationPath(res.location, base)
+    check(`GET ${path}`, res.status === 301 && target === '/admin', `-> ${res.status} location=${res.location}`)
   }
 
   // 5. Missing path: the true 404 (status + 404.html bytes, never the shell).

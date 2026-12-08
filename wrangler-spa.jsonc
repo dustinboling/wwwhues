@@ -41,6 +41,10 @@
       "/give",
       "/play",
       "/play/*",
+      // Retired per-board admin pages: no asset file exists, so without
+      // these the asset layer 404s before the worker's 301s run.
+      "/arcade/admin",
+      "/volunteer/admin",
       "/articles*",
       "/projects",
       "/speaking",

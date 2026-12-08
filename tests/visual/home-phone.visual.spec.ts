@@ -62,12 +62,15 @@ test.describe('home opening', () => {
     await expect(page.locator('.home-procession__caption')).toContainText(
       'The Procession · Hues Floral Park',
     )
-    // The status packet holds the phone h1 (P10e2b, production's /m
-    // outline); its snapshot note stays out of every presentation
+    // The remembrance card holds the phone h1 (P10e2b: the status
+    // packet's slot); its snapshot note stays out of every presentation
     // (P10e4b item 0: HTML kept, never rendered). Home keeps its phone
     // footer.
-    await expect(status.getByRole('heading', { level: 1 })).toContainText(
-      'The park is open — the picking is done',
+    await expect(status.getByRole('heading', { level: 1 })).toContainText('The park is closed')
+    await expect(status).toContainText('We lost our ducks and chickens this fall')
+    await expect(status.getByRole('link', { name: 'Remember them with us' })).toHaveAttribute(
+      'href',
+      '/remembrance',
     )
     await expect(page.locator('.home-status__headline--d')).toBeHidden()
     await expect(page.locator('.home-status__snapshot')).toBeHidden()

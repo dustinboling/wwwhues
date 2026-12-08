@@ -98,12 +98,18 @@ test.describe('season hub composition', () => {
     // production's desktop hub title is an h1, while the phone hero
     // keeps the /m h1 — the inactive variant is display:none.
     await expect(desktop.locator('h1.c-title')).toContainText('What’s in Season')
-    await expect(desktop.locator('.c-status__title')).toContainText(
-      'The park is open — the picking is done',
+    await expect(desktop.locator('.c-status__title')).toContainText('The park is closed')
+    await expect(desktop.locator('.c-status__body')).toContainText(
+      'We lost our ducks and chickens this fall',
     )
+    await expect(desktop.locator('.c-status__more a')).toHaveAttribute('href', '/remembrance')
     await expect(desktop.locator('.seasons-panel')).toHaveCount(3)
     await expect(desktop.locator('.seasons-work')).toHaveCount(6)
-    await expect(desktop.locator('.seasons-plan')).toContainText('Plan Your Visit')
+    await expect(desktop.locator('.seasons-plan')).toContainText('The park is closed')
+    await expect(desktop.locator('.seasons-plan__remembrance a')).toHaveAttribute(
+      'href',
+      '/remembrance',
+    )
   })
 })
 

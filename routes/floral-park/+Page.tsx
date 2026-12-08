@@ -1,12 +1,12 @@
 import type { JSX } from 'react'
 import { GoldRule, Image, Link } from '@hues/ui'
-import { MAPS_URL } from '../../content/site'
 import {
   FLORAL_PARK_BUILT_BY_HAND,
   FLORAL_PARK_FACTS,
   FLORAL_PARK_HEAD,
   FLORAL_PARK_MORE_THAN,
   FLORAL_PARK_OPENING,
+  FLORAL_PARK_REMEMBRANCE,
   FLORAL_PARK_VISITORS,
   FLORAL_PARK_VISIT_INTRO,
   FLORAL_PARK_WHY_FLOWERS,
@@ -142,47 +142,28 @@ export default function Page(): JSX.Element {
         ))}
       </section>
 
-      <section className="c-section" aria-labelledby="plan-your-visit">
-        <h2 id="plan-your-visit" className="c-section__title">
-          Plan Your Visit
+      <section className="c-section" aria-labelledby="park-closed">
+        <h2 id="park-closed" className="c-section__title">
+          The park is closed
         </h2>
         <p className="c-lede">{FLORAL_PARK_VISIT_INTRO}</p>
+        <p className="c-lede">
+          <Link href={FLORAL_PARK_REMEMBRANCE.href} context="prose">
+            {FLORAL_PARK_REMEMBRANCE.label}
+          </Link>
+        </p>
         <div className="c-grid c-grid--3">
-          {FLORAL_PARK_FACTS.map((fact) => {
-            const body = (
-              <>
-                <span className="c-fact__icon" aria-hidden="true">
-                  {fact.icon}
-                </span>
-                <div>
-                  <h3 className="c-fact__title">{fact.title}</h3>
-                  <p className="c-fact__text">{fact.text}</p>
-                  {fact.linkToMaps === true && (
-                    <p className="c-fact__more">
-                      Get directions <span aria-hidden="true">→</span>
-                      <span className="c-sr-only">(opens in Maps)</span>
-                    </p>
-                  )}
-                </div>
-              </>
-            )
-            return fact.linkToMaps === true ? (
-              <Link
-                key={fact.title}
-                href={MAPS_URL}
-                context="nav"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="c-fact hues-packet-card"
-              >
-                {body}
-              </Link>
-            ) : (
-              <article key={fact.title} className="c-fact hues-packet-card">
-                {body}
-              </article>
-            )
-          })}
+          {FLORAL_PARK_FACTS.map((fact) => (
+            <article key={fact.title} className="c-fact hues-packet-card">
+              <span className="c-fact__icon" aria-hidden="true">
+                {fact.icon}
+              </span>
+              <div>
+                <h3 className="c-fact__title">{fact.title}</h3>
+                <p className="c-fact__text">{fact.text}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     </div>

@@ -1,32 +1,36 @@
-// Visit content, ported from src/app/visit/page.tsx — the single source
-// for the park's fact strings (hours, directions, policies, FAQ), ending
-// the two-tree drift class (plan §2.1). The FAQPage JSON-LD is built from
+// Visit content — a quiet closed notice (Dustin 2026-12-07). The park
+// is closed because of the loss of the birds; this page carries no
+// hours, no invitations to wander or feed the animals, and no
+// plan-your-visit framing — only the closure, where the park is, and
+// the door to the Remembrance page. The FAQPage JSON-LD is built from
 // this same faqs array (Data #1.7 single-source rule), never
 // hand-maintained in the template.
 
-export const VISIT_TITLE = 'Plan Your Visit - Hues Flower Farm'
+export const VISIT_TITLE = 'The Park Is Closed - Hues Flower Farm'
 
 export const VISIT_DESCRIPTION =
-  'Plan your visit to Hues Floral Park in Junction City, Oregon — current season status, hours, admission, what to bring, directions, and how U-cut flower picking works.'
+  'Hues Floral Park in Junction City, Oregon is closed — we lost our ducks and chickens this fall, and we hold them in our hearts. Remember them with us.'
 
 export const VISIT_OG_IMAGE_KEY = 'hues/og/home.webp'
 
 export const VISIT_OG_IMAGE_ALT = 'Dahlia beds at Hues Floral Park in Junction City, Oregon'
 
-export const VISIT_TWITTER_TITLE = 'Plan Your Visit — Hues Floral Park'
+export const VISIT_TWITTER_TITLE = 'The Park Is Closed — Hues Floral Park'
 
 export const VISIT_TWITTER_DESCRIPTION =
-  'Everything you need for a visit to Hues Floral Park: season status, hours, admission, what to bring, and directions.'
+  'Hues Floral Park is closed — we lost our ducks and chickens this fall. Remember them with us.'
 
 export const VISIT_HERO = {
-  eyebrow: 'Plan your visit',
-  heading: 'Come ready for the outdoors',
-  lede: 'Hues is a working flower farm and a garden made for wandering — flower beds, music, quiet corners, and room to linger. Here is everything you need before you come through the gate.',
+  eyebrow: 'Hues Floral Park',
+  heading: 'The park is closed',
+  lede: 'We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
   // Same circle-seating photograph Slice A established for the home page.
   artKey: 'hues/park/circle-seating-2025.webp',
   artAlt: 'Circle seating among the flower beds at Hues Floral Park',
-  caption: '“Come for the flowers. Stay a little longer than you planned.”',
+  caption: '“Held in our hearts.”',
 }
+
+export const VISIT_REMEMBRANCE = { href: '/remembrance', label: 'Remember them with us' }
 
 export interface VisitFact {
   icon: string
@@ -36,54 +40,9 @@ export interface VisitFact {
 
 export const VISIT_FACTS: VisitFact[] = [
   {
-    icon: '🌿',
-    title: 'Right now',
-    text: 'The picking is done for the season, but the park is open — wander the paths, feed the ducks and chickens, and visit Hue and Cocoa, our Angora bunnies. Planting for spring is already underway.',
-  },
-  {
-    icon: '🕤',
-    title: 'Hours',
-    text: 'Every day, 9:30 AM to sunset. Closing time follows the sun through the year.',
-  },
-  {
-    icon: '🎟️',
-    title: 'Admission',
-    text: 'Free to wander.',
-  },
-  {
-    icon: '🪣',
-    title: 'What to bring',
-    text: 'We provide everything for picking — personal clippers and buckets aren’t allowed in the park. Bring comfortable shoes, and a bucket, vase, or jar with water for the ride home.',
-  },
-  {
-    icon: '🚻',
-    title: 'Good to know',
-    text: 'There’s no restroom on site, so please plan accordingly.',
-  },
-  {
-    icon: '🐾',
-    title: 'Pets',
-    text: 'Please leave pets at home — they can scare the animals who live at the park.',
-  },
-  {
-    icon: '🚭',
-    title: 'Smoking',
-    text: 'No smoking inside the park.',
-  },
-  {
-    icon: '📱',
-    title: 'Phone calls',
-    text: 'Please keep calls quiet — loud conversations carry across the beds and spoil the calm.',
-  },
-  {
-    icon: '📸',
-    title: 'Photography',
-    text: 'Photography sessions are welcome — with a U-cut ticket.',
-  },
-  {
-    icon: '🦆',
-    title: 'The animals',
-    text: 'Feed the ducks and chickens — food for them is available for purchase at the park — and visit Hue and Cocoa, our two Angora bunnies. They’re here all year, and always glad to see you.',
+    icon: '🕊️',
+    title: 'The park is closed',
+    text: 'We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
   },
   {
     icon: '📍',
@@ -97,65 +56,24 @@ export interface Faq {
   answer: string
 }
 
-// Every answer states a settled fact or a policy Dustin set himself
-// (pets / smoking / phone calls / photography: 2026-11-09). Do not add a
-// question here whose answer has not been decided — no invented policies
-// for rain or payments until he sets them.
+// Every answer states a settled fact Dustin set himself. The visitor
+// policies retired with the closure — only what remains true stays:
+// the park is closed, the birds are lost, and where the park is.
 export const VISIT_FAQS: Faq[] = [
   {
-    question: 'Can I bring my dog?',
+    question: 'Is the park open?',
     answer:
-      'No pets, please — even a friendly dog can scare the animals who live at the park.',
-  },
-  {
-    question: 'Is smoking allowed?',
-    answer: 'No smoking inside the park.',
-  },
-  {
-    question: 'Can I take a phone call?',
-    answer:
-      'Of course — just please keep it quiet. Loud conversations carry across the beds and break the park’s calm for everyone.',
-  },
-  {
-    question: 'Can I do a photography session?',
-    answer: 'Yes — photography sessions are welcome with a U-cut ticket.',
-  },
-  {
-    question: 'Do you offer RV parking or camping?',
-    answer:
-      'No. Hues is a day-visit park only — no RVs, camping, or overnight stays.',
-  },
-  {
-    question: 'Where is the entrance?',
-    answer:
-      'The visitor entrance is on Browns Landing Rd, just off River Road. Our mailing address is 93485 River Road, Junction City, OR 97448 — but Browns Landing has no street numbers, so use the directions on this page to find the gate.',
-  },
-  {
-    question: 'What are your hours?',
-    answer:
-      'Every day, 9:30 AM to sunset — the park is open all year. Picking runs from spring to the first hard frost; the paths, the ducks and chickens, and Hue and Cocoa, our Angora bunnies, are here in every season.',
+      'No — the park is closed. We lost our ducks and chickens this fall, and we hold them in our hearts.',
   },
   {
     question: 'Can we feed the animals?',
     answer:
-      'Yes — please do. Duck and chicken food is available for purchase at the park. The ducks and chickens are always glad to see visitors coming, and Hue and Cocoa, our two Angora bunnies, love the attention. On a quiet winter day, feeding the animals is half the fun of the visit.',
+      'No — the park is closed. We lost our ducks and chickens this fall, and we hold them in our hearts.',
   },
   {
-    question: 'How much does it cost?',
-    answer: 'Admission is free.',
-  },
-  {
-    question: 'What should I bring?',
+    question: 'Where is the entrance?',
     answer:
-      'Comfortable shoes, and a bucket, vase, or jar with water for the ride home. We provide everything for picking — personal clippers and buckets aren’t allowed in the park.',
-  },
-  {
-    question: 'Are kids welcome?',
-    answer: 'Yes — children are welcome. Please keep them close by on the paths.',
-  },
-  {
-    question: 'Do you have restrooms?',
-    answer: 'There’s no restroom on site, so please plan accordingly.',
+      'The visitor entrance is on Browns Landing Rd, just off River Road. Our mailing address is 93485 River Road, Junction City, OR 97448 — but Browns Landing has no street numbers, so follow the signs to the entrance.',
   },
 ]
 
@@ -179,108 +97,14 @@ export function buildFaqJsonLd(faqs: Faq[]): {
   }
 }
 
-export interface DrivingRoute {
-  title: string
-  steps: string[]
-  link: { href: string; label: string }
-}
-
-// The driving directions, word for word. The home page carries its own
-// copy of these (as the current site does in both trees) — the home copy
-// is preserved pending its own decision, not merged here.
-export const VISIT_DRIVING: DrivingRoute[] = [
-  {
-    title: 'From Eugene — about 20 minutes',
-    steps: [
-      'From downtown Eugene, take 6th Ave west to Chambers St.',
-      'Turn right (north) onto Chambers St — it becomes River Road.',
-      'Follow River Road north about 10 miles.',
-      'Turn onto Browns Landing Rd and follow the signs to the Hues entrance.',
-    ],
-    link: {
-      href: 'https://www.google.com/maps/dir/?api=1&origin=Eugene,+OR&destination=93485+River+Rd,+Junction+City,+OR+97448',
-      label: 'Get directions from Eugene',
-    },
-  },
-  {
-    title: 'From Junction City — about 5 minutes',
-    steps: [
-      'From downtown, take Ivy St to W 1st Ave.',
-      'Follow W 1st Ave as it becomes River Road, about a mile south.',
-      'Turn onto Browns Landing Rd and follow the signs to the Hues entrance.',
-    ],
-    link: {
-      href: 'https://www.google.com/maps/dir/?api=1&origin=Junction+City,+OR&destination=93485+River+Rd,+Junction+City,+OR+97448',
-      label: 'Get directions from Junction City',
-    },
-  },
-]
-
-// Phone composition copy, ported verbatim from src/app/m/visit/page.tsx
-// (Q1: phone shows the /m words — its own card order, titles, and two
-// extra cards, Kids and Overnight stays). The desktop strings above stay
-// untouched.
+// Phone composition: the same closed notice in the phone's card dress.
+// The Find us card is plain text now — no Maps door on a closed park.
 
 export const VISIT_PHONE_FACTS: VisitFact[] = [
   {
-    icon: '🕔',
-    title: 'Hours',
-    text: 'Every day, 9:30 AM to sunset. Closing time follows the sun through the year.',
-  },
-  {
-    icon: '🌿',
-    title: 'Right now',
-    text: 'The picking is done for the season, but the park is open — wander the paths, feed the ducks and chickens, and visit Hue and Cocoa, our Angora bunnies. Planting for spring is already underway.',
-  },
-  {
-    icon: '🎟️',
-    title: 'Admission',
-    text: 'Free to wander.',
-  },
-  {
-    icon: '🪣',
-    title: 'Bring',
-    text: 'We provide everything for picking — personal clippers and buckets aren’t allowed in the park. Just bring comfortable shoes, and a bucket, vase, or jar with water for the ride home.',
-  },
-  {
-    icon: '🚻',
-    title: 'Good to know',
-    text: 'There’s no restroom on site, so please plan accordingly.',
-  },
-  {
-    icon: '🧒',
-    title: 'Kids',
-    text: 'Children are welcome — please keep them close by on the paths.',
-  },
-  {
-    icon: '🐾',
-    title: 'Pets',
-    text: 'Please leave pets at home — they can scare the animals who live at the park.',
-  },
-  {
-    icon: '🚭',
-    title: 'Smoking',
-    text: 'No smoking inside the park.',
-  },
-  {
-    icon: '📱',
-    title: 'Phone calls',
-    text: 'Please keep calls quiet — loud conversations carry across the beds and spoil the calm.',
-  },
-  {
-    icon: '🌙',
-    title: 'Overnight stays',
-    text: 'Day visits only — no RVs, camping, or overnight stays.',
-  },
-  {
-    icon: '📸',
-    title: 'Photography',
-    text: 'Photography sessions are welcome — with a U-cut ticket.',
-  },
-  {
-    icon: '🦆',
-    title: 'The animals',
-    text: 'Feed the ducks and chickens — food for them is available for purchase at the park — and visit Hue and Cocoa, our two Angora bunnies. They’re here all year, and always glad to see you.',
+    icon: '🕊️',
+    title: 'The park is closed',
+    text: 'We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
   },
   {
     icon: '📍',
@@ -288,8 +112,6 @@ export const VISIT_PHONE_FACTS: VisitFact[] = [
     text: 'The visitor entrance is on Browns Landing Rd, just off River Road — about twenty minutes from Eugene, five from Junction City. Mailing address: 93485 River Road, Junction City. Browns Landing has no street numbers, so follow the signs to the entrance.',
   },
 ]
-
-export const VISIT_PHONE_FIND_US_CTA = 'Get directions'
 
 export const VISIT_PHONE_UCUT_DOOR = {
   icon: '✂️',

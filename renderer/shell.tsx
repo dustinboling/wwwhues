@@ -317,6 +317,20 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
       ? null
       : `from ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(offlineSince))}`
 
+  // The /admin dashboard (Part 2) carries its own Catalyst chrome: no
+  // site header, tab bar, footer, player, or notices — just the admin
+  // shell under main#content with the announcer. chrome-bare drops the
+  // phone TopBar clearance (no bar is rendered) and stays otherwise
+  // inert; compact density is the admin density.
+  if (urlPathname === '/admin' || urlPathname.startsWith('/admin/')) {
+    return (
+      <AppShell theme="park" density="compact" className="hues-shell--chrome-bare">
+        <RouteAnnouncer />
+        {children}
+      </AppShell>
+    )
+  }
+
   return (
     <AppShell
       theme="park"

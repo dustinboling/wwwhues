@@ -19,6 +19,7 @@ import {
   UCUT_PHONE_SIGNOFF,
   UCUT_PHONE_STEPS,
   UCUT_RESTING,
+  UCUT_RESTING_MORE,
   UCUT_STATUS_HEADING,
   UCUT_STEPS,
   UCUT_STEPS_ASIDE,
@@ -97,6 +98,11 @@ export default function Page(): JSX.Element {
             </p>
             <h2 className="ucut-m__statustitle">{UCUT_STATUS_HEADING}</h2>
             <p className="ucut-m__statustext">{UCUT_RESTING}</p>
+            <p className="ucut-m__remembrance">
+              <Link href={UCUT_RESTING_MORE.href} context="prose">
+                {UCUT_RESTING_MORE.label}
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -259,6 +265,11 @@ export default function Page(): JSX.Element {
           <Eyebrow>{`Season status · ${buildDate}`}</Eyebrow>
           <h2 className="c-status__title">{UCUT_STATUS_HEADING}</h2>
           <p className="c-status__body">{UCUT_RESTING}</p>
+          <p className="c-status__more">
+            <Link href={UCUT_RESTING_MORE.href} context="prose">
+              {UCUT_RESTING_MORE.label}
+            </Link>
+          </p>
         </section>
 
         <section className="c-section" aria-labelledby="how-it-works">
