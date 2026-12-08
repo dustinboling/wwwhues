@@ -8,10 +8,9 @@
 //
 // Why a script, not a +data fetch: the snapshot must be identical on the
 // prerendered page and on client-side navigation. A +data fetch would
-// re-run in the browser (hitting the workers.dev origins cross-origin,
-// likely CORS-blocked) and disagree with the prerender. Importing a
+// re-run in the browser and disagree with the prerender. Importing a
 // committed JSON file keeps server and client on the same bytes, and the
-// committed file keeps builds green when the APIs are unreachable — the
+// committed file keeps builds green when the site is unreachable — the
 // fetchedAt date on the page says honestly how old it is.
 //
 // Shape-checked before write: a malformed API response never clobbers a
@@ -26,10 +25,10 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dir = join(root, 'content', 'snapshots')
 
-const PLAY_API_URL =
-  process.env.PLAY_API_URL ?? 'https://hues-play-api.dustin-boling.workers.dev'
-const VOLUNTEER_API_URL =
-  process.env.VOLUNTEER_API_URL ?? 'https://hues-volunteers-api.dustin-boling.workers.dev'
+// One database behind the site's own API: snapshots refresh from the
+// live site's public-state routes (served by the SiteBoard), never
+// from the retired backend workers.
+const SITE_BASE_URL = process.env.SITE_BASE_URL ?? 'https://hues.flowers'
 
 async function fetchJson(url) {
   const controller = new AbortController()
@@ -92,12 +91,12 @@ async function snapshot(name, url, validate, empty) {
   }
 }
 
-await snapshot('play', `${PLAY_API_URL}/public-state`, validPlayState, {
+await snapshot('play', `${SITE_BASE_URL}/api/play/public-state`, validPlayState, {
   events: [],
   items: [],
   paverSizes: [],
 })
-await snapshot('volunteers', `${VOLUNTEER_API_URL}/public-state`, validVolunteerState, {
+await snapshot('volunteers', `${SITE_BASE_URL}/api/volunteer/public-state`, validVolunteerState, {
   tasks: [],
   slots: [],
   counts: {},

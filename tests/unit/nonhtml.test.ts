@@ -36,6 +36,8 @@ describe('buildSitemapXml', () => {
     const xml = buildSitemapXml()
     expect(xml).not.toContain('priority')
     expect(xml).not.toContain('changefreq')
+    // Images live in sitemap-images.xml; the main sitemap never carries them.
+    expect(xml).not.toContain('image:')
     for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       expect(match[1]).not.toContain('?')
     }
@@ -43,7 +45,7 @@ describe('buildSitemapXml', () => {
 
   it('excludes the SPA shells and the offline utility page (Bea §2.4)', () => {
     const xml = buildSitemapXml()
-    for (const path of ['/account', '/volunteer/admin', '/arcade/admin', '/offline']) {
+    for (const path of ['/account', '/admin', '/offline']) {
       expect(xml).not.toContain(`<loc>https://hues.flowers${path}</loc>`)
       expect(CANONICAL_ROUTES.some((route) => route.path === path)).toBe(false)
     }
@@ -75,9 +77,8 @@ describe('buildRobotsTxt', () => {
   it('disallows the working tools plus the specced parameter rules', () => {
     const robots = buildRobotsTxt()
     for (const path of [
-      '/volunteer/admin',
+      '/admin',
       '/this-or-that/admin',
-      '/arcade/admin',
       '/api/',
       '/*?*sort=',
       '/*?*page-size=',
@@ -87,9 +88,12 @@ describe('buildRobotsTxt', () => {
     ]) {
       expect(robots.match(new RegExp(`^Disallow: ${escapeRegExp(path)}$`, 'gm'))).toHaveLength(2)
     }
-    // The retired page path stays out: its admin moved per N2.
+    // The retired per-board admin pages stay out: they 301 to /admin now.
     expect(robots).not.toContain('/play/admin')
+    expect(robots).not.toContain('/volunteer/admin')
+    expect(robots).not.toContain('/arcade/admin')
     expect(robots).toContain('Sitemap: https://hues.flowers/sitemap.xml')
+    expect(robots).toContain('Sitemap: https://hues.flowers/sitemap-images.xml')
     expect(robots.endsWith('\n')).toBe(true)
   })
 })

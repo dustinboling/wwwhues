@@ -57,22 +57,11 @@
   "observability": {
     "enabled": true
   },
-  "vars": {
-    "ACCOUNTS_API_URL": "https://hues-accounts-api.dustin-boling.workers.dev",
-    "PLAY_API_URL": "https://hues-play-api.dustin-boling.workers.dev",
-    "VOLUNTEER_API_URL": "https://hues-volunteers-api.dustin-boling.workers.dev",
-    "THISORThat_API_URL": "https://hues-thisorthat-api.dustin-boling.workers.dev"
+  // One database: the SiteBoard Durable Object (server/site-board.ts)
+  // lives in this worker — no sibling backends, no service bindings.
+  // ADMIN_SETUP_CODE is a worker secret (dashboard), never a var.
+  "durable_objects": {
+    "bindings": [{ "name": "SITE_BOARD", "class_name": "SiteBoard" }]
   },
-  // Slice K: worker-to-worker service bindings. On the edge, this Worker
-  // fetching a sibling backend's workers.dev URL over the public internet
-  // is refused (404 "error code: 1042"); dispatching the SAME full URL
-  // through the binding's fetch() stays in-platform and succeeds. The
-  // *_API_URL vars above stay the addressing scheme — the binding only
-  // routes the dispatch (server/backends.ts backendFetcher).
-  "services": [
-    { "binding": "ACCOUNTS_API", "service": "hues-accounts-api" },
-    { "binding": "PLAY_API", "service": "hues-play-api" },
-    { "binding": "VOLUNTEER_API", "service": "hues-volunteers-api" },
-    { "binding": "THISORTHAT_API", "service": "hues-thisorthat-api" }
-  ]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteBoard"] }]
 }
