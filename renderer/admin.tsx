@@ -8,6 +8,7 @@
 //   POST /api/admin/logout → clears the hues_admin session cookie
 //   GET  /api/admin/state  → the full dashboard state (authed only)
 //   POST /api/admin/action → every board write, refreshed in place
+//   GET  /api/admin/plaques.csv → the plaque CSV download (authed only)
 //
 // Server messages are operator prose ("That setup code isn't right.")
 // and render as-is; only transport failures map to a generic line.

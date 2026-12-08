@@ -54,6 +54,8 @@ function BoardCard() {
     setConfirmPurge(false)
     if (message !== null) {
       setError(message)
+    } else {
+      setError(null)
     }
   }
 
