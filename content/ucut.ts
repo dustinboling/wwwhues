@@ -4,11 +4,11 @@
 // paths (/m-art/flowers/…) to the same paths under the hues/ media prefix
 // (plan §1d); nothing else changes.
 //
-// Every operational fact here is carried over from the visit fact set:
-// free admission, the park open every day from 9:30 AM to sunset with
-// picking in season, Hues provides all picking gear (personal clippers
-// and buckets are not allowed in the park), a container with water for
-// the ride home, no restroom on site. The step order is the park's real
+// Every operational fact here describes the flowering season: free
+// admission, picking days running 9:30 AM to sunset in season, Hues
+// provides all picking gear (personal clippers and buckets are not
+// allowed in the park), a container with water for the ride home, and
+// no restroom on site. The step order is the park's real
 // process (Dustin, 2026-11-09): visitors choose a bouquet size on arrival
 // and pay BEFORE cutting — never describe paying after the bucket is
 // filled. Likewise, a transport bucket/vase/jar belongs in the car for
@@ -19,14 +19,14 @@
 export const UCUT_TITLE = 'How U-Cut Works at Hues'
 
 export const UCUT_DESCRIPTION =
-  'How U-cut works at Hues Floral Park in Junction City, Oregon — free to wander, our clippers and bucket provided — plus a cutting guide for every flower in the beds.'
+  'How U-cut works at Hues Floral Park in Junction City, Oregon — our clippers and bucket provided — plus a cutting guide for every flower in the beds.'
 
 export const UCUT_OG_IMAGE_KEY = 'hues/og/home.webp'
 
 export const UCUT_OG_IMAGE_ALT = 'Hues Floral Park in Junction City, Oregon'
 
 export const UCUT_TWITTER_DESCRIPTION =
-  'How cutting your own flowers works at Hues Floral Park — we provide the clippers and the bucket, you wander the beds. A cutting guide for every flower in the park, from the spring cutting beds to peak dahlia season.'
+  'How cutting your own flowers works at Hues Floral Park — we provide the clippers and the bucket. A cutting guide for every flower in the park, from the spring cutting beds to peak dahlia season.'
 
 export const UCUT_HEAD = {
   eyebrow: 'Hues Floral Park · Junction City, Oregon',
@@ -97,7 +97,7 @@ export interface UCutStep {
 export const UCUT_STEPS: Array<UCutStep> = [
   {
     title: 'Come in and wander',
-    text: 'Admission is free, and there’s no need to hurry. In season the park is open every day from 9:30 AM to sunset — come through the gate, let the pace slow, and find your bearings among the beds.',
+    text: 'Admission is free, and there’s no need to hurry. In season, picking days run 9:30 AM to sunset — come through the gate, let the pace slow, and find your bearings among the beds.',
   },
   {
     title: 'Choose a size, and pay before you cut',
@@ -371,7 +371,7 @@ export const UCUT_FACTS: Array<UCutFact> = [
   {
     icon: '🎟️',
     title: 'Admission',
-    text: 'Free to wander.',
+    text: 'Free admission.',
   },
   {
     icon: '🪣',
@@ -394,4 +394,6 @@ export const UCUT_LEDE =
   'U-cut is the heart of a visit to Hues. There’s no rush and no right way to do it — you wander the beds at your own pace, cut the flowers that catch your eye, and carry a little of the season home. Here’s how it goes, and how to cut each flower so it lasts.'
 
 export const UCUT_RESTING =
-  'The first hard frost arrived on Saturday morning, October 24, and brought the 2026 picking season to a close. The park itself stays open all winter — come feed the ducks and chickens and visit the bunnies — and planting for spring 2027 has already begun. Everything below shows how U-cut works during the flowering season — read it now, dream a little, and come ready when the beds wake up.'
+  'The first hard frost arrived on Saturday morning, October 24, and brought the 2026 picking season to a close. The park is closed now — we lost our ducks and chickens this fall, and we hold them in our hearts. Everything below shows how U-cut works during the flowering season — read it now, dream a little.'
+
+export const UCUT_RESTING_MORE = { href: '/remembrance', label: 'Remember them with us →' }

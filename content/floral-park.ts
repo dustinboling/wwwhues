@@ -6,14 +6,14 @@
 export const FLORAL_PARK_TITLE = 'Hues Floral Park - Hues Flower Farm'
 
 export const FLORAL_PARK_DESCRIPTION =
-  'Plan your visit to Hues Floral Park, a u-pick flower garden park in Junction City, Oregon — curated cottage flower beds, music and twinkling lights. What to bring, directions, and visitor tips.'
+  'The story of Hues Floral Park, a u-pick flower garden park in Junction City, Oregon — curated cottage flower beds, music and twinkling lights. The park is closed — we lost our ducks and chickens this fall.'
 
 export const FLORAL_PARK_OG_IMAGE_KEY = 'hues/og/home.webp'
 
 export const FLORAL_PARK_OG_IMAGE_ALT = 'Hues Floral Park in Junction City, Oregon'
 
 export const FLORAL_PARK_TWITTER_DESCRIPTION =
-  'Plan your visit to Hues Floral Park, a u-pick flower garden park in Junction City, Oregon. What to bring, directions, and visitor tips.'
+  'The story of Hues Floral Park, a u-pick flower garden park in Junction City, Oregon. The park is closed — we lost our ducks and chickens this fall.'
 
 export const FLORAL_PARK_HEAD = {
   eyebrow: 'Hues Floral Park · Junction City, Oregon',
@@ -83,48 +83,25 @@ export interface FloralParkFact {
   icon: string
   title: string
   text: string
-  /** The Find-us card is a link to Maps, as in the source. */
-  linkToMaps?: boolean
 }
 
+// Closed notice (Dustin 2026-12-07): no hours, no invitations — only
+// the closure and where the park is. The Find-us card is plain text
+// now — no Maps door on a closed park.
 export const FLORAL_PARK_FACTS: FloralParkFact[] = [
   {
-    icon: '🕤',
-    title: 'Hours',
-    text: 'Every day, 9:30 AM to sunset. Closing time follows the sun through the year.',
-  },
-  {
-    icon: '🌿',
-    title: 'Right now',
-    text: 'The picking is done for the season, but the park is open — wander the paths, feed the ducks and chickens, and visit Hue and Cocoa, our Angora bunnies. Planting for spring is already underway.',
-  },
-  {
-    icon: '🎟️',
-    title: 'Admission',
-    text: 'Free to wander.',
-  },
-  {
-    icon: '🪣',
-    title: 'Bring',
-    text: 'We provide everything for picking — personal clippers and buckets aren’t allowed in the park. Just bring comfortable shoes, and a bucket, vase, or jar with water for the ride home.',
-  },
-  {
-    icon: '🚻',
-    title: 'Good to know',
-    text: 'There’s no restroom on site, so please plan accordingly.',
-  },
-  {
-    icon: '🦆',
-    title: 'The animals',
-    text: 'Feed the ducks and chickens — food for them is available for purchase at the park — and visit Hue and Cocoa, our two Angora bunnies. They’re here all year, and always glad to see you.',
+    icon: '🕊️',
+    title: 'The park is closed',
+    text: 'We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
   },
   {
     icon: '📍',
     title: 'Find us',
     text: 'The visitor entrance is on Browns Landing Rd, just off River Road — about twenty minutes from Eugene, five from Junction City. Mailing address: 93485 River Road, Junction City. Browns Landing has no street numbers, so follow the signs to the entrance.',
-    linkToMaps: true,
   },
 ]
 
 export const FLORAL_PARK_VISIT_INTRO =
-  'Hues is a working flower farm, so come ready for the outdoors. Here’s what to know before you arrive:'
+  'Hues is a working flower farm. We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.'
+
+export const FLORAL_PARK_REMEMBRANCE = { href: '/remembrance', label: 'Remember them with us →' }

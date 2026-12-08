@@ -64,12 +64,31 @@ describe('prerendered home HTML', () => {
     expect(html).not.toContain('<audio')
   })
 
-  it('carries the season-status snapshot with its build date and honesty note', () => {
-    expect(text).toContain('The park is open — the picking is done')
+  it('carries the remembrance card with its title, line, and link', () => {
+    expect(text).toContain('The park is closed')
+    expect(text).toContain('We lost our ducks and chickens this fall')
+    expect(text).toContain('the park is closed while we hold them in our hearts')
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
     expect(text).toMatch(/Season status · [A-Z][a-z]+ \d{1,2}, \d{4}/)
     expect(text).toContain('Status snapshot from')
     expect(text).toContain('hours and picking change with the season')
-    expect(text).toContain('Hue and Cocoa, our Angora bunnies')
+  })
+
+  it('retires the open-status claims: no surface still says the park is open', () => {
+    for (const retired of [
+      'The park is open — the picking is done',
+      'The park is open',
+      'the park stays open all winter',
+      'open every day, 9:30 to sunset',
+      'Every day, 9:30 AM to sunset',
+      'Come wander the paths',
+      'feed the ducks and chickens',
+      'Free to wander',
+      'Hue and Cocoa, our Angora bunnies',
+    ]) {
+      expect(text, `retired claim still present: ${retired}`).not.toContain(retired)
+    }
   })
 
   it('carries Right Now, the season chapters, and their N1 links', () => {
@@ -110,21 +129,27 @@ describe('prerendered home HTML', () => {
     expect(html).toContain('alt="Dusty, farmer and creator of Hues"')
   })
 
-  it('carries the visit packet with facts, directions, and driving routes', () => {
-    expect(text).toContain('Plan your visit')
-    expect(text).toContain('Every day, 9:30 AM to sunset')
-    expect(text).toContain('Free admission')
+  it('carries the closed visit packet: where the park is, and the remembrance door', () => {
+    expect(text).toContain('The park is closed')
     expect(text).toContain('Entrance on Browns Landing Rd')
     expect(text).toContain('93485 River Road, Junction City, Oregon')
-    expect(html).toContain('google.com/maps')
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
     expect(html).toContain('href="/how-u-cut-works"')
-    expect(text).toContain('From Eugene — about 20 minutes')
-    expect(text).toContain('From Junction City — about 5 minutes')
-    expect(text).toContain('it becomes River Road')
-    // h3, as production ranks them (P10e5b); the block is desktop-only
-    // CSS, so the phone outline is untouched.
-    expect(html).toContain('<h3 class="home-driving__title">From Eugene — about 20 minutes</h3>')
-    expect(html).toContain('<h3 class="home-driving__title">From Junction City — about 5 minutes</h3>')
+    // No hours, no admission line, no driving directions, no Maps doors.
+    for (const retired of [
+      'Every day, 9:30 AM to sunset',
+      'Free admission',
+      'From Eugene — about 20 minutes',
+      'From Junction City — about 5 minutes',
+      'Get directions',
+    ]) {
+      expect(text, `retired packet claim still present: ${retired}`).not.toContain(retired)
+    }
+    // The entity graph keeps its hasMap location (a fact that remains
+    // true); the driving-directions doors are gone.
+    expect(html).not.toContain('google.com/maps/dir')
+    expect(html).not.toContain('home-driving__title')
   })
 
   it('carries the gather/sponsor/volunteer/music cards', () => {
