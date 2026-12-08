@@ -56,8 +56,13 @@
 
 .hues-topbar[data-scrolled] {
   background-color: var(--header-topbar-scrolled-bg);
-  box-shadow: var(--elevation-header);
-  border-bottom: var(--shell-topbar-border) solid var(--color-line);
+  /* The 1px separator paints as a shadow, not a border: the same line
+   * directly below the box, with zero layout height — so the bar
+   * measures identical scrolled and unscrolled. A border grows it 1px
+   * past 28px, which the shell visual spec's mid-test scroll caught
+   * as 66px idle vs 67px after. Forced-colors restores a real border
+   * in forced-colors.css (shadows do not survive there). */
+  box-shadow: var(--elevation-header), 0 var(--shell-topbar-border) 0 0 var(--color-line);
 }
 
 /* Scrolled-height invariance (shell playing proof): the bar is

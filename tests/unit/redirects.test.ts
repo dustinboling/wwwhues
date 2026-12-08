@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { REDIRECTS, resolveRedirect } from '../../server/redirects'
 
@@ -94,6 +97,53 @@ const EXPECTED_FROMS = [
 function coveredByGlob(from: string, target: string): boolean {
   if (!from.endsWith('/*')) return from === target
   return target.startsWith(from.slice(0, -1))
+}
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+/** Minimal JSONC reader (string-aware): wrangler-spa.jsonc has // comments. */
+function readJsonc(name: string): unknown {
+  const raw = readFileSync(join(root, name), 'utf8')
+  let out = ''
+  let inString = false
+  let escaped = false
+  for (let i = 0; i < raw.length; i += 1) {
+    const char = raw[i]
+    if (inString) {
+      out += char
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') {
+      inString = true
+      out += char
+      continue
+    }
+    if (char === '/' && raw[i + 1] === '/') {
+      while (i < raw.length && raw[i] !== '\n') i += 1
+      continue
+    }
+    out += char
+  }
+  return JSON.parse(out) as unknown
+}
+
+function runWorkerFirst(): string[] {
+  const config = readJsonc('wrangler-spa.jsonc') as { assets?: { run_worker_first?: unknown } }
+  const list = config.assets?.run_worker_first
+  if (!Array.isArray(list)) throw new Error('wrangler-spa.jsonc assets.run_worker_first is missing')
+  return list.map((entry) => String(entry))
+}
+
+/** Cloudflare run_worker_first match: exact, or a trailing-* prefix. */
+function coveredByWorkerFirst(from: string, patterns: string[]): boolean {
+  for (const pattern of patterns) {
+    if (pattern === from) return true
+    if (pattern.endsWith('*') && from.startsWith(pattern.slice(0, -1))) return true
+  }
+  return false
 }
 
 describe('redirect table (§5 chain-proof)', () => {
@@ -205,6 +255,21 @@ describe('redirect table (§5 chain-proof)', () => {
       expect(resolved?.to).not.toBe('/m')
     }
     expect(resolveRedirect('/m/give')).toEqual({ to: '/sponsor', status: 301 })
+  })
+
+  it('reaches the worker: every source is covered by assets.run_worker_first', () => {
+    // not_found_handling 404-page serves an unmatched asset path WITHOUT
+    // invoking the worker — a redirect source with no asset file and no
+    // run_worker_first entry 404s instead of redirecting. That is how
+    // /arcade/admin and /volunteer/admin 404d in production: part 1
+    // added the table rows but no worker-first entry covered them.
+    const patterns = runWorkerFirst()
+    for (const entry of REDIRECTS) {
+      expect(
+        coveredByWorkerFirst(entry.from, patterns),
+        `redirect source never reaches the worker: ${entry.from}`,
+      ).toBe(true)
+    }
   })
 
   it('matches globs, carries preview tokens, and misses cleanly', () => {

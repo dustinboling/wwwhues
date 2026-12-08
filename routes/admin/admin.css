@@ -1,0 +1,132 @@
+/* Central admin stylesheet (Part 2): the ONLY Tailwind entry in the SPA.
+ *
+ * - Imports the sanctioned @hues/tokens Tailwind mapping (theme.css:
+ *   @theme inline hues colors/type/radii/shadows + the static
+ *   tablet/desktop/wide breakpoints), then Tailwind's own theme and
+ *   utilities. Every hues utility (bg-hues-surface, text-hues-h2,
+ *   rounded-hues-lg, ...) resolves a @hues token var() at runtime —
+ *   the tokens stay the single source of value.
+ * - Preflight is DELIBERATELY NOT imported (no global reset): visitor
+ *   CSS must not change, and this chunk loads on /admin routes only.
+ *   Admin components style themselves explicitly (utilities + the
+ *   small .ad-* type layer below).
+ * - A tiny @theme inline block adds the two admin roles the mapping
+ *   does not carry: the deep ground (primary buttons, sidebar) and
+ *   the on-brick text (destructive fills). Both still resolve tokens.
+ */
+
+@import '@hues/tokens/theme.css';
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
+
+@theme inline {
+  --color-hues-deep: var(--ref-color-deep);
+  --color-hues-on-brick: var(--button-destructive-fill-text);
+}
+
+/* Admin root: the UI face on paper. Everything admin hangs under
+ * .hues-admin, so these rules can never touch visitor routes. */
+.hues-admin {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+  min-height: 100vh;
+}
+
+/* One focus signal everywhere in the admin (Ada's light-ground ring). */
+.hues-admin :focus-visible {
+  outline: 2px solid var(--color-focus-ring-light);
+  outline-offset: 2px;
+}
+
+/* Type roles bundle face + size + leading + tracking + weight (the
+ * @theme mapping carries size/leading only, and weight utilities are
+ * banned by lint — font weights arrive through tokens, never
+ * font-semibold). Pair with hues color utilities. */
+.hues-admin .ad-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-leading);
+  letter-spacing: var(--text-display-tracking);
+  font-weight: var(--weight-display);
+}
+
+.hues-admin .ad-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-leading);
+  font-weight: var(--weight-semibold);
+}
+
+.hues-admin .ad-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-leading);
+  letter-spacing: var(--text-h2-tracking);
+  font-weight: var(--weight-semibold);
+}
+
+.hues-admin .ad-title {
+  font-family: var(--font-display);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-leading);
+  font-weight: var(--weight-semibold);
+}
+
+.hues-admin .ad-eyebrow {
+  font-family: var(--font-ui);
+  font-size: var(--text-overline-size);
+  line-height: var(--text-overline-leading);
+  letter-spacing: var(--text-overline-tracking);
+  text-transform: uppercase;
+  font-weight: var(--weight-bold);
+}
+
+.hues-admin .ad-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-leading);
+  font-weight: var(--weight-semibold);
+}
+
+.hues-admin .ad-strong {
+  font-weight: var(--weight-semibold);
+}
+
+.hues-admin .ad-bold {
+  font-weight: var(--weight-bold);
+}
+
+/* Tabular numerals for counts, money, and Elo. */
+.hues-admin .ad-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long IDs and tokens wrap instead of blowing out table cells. */
+.hues-admin .ad-break {
+  overflow-wrap: anywhere;
+}
+
+/* Dialog + drawer motion (HeadlessUI data-closed states). */
+.hues-admin .ad-overlay[data-closed] {
+  opacity: 0;
+}
+
+.hues-admin .ad-panel[data-closed] {
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.99);
+}
+
+.hues-admin .ad-drawer[data-closed] {
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hues-admin .ad-overlay,
+  .hues-admin .ad-panel,
+  .hues-admin .ad-drawer {
+    transition: none;
+  }
+}

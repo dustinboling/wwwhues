@@ -294,6 +294,9 @@ test.describe('shell baselines', () => {
       })
       expect(overflow).not.toBeNull()
       expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+      // Height = account button height (Dustin 2026-12-07): exact
+      // equality on the rendered border boxes.
+      expect(chipBox!.height).toBe(accountBox!.height)
       // Chip anatomy: dot, play/pause, truncated text title — no link.
       await expect(chip.locator('.hues-player-chip__dot')).toBeVisible()
       const toggle = chip.getByRole('button', { name: /^(Play|Pause) / })
@@ -443,6 +446,9 @@ test.describe('shell baselines', () => {
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
       }
+      // Height = account button height (Dustin 2026-12-07): exact
+      // equality on the rendered border boxes.
+      expect(playerBox!.height).toBe(accountBox!.height)
       await expect(player).toHaveScreenshot('miniplayer-playing.png')
       const playingHeight = (await header.boundingBox())?.height
       await player.getByRole('button', { name: /^Stop / }).click()
@@ -450,6 +456,51 @@ test.describe('shell baselines', () => {
       const idleAfterHeight = (await header.boundingBox())?.height
       expect(idleAfterHeight).toBe(playingHeight)
       expect(idleAfterHeight).toBe(idleBeforeHeight)
+    }
+  })
+
+  test('mini player header height equals account button at 1180x820', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the iPad plate runs on desktop only')
+    await page.setViewportSize({ width: 1180, height: 820 })
+    await page.goto('/')
+    await stabilize(page)
+    await expect(page.locator('.hues-player')).toHaveCount(0)
+    await expect(page.locator('.hues-player-chip')).toHaveCount(0)
+    const idleHeight = (await page.locator('.hues-site-header').first().boundingBox())?.height
+    expect(idleHeight).toBeDefined()
+    await page.goto('/music')
+    await stabilize(page)
+    await page.getByRole('button', { name: /^Play / }).first().click()
+    await expect(page.locator('.music-row__state', { hasText: 'Now playing' })).toBeVisible()
+    await page.locator('.hues-site-header').getByRole('link', { name: 'Hues home: Floral Park a little world apart' }).click()
+    await page.waitForURL('/')
+    await stabilize(page)
+    const player = page.locator('.hues-player')
+    await expect(player).toBeVisible()
+    await expect(player).toHaveAttribute('data-playing', 'true')
+    // Height = account button height (Dustin 2026-12-07): exact equality
+    // on the rendered border boxes. Rendered assertions only — no new
+    // baseline; the 1280 locator shot already pins the player's pixels.
+    const playerBox = await player.boundingBox()
+    const accountBox = await page.locator('.hues-site-header .hues-account-button').first().boundingBox()
+    expect(playerBox).not.toBeNull()
+    expect(accountBox).not.toBeNull()
+    expect(playerBox!.height).toBe(accountBox!.height)
+    // The header keeps its idle height and the row fits the viewport
+    // with no horizontal scroll, as at 1280.
+    expect((await page.locator('.hues-site-header').first().boundingBox())?.height).toBe(idleHeight)
+    const overflow = await page.evaluate(() => {
+      const el = document.querySelector('.hues-site-header')
+      if (el === null) return null
+      return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+    })
+    expect(overflow).not.toBeNull()
+    expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+    const planBox = await page.locator('.hues-site-header__plan').first().boundingBox()
+    for (const box of [playerBox, planBox, accountBox]) {
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(1180)
     }
   })
 
