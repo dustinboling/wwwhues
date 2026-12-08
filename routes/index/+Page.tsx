@@ -31,11 +31,10 @@ import {
   VISIT_PACKET,
   VOLUNTEER_BAR,
 } from '../../content/home'
-import { MUSIC_SETS } from '../../content/music'
 import {
   currentTrack,
   nextTrack,
-  playQueue,
+  playParkMusic,
   togglePlay,
   usePlayerState,
 } from '../../renderer/player'
@@ -70,21 +69,16 @@ function useFirstHomeVisit(): boolean {
 // (desktop) / header chip (mobile); this card is one packet in the home
 // column at both widths.
 //
-// From idle the play button starts the park music through the same entry
-// point as the Music page's first song row — the first set's first song
-// (playQueue with MUSIC_SETS[0] at index 0), so starting here produces
-// exactly the site-wide result of starting there. While a track is loaded
-// the card shows the live title with the standard toggle + next controls,
-// staying in sync with the header presentations through the shared state.
+// From idle the play button starts the park music through the one shared
+// start (playParkMusic: the default collection's first song, the same
+// entry point as the Music page's first song row and the header idle
+// panel), so starting here produces exactly the site-wide result of
+// starting there. While a track is loaded the card shows the live title
+// with the standard toggle + next controls, staying in sync with the
+// header presentations through the shared state.
 function HomeSound({ rise }: { rise: string }): JSX.Element {
   const player = usePlayerState()
   const song = currentTrack(player)
-
-  const startParkMusic = (): void => {
-    const set = MUSIC_SETS[0]
-    if (set === undefined) return
-    playQueue(set.key, set.label, set.tracks, 0)
-  }
 
   return (
     <section className={`home-sound hues-packet-card${rise}`} aria-labelledby="home-sound-title">
@@ -96,7 +90,7 @@ function HomeSound({ rise }: { rise: string }): JSX.Element {
       {song === null ? (
         <button
           type="button"
-          onClick={startParkMusic}
+          onClick={playParkMusic}
           className="hues-button hues-button--primary home-sound__play"
         >
           <Icon name="play" size={20} />

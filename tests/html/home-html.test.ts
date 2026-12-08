@@ -26,7 +26,18 @@ describe('prerendered home HTML', () => {
     expect(text).toContain('More')
     expect(text).toContain('Plan Your Visit')
     expect(html).toContain('tel:+14582451323')
-    expect(html).not.toContain('hues-player')
+    // Idle chrome (Dustin 2026-12-07): the header holds the note button,
+    // never the playing bar or an open panel.
+    expect(html).toContain('hues-player-idle')
+    expect(html).toContain('aria-label="Open the music player"')
+    for (const absent of [
+      'hues-player__',
+      'hues-player-chip',
+      'hues-player--header',
+      'hues-player-idle__panel',
+    ]) {
+      expect(html).not.toContain(absent)
+    }
   })
 
   it('carries the hero: h1, lede, CTAs, and the hero plate as a real img', () => {

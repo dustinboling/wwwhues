@@ -54,8 +54,18 @@ describe('shell chrome DOM text order (P10a)', () => {
     expect(main).toBeLessThan(phone)
     expect(phone).toBeLessThan(desktop)
     expect(desktop).toBeLessThan(tabbar)
-    // Idle chrome carries no trailing text: no player, no open sheet.
-    expect(body).not.toContain('hues-player')
+    // Idle chrome (Dustin 2026-12-07): the header holds the note button,
+    // never the playing bar, an open panel, or an open sheet.
+    expect(body).toContain('hues-player-idle')
+    expect(body).toContain('aria-label="Open the music player"')
+    for (const absent of [
+      'hues-player__',
+      'hues-player-chip',
+      'hues-player--header',
+      'hues-player-idle__panel',
+    ]) {
+      expect(body).not.toContain(absent)
+    }
     expect(body).not.toContain('hues-sheet-root')
   })
 

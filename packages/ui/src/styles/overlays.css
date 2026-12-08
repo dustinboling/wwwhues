@@ -323,35 +323,37 @@
 }
 
 /* Header stability while the in-header player shows (repair): the header
- * is full idle (brand + nine-item pill + cluster fill the row), so the
+ * is full (brand + nine-item pill + cluster fill the row), so the
  * player inevitably narrows its neighbours. Narrowed text must truncate,
  * never wrap to extra lines, or the header grows (measured 94.375px idle
  * → 116.0625px playing before the winter-2026 pill removal: brand
  * 51→73px; after the removal, idle sits at 80px with every header text
- * on one line except the tagline's permitted two). These playing-only
- * rules clamp every header text to its idle line count — brand tagline
- * to two lines, overline and nav links to one — so the header total
- * measures identical idle and playing. Idle pixels are untouched: every
- * rule keys off :has(.hues-player) (no match idle), and the clamps bind
- * only when narrowed text wants more lines than idle. */
-.hues-site-header:has(.hues-player) .hues-site-header__lockup-tagline {
+ * on one line except the tagline's permitted two). These rules clamp
+ * every header text to its line count — brand tagline to two lines,
+ * overline and nav links to one — so the header total measures
+ * identical idle and playing. The always-visible player (Dustin
+ * 2026-12-07) means the bare-idle header no longer exists: every rule
+ * keys off :has(.hues-player, .hues-player-idle) (playing row or idle
+ * note button), and the clamps bind only when narrowed text wants more
+ * lines than the row allows. */
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__lockup-tagline {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__lockup-overline {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__lockup-overline {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__pill li {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__pill li {
   min-width: 0;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__pill a {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__pill a {
   display: block;
   white-space: nowrap;
   overflow: hidden;
@@ -376,37 +378,42 @@
  * at 1280px: brand 278, pill 667, cluster 207 — exactly the 1200px inner
  * content, header 80px idle and playing, account 40px off the viewport
  * edge. The logo and the account round never shrink. Every rule binds
- * only under pressure, so wider widths breathe as today and idle pixels
- * are untouched (:has(.hues-player) never matches idle). The repair's
+ * only under pressure, so wider widths breathe as today; the
+ * always-visible player (Dustin 2026-12-07) extends the squeeze to the
+ * idle row too, since the idle note button narrows the pill the same
+ * way — the one exception is the cluster floor, which stays
+ * playing-only (the idle cluster of note button + account is far
+ * narrower than the floor, and flooring it would hang dead space
+ * between the account round and the header edge). The repair's
  * one-line link clamp above is the backstop: if a link ever wants a
  * second line (hotter fonts than the measured ones), it ellipsizes
  * instead of growing the header.
  * (Winter 2026: the Plan pill and its 87px floor left with the pill
  * until spring; the brand 202px floor stays as a backstop.) */
-.hues-site-header:has(.hues-player) .hues-site-header__brand {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__brand {
   flex: 0 0 auto;
   min-width: var(--header-brand-player-floor);
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__logo {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__logo {
   flex: none;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__lockup {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__lockup {
   min-width: 0;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__pill {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__pill {
   flex: 0 0 auto;
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__pill ul {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__pill ul {
   gap: var(--space-050);
   padding-left: var(--space-100);
   padding-right: var(--space-100);
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__pill a {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__pill a {
   padding-left: var(--space-100);
   padding-right: var(--space-100);
 }
@@ -415,7 +422,7 @@
   min-width: var(--header-cluster-player-floor);
 }
 
-.hues-site-header:has(.hues-player) .hues-site-header__cluster .hues-account-button {
+.hues-site-header:has(.hues-player, .hues-player-idle) .hues-site-header__cluster .hues-account-button {
   flex: none;
 }
 
@@ -568,6 +575,23 @@
   min-width: 0;
 }
 
+/* The shared album cover in the expanded panel (Dustin 2026-12-07): one
+ * cover per collection, never per-song art. Square, kept square; the
+ * titles center against it. The collapsed chip carries no art. */
+.hues-player-chip__cover {
+  flex: none;
+  align-self: center;
+  width: calc(var(--player-control-size) * 2);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.hues-player-chip__panel-top:has(.hues-player-chip__cover) .hues-player-chip__panel-titles {
+  align-self: center;
+}
+
 .hues-player-chip__panel-titles[data-track] {
   animation: hues-fade-in var(--motion-state) var(--motion-ease-out);
 }
@@ -632,20 +656,20 @@
   scale: var(--button-press-scale);
 }
 
-/* Phone header fit while the chip shows: the TopBar row is full at phone
+/* Phone header fit while the player shows: the TopBar row is full at phone
  * widths, so every neighbour holds its anatomy — logo and account round
  * never shrink or wrap — while the chip absorbs the squeeze and its
- * title ellipsizes to the 2ch floor instead. Idle pixels are untouched
- * (:has never matches idle). */
-.hues-topbar:has(.hues-player-chip) .hues-topbar__logo {
+ * title ellipsizes to the 2ch floor instead. The idle note button is
+ * fixed chrome beside the account round, so the same hold binds idle. */
+.hues-topbar:has(.hues-player-chip, .hues-player-idle) .hues-topbar__logo {
   flex: none;
 }
 
-.hues-topbar:has(.hues-player-chip) .hues-topbar__cluster {
+.hues-topbar:has(.hues-player-chip, .hues-player-idle) .hues-topbar__cluster {
   min-width: 0;
 }
 
-.hues-topbar:has(.hues-player-chip) .hues-topbar__cluster .hues-account-button {
+.hues-topbar:has(.hues-player-chip, .hues-player-idle) .hues-topbar__cluster .hues-account-button {
   flex: none;
 }
 
@@ -654,18 +678,19 @@
  * lockup stays away, and the chip title drops its 2ch floor so it takes
  * only what the row spares (the expand control itself stays rendered and
  * keyboard-reachable at every width; the panel carries the full title).
- * Phone-width only: ≥768px untouched. */
+ * The idle row tightens the same way — the note button is fixed chrome
+ * in the same full row. Phone-width only: ≥768px untouched. */
 @media (max-width: 767px) {
-  .hues-site-header:has(.hues-player-chip) .hues-site-header__inner {
+  .hues-site-header:has(.hues-player-chip, .hues-player-idle) .hues-site-header__inner {
     gap: var(--space-100);
   }
 
-  .hues-site-header:has(.hues-player-chip) .hues-site-header__cluster {
+  .hues-site-header:has(.hues-player-chip, .hues-player-idle) .hues-site-header__cluster {
     gap: var(--space-050);
     min-width: 0;
   }
 
-  .hues-site-header:has(.hues-player-chip) .hues-site-header__lockup {
+  .hues-site-header:has(.hues-player-chip, .hues-player-idle) .hues-site-header__lockup {
     display: none;
   }
 
@@ -681,6 +706,174 @@
 @media (max-width: 391px) {
   .hues-site-header:has(.hues-player-chip) .hues-player-chip__dot {
     display: none;
+  }
+}
+
+/* Header idle player (Dustin 2026-12-07: the player lives in the header
+ * at all times): a circular music-note button in the header's right
+ * cluster at every width while no track has started, opening the full
+ * player as a panel anchored under the header bar. The note button
+ * binds its height to the same --button-icon-round-size token minus its
+ * own vertical padding as the header player and the chip, so the header
+ * measures identical idle, panel-open, and playing; the panel is an
+ * absolute overlay and never reflows the page or grows the header bar.
+ * Below 768px the panel spans the bar like the chip's; at and above,
+ * it is a right-anchored card capped at the player's desktop width. */
+.hues-player-idle-root {
+  display: contents;
+}
+
+.hues-player-idle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Height = account button height: the same
+   * token-minus-vertical-padding binding as .hues-player--header and
+   * .hues-player-chip above. A native button is border-box by UA
+   * default, so content-box is restated here — without it the token
+   * expression would name the border box and render 10px short of the
+   * account round. Width mirrors height: the button is a circle. */
+  box-sizing: content-box;
+  width: calc(var(--button-icon-round-size) - 2 * var(--space-050));
+  height: calc(var(--button-icon-round-size) - 2 * var(--space-050));
+  padding: var(--space-050);
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  border: var(--shell-topbar-border) solid var(--button-icon-round-ring);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: scale var(--motion-press) var(--motion-ease-out);
+}
+
+.hues-player-idle:active {
+  scale: var(--button-press-scale);
+}
+
+/* The panel anchors to the header BAR, not the note button (the root
+ * is display:contents, and every wrapper between it and the bar is
+ * static too): top 100% of the fixed TopBar or the sticky SiteHeader.
+ * z-index 1 floats it over the bar's own ground; the :has rule below
+ * lifts the TopBar over the offline banner's slot while the panel shows
+ * (sheets still win: same z, later in DOM). The SiteHeader needs no
+ * lift — it already sits at the player level. */
+.hues-player-idle__panel {
+  position: absolute;
+  top: 100%;
+  right: var(--player-phone-inset-x);
+  left: var(--player-phone-inset-x);
+  z-index: 1;
+  margin-top: var(--space-100);
+  padding: var(--space-200);
+  background-color: var(--player-fill);
+  border: var(--shell-topbar-border) solid var(--player-ring);
+  border-radius: var(--player-radius);
+  box-shadow: var(--player-shadow);
+  animation: hues-fade-in var(--motion-state) var(--motion-ease-out);
+}
+
+@media (min-width: 768px) {
+  .hues-player-idle__panel {
+    right: var(--space-400);
+    left: auto;
+    width: min(var(--player-desktop-width), calc(100vw - var(--space-400)));
+  }
+}
+
+.hues-topbar:has(.hues-player-idle__panel) {
+  z-index: var(--shell-z-player);
+}
+
+.hues-player-idle__panel-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-200);
+}
+
+.hues-player-idle__cover {
+  flex: none;
+  align-self: center;
+  width: calc(var(--player-control-size) * 2);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.hues-player-idle__panel-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+}
+
+.hues-player-idle__panel-title {
+  display: block;
+  font-family: var(--text-title-face);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-leading);
+  font-weight: var(--text-title-weight);
+  color: var(--color-text-strong);
+}
+
+.hues-player-idle__panel-set {
+  display: block;
+  margin-top: var(--space-050);
+  font-family: var(--text-overline-face);
+  font-size: var(--text-overline-size);
+  line-height: var(--text-overline-leading);
+  letter-spacing: var(--text-overline-tracking);
+  font-weight: var(--text-overline-weight);
+  text-transform: var(--text-overline-case);
+  color: var(--color-text-faint);
+}
+
+.hues-player-idle__close {
+  flex: none;
+}
+
+.hues-player-idle__panel-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-150);
+  margin-top: var(--space-150);
+}
+
+.hues-player-idle__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--player-control-size);
+  height: var(--player-control-size);
+  padding: 0;
+  background-color: var(--player-play-fill);
+  color: var(--player-play-glyph);
+  border: 0;
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-card);
+  cursor: pointer;
+  transition: scale var(--motion-press) var(--motion-ease-out);
+}
+
+.hues-player-idle__play:active {
+  scale: var(--button-press-scale);
+}
+
+/* Chrome-m routes (/help, /arcade, /season/*) wear the phone TopBar at
+ * every width, so their player is the phone chip at every width too —
+ * no floating corner card anywhere. The chip guard above hides the chip
+ * at ≥768px; this later, more specific rule brings it back on chrome-m,
+ * with the panel right-anchored like the idle card instead of spanning
+ * the desktop-width bar. */
+@media (min-width: 768px) {
+  .hues-shell--chrome-m .hues-player-chip {
+    display: flex;
+  }
+
+  .hues-shell--chrome-m .hues-player-chip__panel {
+    right: var(--space-400);
+    left: auto;
+    width: min(var(--player-desktop-width), calc(100vw - var(--space-400)));
   }
 }
 
