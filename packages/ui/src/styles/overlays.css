@@ -257,6 +257,17 @@
   width: auto;
   max-width: 18ch;
   margin: 0;
+  /* Height = account button height (Dustin 2026-12-07): the account token
+   * minus this card's own vertical padding — content-box throughout, like
+   * the account anchor, and both carry the same 1px ring outside the
+   * token, so a bare token height would stack padding on top and render
+   * 50px against the account's 42px. Every term is a shared token, never
+   * a copied pixel value, so the rendered border boxes match exactly and
+   * can never drift. The row stays centered via align-items below; the
+   * account round already sets the header's idle content floor, so the
+   * header total never moves. Width untouched: still content-box, so the
+   * chrome floor below keeps its calibrated meaning. */
+  height: calc(var(--button-icon-round-size) - 2 * var(--space-050));
   padding: var(--space-050) var(--space-100);
   gap: var(--space-050);
   flex-wrap: nowrap;
@@ -417,9 +428,11 @@
 /* Phone header player chip + panel (Dustin 2026-12-07): below 768px the
  * player lives in the header as a miniature chip — status dot, play/pause,
  * the track title hard-truncated — that expands in place to the full panel.
- * The chip fits inside the header's existing content height (28px rounds +
- * 4px padding + 1px ring = 38px against the 40px account round), so the
- * header measures identical idle, playing-collapsed, and playing-expanded;
+ * The chip binds its height to the same --button-icon-round-size token
+ * as the account round, minus its own vertical padding (content-box,
+ * same 1px ring outside the token on both — the rendered boxes match
+ * exactly), so the header measures identical idle, playing-collapsed,
+ * and playing-expanded;
  * the panel is an absolute overlay anchored under the header bar and never
  * reflows the page. ≥768px untouched: the shell never renders the chip
  * there, and the guard below hides it if it ever arrives anyway.
@@ -439,6 +452,12 @@
   flex: 0 1 auto;
   min-width: 0;
   margin: 0;
+  /* Height = account button height (Dustin 2026-12-07): the same
+   * token-minus-vertical-padding binding as .hues-player--header above
+   * (this chip's padding is space-050 on all sides), so the rendered
+   * border box matches the account round's exactly, centered via
+   * align-items. */
+  height: calc(var(--button-icon-round-size) - 2 * var(--space-050));
   padding: var(--space-050);
   background-color: var(--player-fill);
   border: var(--shell-topbar-border) solid var(--player-ring);
