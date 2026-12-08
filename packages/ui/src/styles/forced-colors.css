@@ -49,6 +49,13 @@
     filter: none;
   }
 
+  /* Scrolled top bar: its separator is a shadow in normal mode (zero
+   * layout height), which forced-colors suppresses — restore a real
+   * border so the boundary survives. */
+  .hues-topbar[data-scrolled] {
+    border-bottom: var(--shell-topbar-border) solid ButtonText;
+  }
+
   .hues-image--plate .hues-image__img,
   .hues-flower-card__plate img {
     forced-color-adjust: none;
