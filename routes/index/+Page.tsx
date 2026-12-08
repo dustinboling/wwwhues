@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState, type JSX } from 'react'
 import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import {
   CardRail,
+  Icon,
   Image,
   Link,
   PacketCard,
@@ -24,6 +25,7 @@ import {
   HERO,
   HOME_CARDS,
   HOME_PHONE,
+  HOME_SOUND,
   MASTHEAD,
   MEET_DUSTY,
   MUSIC_CARD,
@@ -34,6 +36,14 @@ import {
   VISIT_PACKET,
   VOLUNTEER_BAR,
 } from '../../content/home'
+import { MUSIC_SETS } from '../../content/music'
+import {
+  currentTrack,
+  nextTrack,
+  playQueue,
+  togglePlay,
+  usePlayerState,
+} from '../../renderer/player'
 import './home.css'
 
 function Eyebrow({ children }: { children: string }): JSX.Element {
@@ -57,17 +67,92 @@ function useFirstHomeVisit(): boolean {
   return first
 }
 
+// The Sound of Hues card (Dustin 2026-12-07): a control surface on the
+// one shared shell player (renderer/player.ts) — the same playback state
+// and single audio element the Music page and the header player use.
+// Never its own queue, never its own element, never fixed or overlay:
+// once playing, the audible surface on other pages is the header player
+// (desktop) / header chip (mobile); this card is one packet in the home
+// column at both widths.
+//
+// From idle the play button starts the park music through the same entry
+// point as the Music page's first song row — the first set's first song
+// (playQueue with MUSIC_SETS[0] at index 0), so starting here produces
+// exactly the site-wide result of starting there. While a track is loaded
+// the card shows the live title with the standard toggle + next controls,
+// staying in sync with the header presentations through the shared state.
+function HomeSound({ rise }: { rise: string }): JSX.Element {
+  const player = usePlayerState()
+  const song = currentTrack(player)
+
+  const startParkMusic = (): void => {
+    const set = MUSIC_SETS[0]
+    if (set === undefined) return
+    playQueue(set.key, set.label, set.tracks, 0)
+  }
+
+  return (
+    <section className={`home-sound hues-packet-card${rise}`} aria-labelledby="home-sound-title">
+      <Eyebrow>{HOME_SOUND.eyebrow}</Eyebrow>
+      <h2 id="home-sound-title" className="home-sound__title">
+        {HOME_SOUND.heading}
+      </h2>
+      <p className="home-sound__copy">{HOME_SOUND.copy}</p>
+      {song === null ? (
+        <button type="button" onClick={startParkMusic} className="home-sound__play">
+          <Icon name="play" size={20} />
+          {HOME_SOUND.playLabel}
+        </button>
+      ) : (
+        <div className="home-sound__now">
+          <p className="home-sound__state" data-playing={player.playing || undefined}>
+            <span aria-hidden="true" className="home-sound__dot" />
+            {player.playing ? 'Now playing' : 'Paused'}
+          </p>
+          <Link href="/music" context="nav" className="home-sound__track">
+            {song.title}
+          </Link>
+          <div className="home-sound__controls">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={player.playing ? `Pause ${song.title}` : `Play ${song.title}`}
+              className="home-sound__toggle"
+            >
+              <Icon name={player.playing ? 'pause' : 'play'} size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={nextTrack}
+              aria-label="Next track"
+              className="home-sound__next"
+            >
+              <Icon name="next" size={20} />
+            </button>
+          </div>
+        </div>
+      )}
+      <p className="home-sound__more">
+        <Link href={HOME_SOUND.more.href} context="prose">
+          {HOME_SOUND.more.label}
+        </Link>
+      </p>
+    </section>
+  )
+}
+
 // Home (/): prerendered with the complete primary content. The composition
 // is per-breakpoint (Slice H opening + P6 sections): phone renders the /m
-// page order (masthead, Procession, status, Right Now with spot art, the
-// season rail, the dahlia rail, the full-bleed dusk band, Meet Dusty, the
-// visit packet, Gather/Sponsor side by side with the green Volunteer bar,
-// the Music packet, the Arcade banner); desktop renders the H1 hero block
-// with the framed plate, the overlapping status packet, packet cards, the
-// framed dahlia strip, and the framed bands. Phone-only and desktop-only
-// variants share no ids; the inactive variant is display:none, so the
-// visible heading outline stays one h1 per breakpoint. Copy is unchanged
-// from the content module; link targets stay on the unified canonicals.
+// page order (masthead, Procession, the Sound of Hues card, status, Right
+// Now with spot art, the season rail, the dahlia rail, the full-bleed dusk
+// band, Meet Dusty, the visit packet, Gather/Sponsor side by side with the
+// green Volunteer bar, the Music packet, the Arcade banner); desktop renders
+// the Sound of Hues card, then the H1 hero block with the framed plate, the
+// overlapping status packet, packet cards, the framed dahlia strip, and the
+// framed bands. Phone-only and desktop-only variants share no ids; the
+// inactive variant is display:none, so the visible heading outline stays one
+// h1 per breakpoint. Copy is unchanged from the content module; link targets
+// stay on the unified canonicals.
 export default function Page(): JSX.Element {
   const buildDate = parkTodayLabel()
   // Phone opening rise: production's /m masthead staggers its opening
@@ -76,8 +161,9 @@ export default function Page(): JSX.Element {
   // .hues-rise (same 900ms, same ease) and maps production's four steps
   // onto the SPA opening in order: the brand block merges production's
   // logo + caps lines into step 0, the tagline and rule share the
-  // masthead's second step, then the Procession figure and the status
-  // block. First mount of the session only (see the gate above);
+  // masthead's second step, then the Procession figure, and the Sound
+  // card with the status block. First mount of the session only (see the
+  // gate above);
   // phone-only and desktop-stood-down in home.css.
   const firstVisit = useFirstHomeVisit()
   const rise = (step: 0 | 1 | 2 | 3): string =>
@@ -108,6 +194,13 @@ export default function Page(): JSX.Element {
         />
         <figcaption className="home-procession__caption">{PROCESSION.caption}</figcaption>
       </figure>
+
+      {/* The Sound of Hues card rides the opening's last rise step with
+          the status block (see home.css); both breakpoints get the one
+          shared card — phone between Procession and status, desktop above
+          the hero. Placing it before the hero keeps the desktop status
+          packet's plate overlap (its -5rem pull) intact. */}
+      <HomeSound rise={rise(3)} />
 
       <section className="home-hero" aria-labelledby="home-title">
         <Eyebrow>{HERO.eyebrow}</Eyebrow>
