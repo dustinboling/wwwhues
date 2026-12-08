@@ -116,16 +116,10 @@
         "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
       },
       "cluster-player-floor": {
-        "$value": "289px",
+        "$value": "194px",
         "$type": "dimension",
-        "$description": "Header right-hand cluster floor while the player shows: floored player + Plan + account + gaps, so nothing spills into the padding.",
-        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
-      },
-      "plan-player-floor": {
-        "$value": "87px",
-        "$type": "dimension",
-        "$description": "Header Plan pill floor while the player shows: the full 'Plan a visit' two-line width + 2px slack — the CTA never truncates.",
-        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
+        "$description": "Header right-hand cluster floor while the player shows: floored player + account + gap, so nothing spills into the padding (winter 2026: the Plan pill and its 87px floor return in spring).",
+        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03); winter-2026 pill removal" } }
       },
       "lockup-overline-size": {
         "$value": "11px",

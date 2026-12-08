@@ -73,22 +73,11 @@
 }
 
 /* Live /m header dress (Slice H, P4): the script logo draws in ink,
- * the Plan pill in paper on the deep fill at the production phone size
- * (13px semibold, tighter padding than the desktop pill). Both beat the
- * later .hues-link color by specificity; the desktop header's dress is
- * untouched. The plan selector carries .hues-link so the tighter phone
- * padding also beats the .hues-link.hues-button--primary shape compound
- * in actions.css (later sheet, same two-class weight without it) — the
- * pill radius still comes from that compound. */
+ * beating the later .hues-link color by specificity; the desktop
+ * header's dress is untouched. (Winter 2026: the Plan pill's phone dress
+ * left with the pill; it returns with it in spring.) */
 .hues-topbar__inner .hues-topbar__logo {
   color: var(--color-text);
-}
-
-.hues-topbar__cluster .hues-link.hues-topbar__plan {
-  color: var(--button-primary-text);
-  padding: var(--space-100) var(--space-200);
-  font-size: var(--text-label-size);
-  font-weight: var(--weight-semibold);
 }
 
 .hues-topbar__cluster {
@@ -309,11 +298,6 @@
 .hues-site-header__panel a[data-current] {
   color: var(--color-accent-ink);
   font-weight: var(--text-body-sm-weight);
-}
-
-.hues-site-header__panel-plan {
-  width: 100%;
-  margin-top: var(--space-200);
 }
 
 @media (min-width: 768px) {

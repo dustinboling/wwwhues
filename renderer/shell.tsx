@@ -158,9 +158,9 @@ function RouteAnnouncer(): null {
 // their phone presentation is the shared phone shell, unchanged).
 // P10e5b: /season/* joins chrome-m — production likewise serves the
 // /m season detail at every width, so the desktop extraction opens
-// with the TopBar's "Plan a visit" pill and closes with the tab
-// labels, as production's does. Prerender-safe: urlPathname is known
-// at build time.
+// with the TopBar and closes with the tab labels, as production's
+// does (winter 2026: without the header pill). Prerender-safe:
+// urlPathname is known at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (
     pathname === '/nursery' ||

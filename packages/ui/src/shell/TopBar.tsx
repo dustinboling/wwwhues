@@ -7,8 +7,6 @@ import { cx } from '../lib/cx';
 export interface TopBarProps {
   variant?: 'park' | 'family';
   logo: ReactNode;
-  planHref?: string;
-  planLabel?: string;
   account?: ReactNode;
   /** Phone header player chip, first in the right-hand cluster. */
   player?: ReactNode;
@@ -18,11 +16,12 @@ export interface TopBarProps {
 }
 
 /**
- * Phone top bar: fixed, logo left, Plan-a-visit pill plus account round
- * right. Rests at paper 85% + blur; past 28px it goes 94% + elevation +
- * border. Short landscape goes fully clear (locked exception).
+ * Phone top bar: fixed, logo left, account round right (winter 2026:
+ * the Plan-a-visit pill is out of the header until spring). Rests at
+ * paper 85% + blur; past 28px it goes 94% + elevation + border. Short
+ * landscape goes fully clear (locked exception).
  */
-export function TopBar({ variant = 'park', logo, planHref = '/visit', planLabel = 'Plan a visit', account, player, scrolled, className }: TopBarProps): JSX.Element {
+export function TopBar({ variant = 'park', logo, account, player, scrolled, className }: TopBarProps): JSX.Element {
   const [past, setPast] = useState(false);
   useEffect(() => {
     if (scrolled !== undefined) return;
@@ -41,9 +40,6 @@ export function TopBar({ variant = 'park', logo, planHref = '/visit', planLabel 
         </Link>
         <div className="hues-topbar__cluster">
           {player}
-          <Link href={planHref} context="nav" className="hues-button hues-button--primary hues-topbar__plan">
-            {planLabel}
-          </Link>
           {account}
         </div>
       </div>
