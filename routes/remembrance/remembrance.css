@@ -1,0 +1,10 @@
+/* Remembrance composition: the closing line stands apart below the
+ * body — centered, display face, the way the old page set it apart. */
+
+.remembrance__closing {
+  margin-top: var(--space-400);
+  text-align: center;
+  font-family: var(--text-display-face);
+  font-style: italic;
+  color: var(--color-text-strong);
+}

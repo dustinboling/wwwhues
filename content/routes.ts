@@ -28,6 +28,11 @@ export const CANONICAL_ROUTES: RouteEntry[] = [
     summary: 'the park is closed; the address, and how to remember the birds.',
   },
   {
+    path: '/remembrance',
+    label: 'For the Flock at Hues',
+    summary: 'a remembrance for the flock — our chickens, ducks, guinea fowl, and turkey hen.',
+  },
+  {
     path: '/floral-park',
     label: 'Hues Floral Park',
     summary: 'the story of the park — a flower farm designed for wandering, music, and wonder.',
