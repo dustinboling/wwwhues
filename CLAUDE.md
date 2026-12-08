@@ -68,7 +68,7 @@ huesflowers.com). Next.js on Cloudflare Workers via OpenNext; Worker name
   pages (they may be edited, but their copy stays mostly the same).
   Overview/season pages use plant types only; cultivar names live on
   the Dahlias page.
-- Park status facts: the park is open all winter (9:30 AM to sunset) for
-  wandering and feeding the animals; only U-pick closes after frost.
-  Never describe the park as closed. Admission reads "Free to wander" —
-  do not restore any U-pick price.
+- Park status facts (Dustin 2026-12-07): the park is CLOSED — we lost
+  our ducks and chickens this fall. Never describe the park as open,
+  never invite wandering, visiting, or feeding the animals, and never
+  promise a reopening date. The picking being done is still true.

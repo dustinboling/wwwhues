@@ -82,7 +82,7 @@ export function buildFeedXml(): string {
 }
 
 const LLMS_SUMMARY =
-  'Hues Floral Park (Hues Flower Farm & Nursery) is a u-pick flower farm and immersive garden park in Junction City, Oregon, near Eugene. Visitors wander curated cottage beds, listen to music drifting over the flowers, and cut their own bouquets — dahlias are the specialty, with peak bloom in September.'
+  'Hues Floral Park (Hues Flower Farm & Nursery) is a u-pick flower farm and immersive garden park in Junction City, Oregon, near Eugene. The park is closed — we lost our ducks and chickens this fall. Dahlias are the specialty, with peak bloom in September.'
 
 // Key facts, carried verbatim from the current llms.txt. Each fact's
 // owner content module is named; where the owner page is built, the
@@ -91,12 +91,12 @@ const LLMS_SUMMARY =
 const LLMS_FACTS = [
   'Location: 93485 River Road, Junction City, OR 97448. The visitor entrance is on Browns Landing Rd, just off River Road — about twenty minutes from Eugene, five from Junction City.',
   'Phone: (458) 245-1323',
-  'Park hours: open every day, all year, 9:30 AM to sunset.',
-  'Picking season: U-pick flowers run from spring to the first hard frost (the 2026 picking season ended October 24, 2026). The park itself stays open all winter — only the picking closes.',
-  'U-cut flowers: free to enter and wander. Choose a bouquet size on arrival and pay before you cut. Hues provides the clippers and bucket; personal clippers and buckets are not allowed in the park.',
+  'Park status: closed. We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
+  'Picking season: U-pick flowers run from spring to the first hard frost (the 2026 picking season ended October 24, 2026). The park is closed.',
+  'U-cut flowers: choose a bouquet size on arrival and pay before you cut. Hues provides the clippers and bucket; personal clippers and buckets are not allowed in the park.',
   'Bloom calendar: spring brings daffodils, lupine, columbine, iris and alliums, with peonies and the Mother\'s Day beds in May; summer brings the cottage beds; dahlias begin in August and peak in September, blooming until the first frost.',
-  'Park animals: visitors can feed the ducks and chickens (food for them is available for purchase at the park), and visit Hue and Cocoa, the park’s two Angora bunnies. The ducks roam the park and its ponds, the chickens keep to their run, and koi live in the pond.',
-  'Policies: no pets (they scare the park animals), no smoking inside the park, and no loud phone conversations. Photography sessions are welcome with a U-cut ticket. Day visits only — no RVs, camping, or overnight stays. Children are welcome.',
+  'Park animals: we lost our ducks and chickens this fall, and the park is closed. Hue and Cocoa are the park’s two Angora bunnies, and koi live in the pond.',
+  'Policies: no pets (they scare the park animals), no smoking inside the park, and no loud phone conversations.',
   'Music: the park\'s own easy-listening songs, The Sound of Hues — 38 songs, 19 with vocals and 19 instrumentals — play in the park and stream on the website.',
   'The nursery sells cut flower starts for home gardens (coming soon).',
   'Volunteers and project days: garden tasks and group project events run through the year; sign-up is on the website, no account needed.',

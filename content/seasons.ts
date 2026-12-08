@@ -186,15 +186,19 @@ export function seasonDetailMeta(season: Season): SeasonDetailMeta {
 export const SEASONS_HERO = {
   heading: 'What’s in Season',
   ledes: [
-    'Every season brings its own kind of magic to Hues. Every week here looks a little different — a bed wakes up, a favorite comes into its own, the light changes. This page follows the park through it all: what’s blooming now, what’s quietly on its way, and when to come see the flowers you’ve been waiting for.',
-    'Flowers keep their own calendar, though. A warm spring coaxes everything about a week early; a cold, wet one asks everyone to wait a little longer. That’s part of the charm — and why it’s worth checking here before you visit. We keep this page current, so the park you imagine is the park you’ll find.',
+    'Every season brings its own kind of magic to Hues. Every week here looks a little different — a bed wakes up, a favorite comes into its own, the light changes. This page follows the park through it all: what’s blooming now, what’s quietly on its way, and when the flowers you’ve been waiting for arrive.',
+    'Flowers keep their own calendar, though. A warm spring coaxes everything about a week early; a cold, wet one asks everyone to wait a little longer. That’s part of the charm — and why it’s worth checking here through the season. We keep this page current, so the park you imagine is the park you’ll find.',
   ],
 }
 
+// Closed notice (Dustin 2026-12-07): the season-over framing stays —
+// the picking being done is still true — but the park itself is closed,
+// and nothing here invites wandering or feeding the animals.
 export const SEASONS_STATUS = {
   eyebrow: 'Season status',
-  headline: 'The park is open — the picking is done',
-  body: 'The first hard frost arrived on Saturday, October 24, and ended the picking for this year — the dahlias, as they do, bowed out overnight. Thank you to everyone who wandered, picked, and lingered a while longer than planned. The park itself is open every day, 9:30 AM to sunset, all winter long: come wander the quiet beds, feed the ducks and chickens, and visit Hue and Cocoa. And below the surface, November planting for next spring is already underway.',
+  headline: 'The park is closed',
+  body: 'The first hard frost arrived on Saturday, October 24, and ended the picking for this year — the dahlias, as they do, bowed out overnight. Thank you to everyone who wandered, picked, and lingered a while longer than planned. We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
+  remembrance: { href: '/remembrance', label: 'Remember them with us →' },
   snapshotNote: (buildDate: string): string =>
     `Status snapshot from ${buildDate} — hours and picking change with the season.`,
 }
@@ -221,8 +225,9 @@ export const SEASONS_WORKING_ON = {
 }
 
 export const SEASONS_PLAN_VISIT = {
-  title: 'Plan Your Visit',
-  body: 'The beds are resting for the season, the way gardens do — but the park itself is open every day, 9:30 AM to sunset, all winter long. Come wander, feed the ducks and chickens, and visit Hue and Cocoa, our Angora bunnies. Admission is free; U-pick returns in spring.',
+  title: 'The park is closed',
+  body: 'The beds are resting for the season, the way gardens do. We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
+  remembrance: { href: '/remembrance', label: 'Remember them with us →' },
   address: '93485 River Road, Junction City, OR 97448',
   more: { href: '/floral-park', label: 'More about Hues Floral Park' },
 }
@@ -257,7 +262,7 @@ export const SEASONS_PHONE_HERO = {
 export const SEASONS_PHONE_STATUS = {
   eyebrow: 'Season status',
   headline: 'The 2026 bloom season has ended',
-  body: 'The first hard frost arrived on Saturday morning, October 24, and brought the season to a close — the dahlias, as they do, bowed out overnight. Thank you to everyone who wandered, picked, and lingered a while longer than planned this season. The flowers are resting now — the park stays open all winter, and November planting for next spring has already begun.',
+  body: 'The first hard frost arrived on Saturday morning, October 24, and brought the season to a close — the dahlias, as they do, bowed out overnight. Thank you to everyone who wandered, picked, and lingered a while longer than planned this season. The flowers are resting now — we lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
 }
 
 export const SEASONS_PHONE_YEAR = {

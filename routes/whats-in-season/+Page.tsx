@@ -61,11 +61,11 @@ function HubFlowerCard({ flower }: { flower: SeasonFlower }): JSX.Element {
 // order — the frost-frame hero band, the /m season-status card (Q1
 // words, with the staging snapshot note the prerender owes), the
 // rainbow over "The season at a glance", the three chapter cards, and
-// the working-on list — with the desktop-only plan-your-visit close
-// staying in the HTML via the desktop variant. Desktop renders the
-// production desktop composition: hero, status snapshot, the full
-// 40-flower catalog inline under the season panels (Q3: the catalog
-// AND the season pages), working-on, plan-your-visit. The two variants
+// the working-on list — with the desktop-only closed close staying in
+// the HTML via the desktop variant. Desktop renders the composition:
+// hero, status snapshot, the full 40-flower catalog inline under the
+// season panels (Q3: the catalog
+// AND the season pages), working-on, and the closed close. The two variants
 // share no ids; the inactive one is display:none. The phone hero carries
 // the page h1 and the desktop title renders the same words one level
 // down, so the prerendered document holds one h1.
@@ -97,6 +97,11 @@ export default function Page(): JSX.Element {
             </p>
             <h2 className="seash-m__statustitle">{SEASONS_PHONE_STATUS.headline}</h2>
             <p className="seash-m__statustext">{SEASONS_PHONE_STATUS.body}</p>
+            <p className="seash-m__remembrance">
+              <Link href={SEASONS_STATUS.remembrance.href} context="prose">
+                {SEASONS_STATUS.remembrance.label}
+              </Link>
+            </p>
             <p className="c-snapshot">{SEASONS_STATUS.snapshotNote(buildDate)}</p>
           </div>
         </section>
@@ -185,6 +190,11 @@ export default function Page(): JSX.Element {
           <Eyebrow>{`${SEASONS_STATUS.eyebrow} · ${buildDate}`}</Eyebrow>
           <h2 className="c-status__title">{SEASONS_STATUS.headline}</h2>
           <p className="c-status__body">{SEASONS_STATUS.body}</p>
+          <p className="c-status__more">
+            <Link href={SEASONS_STATUS.remembrance.href} context="prose">
+              {SEASONS_STATUS.remembrance.label}
+            </Link>
+          </p>
           <p className="c-snapshot">{SEASONS_STATUS.snapshotNote(buildDate)}</p>
         </section>
 
@@ -285,6 +295,11 @@ export default function Page(): JSX.Element {
               {SEASONS_PLAN_VISIT.title}
             </h2>
             <p className="c-lede c-lede--left">{SEASONS_PLAN_VISIT.body}</p>
+            <p className="seasons-plan__remembrance">
+              <Link href={SEASONS_PLAN_VISIT.remembrance.href} context="prose">
+                {SEASONS_PLAN_VISIT.remembrance.label}
+              </Link>
+            </p>
             <p className="seasons-plan__signoff">{PARK_SIGNOFF}</p>
             <p className="seasons-plan__address">
               {SEASONS_PLAN_VISIT.address} ·{' '}

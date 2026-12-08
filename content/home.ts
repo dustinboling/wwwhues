@@ -24,7 +24,7 @@ export const PROCESSION = {
 export const HERO = {
   eyebrow: 'Hues Floral Park · Junction City, Oregon',
   heading: 'A U-Pick Flower Farm Near Eugene, Oregon — Designed for Wandering and Wonder',
-  lede: 'Just minutes from Eugene, step into a flower park made for wandering and wonder — cottage beds around soft green lawns, rows of dahlias in every color, and music drifting gently through the trees.',
+  lede: 'Just minutes from Eugene, a flower park made for wandering and wonder — cottage beds around soft green lawns, rows of dahlias in every color, and music drifting gently through the trees.',
   primaryCta: { href: '/visit', label: 'Plan your visit' },
   secondaryCta: { href: '/whats-in-season', label: 'What’s in season' },
   artKey: 'hues/home/hero-golden-hour.webp',
@@ -33,13 +33,17 @@ export const HERO = {
   artCaption: 'Golden Hour Over the Beds · Hues Floral Park',
 }
 
+// Remembrance card (Dustin 2026-12-07): the park is closed because of
+// the loss of the birds. The season-status packet becomes this card in
+// the same slot, the same family and dress. Gentle, past-tense,
+// restrained — it names no cause, no date, no official detail, and
+// promises no reopening.
 export const SEASON_STATUS = {
   eyebrow: 'Season status',
-  headline: 'The park is open — the picking is done',
+  headline: 'The park is closed',
   detail:
-    'The first hard frost ended the picking on October 24, but the park stays open all winter. Come wander the paths, feed the ducks and chickens, and visit Hue and Cocoa, our Angora bunnies — open every day, 9:30 to sunset. Underneath it all, November planting for next spring has already begun.',
-  primaryCta: { href: '/visit', label: 'Plan your visit' },
-  secondaryCta: { href: '/whats-in-season', label: 'What’s in season' },
+    'We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
+  primaryCta: { href: '/remembrance', label: 'Remember them with us' },
   // Honesty line for the build-time snapshot: the prerender carries the
   // status as of the build date and never poses as live (§2.1).
   snapshotNote: (buildDate: string): string =>
@@ -141,48 +145,16 @@ export const MEET_DUSTY = {
   more: { href: '/about', label: 'Read my story' },
 }
 
+// Closed notice (Dustin 2026-12-07): the home visit packet carries no
+// hours, no admission line, and no driving directions — only where the
+// park is, and the door to the Remembrance page.
 export const VISIT_PACKET = {
-  title: 'Plan your visit',
+  title: 'The park is closed',
   facts: [
-    { icon: '🕤', text: 'Every day, 9:30 AM to sunset' },
-    { icon: '🎟️', text: 'Free admission' },
-    {
-      icon: '🪣',
-      text: 'We provide everything for picking — personal clippers and buckets aren’t allowed in the park. Just bring comfortable shoes, and a bucket, vase, or jar with water for the ride home.',
-    },
     { icon: '📍', text: 'Entrance on Browns Landing Rd · 93485 River Road, Junction City, Oregon' },
   ],
+  remembrance: { href: '/remembrance', label: 'Remember them with us →' },
   ucut: { href: '/how-u-cut-works', label: 'First time cutting your own? See how U-Cut works ›' },
-  // Preserved pending Decision C (desktop-only content, carried word for
-  // word). Ranked h3, as the source ranks it (P10e5b): production's
-  // outline carries these at h3 and parity matches production exactly.
-  driving: [
-    {
-      title: 'From Eugene — about 20 minutes',
-      steps: [
-        'From downtown Eugene, take 6th Ave west to Chambers St.',
-        'Turn right (north) onto Chambers St — it becomes River Road.',
-        'Follow River Road north about 10 miles.',
-        'Turn onto Browns Landing Rd and follow the signs to the Hues entrance.',
-      ],
-      link: {
-        href: 'https://www.google.com/maps/dir/?api=1&origin=Eugene,+OR&destination=93485+River+Rd,+Junction+City,+OR+97448',
-        label: 'Get directions from Eugene',
-      },
-    },
-    {
-      title: 'From Junction City — about 5 minutes',
-      steps: [
-        'From downtown, take Ivy St to W 1st Ave.',
-        'Follow W 1st Ave as it becomes River Road, about a mile south.',
-        'Turn onto Browns Landing Rd and follow the signs to the Hues entrance.',
-      ],
-      link: {
-        href: 'https://www.google.com/maps/dir/?api=1&origin=Junction+City,+OR&destination=93485+River+Rd,+Junction+City,+OR+97448',
-        label: 'Get directions from Junction City',
-      },
-    },
-  ],
 }
 
 export const HOME_CARDS = [
@@ -247,8 +219,6 @@ export const HOME_PHONE = {
   seasonEndCard: 'The full season',
   dahliaEndKicker: 'The full catalog',
   dahliaEndTitle: 'Every variety, A to Z',
-  visitBucket:
-    'We provide everything for picking — just bring comfortable shoes (and a jar of water for the ride home)',
 }
 
 // Phone-only green Volunteer bar (src/app/m/page.tsx): its own copy, not
