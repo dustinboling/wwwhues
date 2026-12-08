@@ -3,7 +3,14 @@ import type { JSX, MouseEvent as ReactMouseEvent } from 'react';
 import { Icon } from '../media/Icon';
 import { useAnnouncer } from '../lib/announce';
 import { cx } from '../lib/cx';
+import { isMediaUrl } from '../lib/media';
 import type { Track } from './MiniPlayer';
+
+export interface PlayerCover {
+  /** The current set's shared album cover — never per-song art. */
+  src: string;
+  alt: string;
+}
 
 export interface PlayerChipProps {
   /** Rendered only when a track is loaded; idle is absent, not collapsed. */
@@ -12,6 +19,8 @@ export interface PlayerChipProps {
   onPlayPause?: () => void;
   onStop?: () => void;
   onNext?: () => void;
+  /** Shown in the expanded panel; the collapsed chip carries no art. */
+  cover?: PlayerCover | null;
   className?: string;
 }
 
@@ -24,7 +33,7 @@ export interface PlayerChipProps {
  * The title is text in both states — nothing here ever navigates (no link).
  * Focus returns to the chip on every close path.
  */
-export function PlayerChip({ track, playing = false, onPlayPause, onStop, onNext, className }: PlayerChipProps): JSX.Element | null {
+export function PlayerChip({ track, playing = false, onPlayPause, onStop, onNext, cover = null, className }: PlayerChipProps): JSX.Element | null {
   const announce = useAnnouncer();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const expandRef = useRef<HTMLButtonElement | null>(null);
@@ -121,6 +130,16 @@ export function PlayerChip({ track, playing = false, onPlayPause, onStop, onNext
       {open && (
         <div id={panelId} role="dialog" aria-label={`Now playing: ${track.title}`} className="hues-player-chip__panel">
           <div className="hues-player-chip__panel-top">
+            {cover !== null && cover !== undefined && (
+              <img
+                src={cover.src}
+                alt={cover.alt}
+                loading="lazy"
+                decoding="async"
+                crossOrigin={isMediaUrl(cover.src) ? 'anonymous' : undefined}
+                className="hues-player-chip__cover"
+              />
+            )}
             <div key={track.title} className="hues-player-chip__panel-titles" data-track={track.title}>
               <span className="hues-player-chip__panel-title">{track.title}</span>
               <span className="hues-player-chip__panel-set">{track.setLabel}</span>

@@ -13,6 +13,7 @@ import { Sheet } from '../src/shell/Sheet';
 import { Dialog } from '../src/shell/Dialog';
 import { MiniPlayer } from '../src/shell/MiniPlayer';
 import { PlayerChip } from '../src/shell/PlayerChip';
+import { IdlePlayerButton } from '../src/shell/IdlePlayerButton';
 import { UpdateNotice } from '../src/shell/UpdateNotice';
 import { OfflineBanner } from '../src/shell/OfflineBanner';
 import { AppShell } from '../src/shell/AppShell';
@@ -346,6 +347,175 @@ describe('PlayerChip', () => {
     expect(document.querySelector('.hues-player-chip')).toBeNull();
   });
 
+  it('shows the shared album cover in the expanded panel, and none without one', async () => {
+    // One cover per collection in the panel (Dustin 2026-12-07) — never
+    // per-song art, and the collapsed chip carries no art either way.
+    const user = userEvent.setup();
+    const cover = { src: 'https://media.hues.flowers/music/covers/sound-of-hues-album.webp', alt: 'The Sound of Hues album cover' };
+    const { rerender } = render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} cover={cover} />
+      </AppShell>,
+    );
+    expect(document.querySelector('.hues-player-chip img')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Show full player: Meadow Song' }));
+    const art = screen.getByRole('img', { name: 'The Sound of Hues album cover' });
+    expect(art.getAttribute('src')).toBe(cover.src);
+    expect(art.getAttribute('loading')).toBe('lazy');
+    rerender(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    expect(screen.queryByRole('img', { name: 'The Sound of Hues album cover' })).toBeNull();
+  });
+
+});
+
+describe('IdlePlayerButton', () => {
+  const idle = {
+    title: 'The Sound of Hues',
+    setLabel: 'With Vocals',
+    coverSrc: 'https://media.hues.flowers/music/covers/sound-of-hues-album.webp',
+    coverAlt: 'The Sound of Hues album cover',
+  };
+
+  it('renders the circular note button: an SVG glyph, never an emoji', () => {
+    // Idle presence (Dustin 2026-12-07): the header holds a music-note
+    // circle while no track has started, at every width.
+    render(
+      <AppShell>
+        <IdlePlayerButton {...idle} onPlay={() => {}} />
+      </AppShell>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    expect(button.classList.contains('hues-player-idle')).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    const glyph = button.querySelector('svg');
+    expect(glyph).not.toBeNull();
+    expect(glyph?.querySelector('path')?.getAttribute('d')).toContain('M6.7 17');
+    expect(button.textContent).toBe('');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the full panel on tap: cover, real-text titles, play, close — no link', async () => {
+    const user = userEvent.setup();
+    const onPlay = vi.fn();
+    render(
+      <AppShell>
+        <IdlePlayerButton {...idle} onPlay={onPlay} />
+      </AppShell>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    await user.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.getElementById(button.getAttribute('aria-controls') as string);
+    expect(panel).not.toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Music player: The Sound of Hues' });
+    expect(dialog).toBe(panel);
+    expect(dialog.querySelector('a')).toBeNull();
+    const art = within(dialog).getByRole('img', { name: idle.coverAlt });
+    expect(art.getAttribute('src')).toBe(idle.coverSrc);
+    expect(art.getAttribute('loading')).toBe('lazy');
+    expect(within(dialog).getByText('The Sound of Hues')).toBeDefined();
+    expect(within(dialog).getByText('With Vocals')).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Play The Sound of Hues' })).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Close player' })).toBeDefined();
+    // The panel's play starts the collection; opening never navigates.
+    await user.click(within(dialog).getByRole('button', { name: 'Play The Sound of Hues' }));
+    expect(onPlay).toHaveBeenCalledTimes(1);
+  });
+
+  it('tapping the note button again collapses the panel', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <IdlePlayerButton {...idle} onPlay={() => {}} />
+      </AppShell>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    await user.click(button);
+    expect(screen.getByRole('dialog', { name: 'Music player: The Sound of Hues' })).toBeDefined();
+    await user.click(button);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('close control collapses the panel and returns focus to the note button', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <IdlePlayerButton {...idle} onPlay={() => {}} />
+      </AppShell>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    await user.click(button);
+    await user.click(screen.getByRole('button', { name: 'Close player' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('Escape collapses the panel and returns focus to the note button', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <IdlePlayerButton {...idle} onPlay={() => {}} />
+      </AppShell>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    await user.click(button);
+    expect(screen.getByRole('dialog', { name: 'Music player: The Sound of Hues' })).toBeDefined();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('outside taps collapse the panel and return focus to the note button', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <AppShell>
+          <IdlePlayerButton {...idle} onPlay={() => {}} />
+        </AppShell>
+      </>,
+    );
+    const button = screen.getByRole('button', { name: 'Open the music player' });
+    await user.click(button);
+    expect(screen.getByRole('dialog', { name: 'Music player: The Sound of Hues' })).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('binds the note circle to the header player token expression, never a pixel value', () => {
+    // The rendered circle matches the account round exactly (Dustin
+    // 2026-12-07): the same calc the header player and the chip bind.
+    const sheet = readFileSync(
+      join(fileURLToPath(new NodeURL('.', import.meta.url)), '..', 'src', 'styles', 'overlays.css'),
+      'utf8',
+    );
+    const code = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = code.match(/\.hues-player-idle\s*\{[^}]*\}/)?.[0];
+    expect(rule).toContain('height: calc(var(--button-icon-round-size) - 2 * var(--space-050));');
+    expect(rule).toContain('width: calc(var(--button-icon-round-size) - 2 * var(--space-050));');
+    expect(rule).not.toMatch(/\b\d+px\b/);
+  });
+
+  it('brings the chip back on chrome-m at desktop widths, after the guard', () => {
+    // Chrome-m routes wear the phone TopBar at every width, so the chip
+    // shows there at ≥768px too — no floating corner card anywhere.
+    const sheet = readFileSync(
+      join(fileURLToPath(new NodeURL('.', import.meta.url)), '..', 'src', 'styles', 'overlays.css'),
+      'utf8',
+    );
+    const code = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+    const guardAt = code.indexOf('@media (min-width: 768px)');
+    const overrideAt = code.indexOf('.hues-shell--chrome-m .hues-player-chip {');
+    expect(guardAt).toBeGreaterThanOrEqual(0);
+    expect(overrideAt).toBeGreaterThan(guardAt);
+    expect(code.slice(overrideAt, code.indexOf('}', overrideAt))).toContain('display: flex');
+  });
 });
 
 describe('Notices', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useSyncExternalStore } from 'react'
-import { musicSetByKey, type MusicTrack } from '../content/music'
+import { MUSIC_SETS, musicSetByKey, type MusicTrack } from '../content/music'
 
 /**
  * The Sound of Hues — the shell's one audio engine (Nadia §4.4).
@@ -190,6 +190,19 @@ export function playQueue(
   el.src = song.src
   el.currentTime = 0
   void el.play().catch(() => {})
+}
+
+/**
+ * Start the park music from idle: the default website collection's
+ * first song, through the same entry point as the Music page's first
+ * song row. The one shared start — the home card and the header's
+ * idle panel both call this, so starting anywhere produces exactly
+ * the site-wide result of starting anywhere else.
+ */
+export function playParkMusic(): void {
+  const set = MUSIC_SETS[0]
+  if (set === undefined) return
+  playQueue(set.key, set.label, set.tracks, 0)
 }
 
 export function togglePlay(): void {

@@ -40,15 +40,27 @@ export interface MusicTrack {
   src: string
 }
 
+// The one shared Sound of Hues album cover (Dustin 2026-12-07): one
+// collection, one cover — never per-song art, never a hotlink. When
+// other music types arrive, each collection gets its own cover, so the
+// cover lives on the set, not on the track and not in the component.
+export const SOUND_OF_HUES_COVER_URL =
+  'https://media.hues.flowers/music/covers/sound-of-hues-album.webp'
+
+export const SOUND_OF_HUES_COVER_ALT =
+  'The Sound of Hues album cover — watercolor dahlia beds at dusk under string lights, golden musical notes drifting'
+
 export interface MusicSet {
   key: string
   label: string
   note: string
+  coverUrl: string
+  coverAlt: string
   tracks: MusicTrack[]
 }
 
 export const MUSIC_SETS: MusicSet[] = [
-  { key: "vocals", label: "With Vocals", note: "The park, singing — the songs as you’d hear them under the string lights.", tracks: [
+  { key: "vocals", label: "With Vocals", note: "The park, singing — the songs as you’d hear them under the string lights.", coverUrl: SOUND_OF_HUES_COVER_URL, coverAlt: SOUND_OF_HUES_COVER_ALT, tracks: [
     { file: "01-petals-open.mp3", title: "Petals Open, Pale and New", duration: "3:34", src: musicTrackUrl("01-petals-open.mp3") },
     { file: "03-petal-opener.mp3", title: "Petal Opener", duration: "3:22", src: musicTrackUrl("03-petal-opener.mp3") },
     { file: "05-clippers-in-hand.mp3", title: "Clippers in Hand", duration: "3:23", src: musicTrackUrl("05-clippers-in-hand.mp3") },
@@ -69,7 +81,7 @@ export const MUSIC_SETS: MusicSet[] = [
     { file: "35-bloom-where-youre-planted.mp3", title: "Bloom Where You’re Planted", duration: "3:33", src: musicTrackUrl("35-bloom-where-youre-planted.mp3") },
     { file: "37-soft-light-serenade.mp3", title: "Soft Light Serenade", duration: "3:33", src: musicTrackUrl("37-soft-light-serenade.mp3") },
   ] },
-  { key: "instrumentals", label: "Instrumentals", note: "The same tunes, wordless — made for wandering.", tracks: [
+  { key: "instrumentals", label: "Instrumentals", note: "The same tunes, wordless — made for wandering.", coverUrl: SOUND_OF_HUES_COVER_URL, coverAlt: SOUND_OF_HUES_COVER_ALT, tracks: [
     { file: "02-petal-opener.mp3", title: "Petal Opener", duration: "2:58", src: musicTrackUrl("02-petal-opener.mp3") },
     { file: "04-clippers-in-hand.mp3", title: "Clippers in Hand", duration: "3:17", src: musicTrackUrl("04-clippers-in-hand.mp3") },
     { file: "06-rows-of-color.mp3", title: "Rows of Color", duration: "2:53", src: musicTrackUrl("06-rows-of-color.mp3") },

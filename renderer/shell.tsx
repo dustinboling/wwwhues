@@ -4,6 +4,7 @@ import {
   AppShell,
   HUES_TABS,
   Icon,
+  IdlePlayerButton,
   Image,
   Link,
   MiniPlayer,
@@ -57,11 +58,13 @@ import {
 import {
   currentTrack,
   nextTrack,
+  playParkMusic,
   restorePlayback,
   stopPlayer,
   togglePlay,
   usePlayerState,
 } from './player'
+import { MUSIC_SETS, SOUND_OF_HUES, musicSetByKey } from '../content/music'
 
 // Media layer bootstrap (plan §1d): every image in the app resolves
 // against the media domain. Idempotent; runs once per environment.
@@ -252,7 +255,9 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   useHourBoundarySync()
   // The shell player engine (Nadia §4.4): one audio element living in
   // the shell, so playback survives client-side navigation. /music is
-  // the player's full view, so the bar stays away there.
+  // the player's full view, so the playing bar stays away there — but
+  // the idle note button shows everywhere (Dustin 2026-12-07: the
+  // player lives in the header at all times), /music included.
   const player = usePlayerState()
   const song = currentTrack(player)
   const miniTrack =
@@ -263,26 +268,46 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
           setLabel: `${player.groupLabel ?? 'The Sound of Hues'} · The Sound of Hues`,
           href: '/music',
         }
+  // The expanded panels' shared album cover: the current set's cover
+  // while a track is loaded, the default collection's cover idle. One
+  // cover per collection, never per-song art (Dustin 2026-12-07).
+  const playingSet = player.groupKey === null ? undefined : musicSetByKey(player.groupKey)
+  const playingCover =
+    playingSet === undefined ? null : { src: playingSet.coverUrl, alt: playingSet.coverAlt }
+  const defaultSet = MUSIC_SETS[0]
+  const idlePlayer =
+    song === null && defaultSet !== undefined ? (
+      <IdlePlayerButton
+        title={SOUND_OF_HUES.heading}
+        setLabel={defaultSet.label}
+        coverSrc={defaultSet.coverUrl}
+        coverAlt={defaultSet.coverAlt}
+        onPlay={playParkMusic}
+      />
+    ) : null
 
   // An interrupted session restores paused at its song, once, on mount
   // (client-only — the prerender is always idle).
   useEffect(() => {
     restorePlayback()
   }, [])
-  // Player placement — one instance only, ever. At ≥768px the player rides
-  // in the SiteHeader's cluster (PR #165, untouched), except the chrome-m
-  // routes (/help, /arcade, /season/*), which wear the phone TopBar + tab
-  // bar at every width, so their player stays floating above the tab bar.
-  // Below 768px the miniature chip rides in the visible header's cluster —
-  // the TopBar, or the SiteHeader on the no-/m routes that wear it below
-  // 768px (chrome-bare hides the whole frame, chip with it). The floating
-  // card never renders below 768px.
+  // Player placement — one instance only, ever (Dustin 2026-12-07: the
+  // player lives in the header at all times). The VISIBLE header carries
+  // it: the TopBar below 768px — and on the chrome-m routes (/help,
+  // /arcade, /season/*) at every width, since they wear the phone TopBar
+  // + tab bar instead of the desktop header — the SiteHeader everywhere
+  // else (including below 768px on the no-/m routes that wear it there;
+  // chrome-bare hides the whole frame, player with it). While no track
+  // has started the slot holds the idle note button; a loaded track
+  // holds the MiniPlayer row in the desktop SiteHeader and the miniature
+  // chip in every phone header. The floating corner card is gone: no
+  // placement renders it at any width.
   const wide = useDesktopWidth()
   const chromeMode = chromeClassFor(urlPathname) ?? ''
-  const headerPlayer = wide && !chromeMode.includes('chrome-m')
-  const floatingPlayer = wide && chromeMode.includes('chrome-m')
-  const topBarChip = !wide && !chromeMode.includes('chrome-desktop')
-  const siteHeaderChip = !wide && chromeMode.includes('chrome-desktop')
+  const chromeM = chromeMode.includes('chrome-m')
+  const chromeDesktop = chromeMode.includes('chrome-desktop')
+  const topBarPlayer = (!wide && !chromeDesktop) || (wide && chromeM)
+  const siteHeaderPlayer = (wide && !chromeM) || (!wide && chromeDesktop)
 
   // Route changes close the More sheet (the overlay-history hook drops
   // the pushed entry silently on this path).
@@ -346,14 +371,17 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             logo={<HuesScriptLogo />}
             account={<AccountLink />}
             player={
-              topBarChip ? (
-                <PlayerChip
-                  track={miniTrack}
-                  playing={player.playing}
-                  onPlayPause={togglePlay}
-                  onStop={stopPlayer}
-                  onNext={nextTrack}
-                />
+              topBarPlayer ? (
+                (idlePlayer ?? (
+                  <PlayerChip
+                    track={miniTrack}
+                    playing={player.playing}
+                    onPlayPause={togglePlay}
+                    onStop={stopPlayer}
+                    onNext={nextTrack}
+                    cover={playingCover}
+                  />
+                ))
               ) : undefined
             }
           />
@@ -369,24 +397,27 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             currentHref={urlPathname}
             account={<AccountLink />}
             player={
-              headerPlayer ? (
-                <MiniPlayer
-                  track={miniTrack}
-                  playing={player.playing}
-                  onPlayPause={togglePlay}
-                  onStop={stopPlayer}
-                  onNext={nextTrack}
-                  reserveSpace={false}
-                  className="hues-player--header"
-                />
-              ) : siteHeaderChip ? (
-                <PlayerChip
-                  track={miniTrack}
-                  playing={player.playing}
-                  onPlayPause={togglePlay}
-                  onStop={stopPlayer}
-                  onNext={nextTrack}
-                />
+              siteHeaderPlayer ? (
+                (idlePlayer ?? (wide ? (
+                  <MiniPlayer
+                    track={miniTrack}
+                    playing={player.playing}
+                    onPlayPause={togglePlay}
+                    onStop={stopPlayer}
+                    onNext={nextTrack}
+                    reserveSpace={false}
+                    className="hues-player--header"
+                  />
+                ) : (
+                  <PlayerChip
+                    track={miniTrack}
+                    playing={player.playing}
+                    onPlayPause={togglePlay}
+                    onStop={stopPlayer}
+                    onNext={nextTrack}
+                    cover={playingCover}
+                  />
+                )))
               ) : undefined
             }
           />
@@ -496,17 +527,6 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             moreOpen={moreOpen}
           />
         </>
-      }
-      player={
-        floatingPlayer ? (
-          <MiniPlayer
-            track={miniTrack}
-            playing={player.playing}
-            onPlayPause={togglePlay}
-            onStop={stopPlayer}
-            onNext={nextTrack}
-          />
-        ) : undefined
       }
       notices={
         <>
