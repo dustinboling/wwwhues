@@ -511,6 +511,26 @@ export function registerApp(app: App, deps: AppDeps): App {
     return boardJsonResponse(status, data, 'no-store')
   })
 
+  // ---- admin maintenance (setup-code gated, never session gated) ----
+  // The board's own setup-code check is the gate: reset-admin exists
+  // precisely for when the password is unavailable, so no session is
+  // required here. CSRF still applies via the api-wide middleware.
+  const ADMIN_MAINTENANCE: Record<string, string> = {
+    '/admin/maintenance/reset-admin': '/admin/maintenance/reset-admin',
+    '/admin/maintenance/purge': '/admin/maintenance/purge',
+  }
+
+  for (const [route, boardPath] of Object.entries(ADMIN_MAINTENANCE)) {
+    api.post(route, async (c) => {
+      const limited = checkLimit(c, 'admin-auth')
+      if (limited !== null) return limited
+      const body = await readBody(c)
+      if (body === null) return jsonError('Invalid request.', 400)
+      const { status, data } = await boardJson(c, boardPath, 'POST', {}, body)
+      return boardJsonResponse(status, data, 'no-store')
+    })
+  }
+
   // Plaque CSV export (authed, same contract as today's route).
   api.get('/admin/plaques.csv', async (c) => {
     const limited = checkLimit(c, 'admin-authed')

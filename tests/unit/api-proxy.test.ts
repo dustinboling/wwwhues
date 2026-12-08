@@ -418,6 +418,124 @@ describe('admin API (one sign-in)', () => {
     expect(created.status).toBe(200)
   })
 
+  it('maintenance reset-admin recovers a lost password without a session', async () => {
+    const board = createTestBoard()
+    const app = createApp({ env: {}, board: () => (request) => board.store.fetch(request) })
+    await app.request(
+      'https://hues.flowers/api/admin/setup',
+      postInit({ code: 'fixture-setup-code-for-tests', password: 'one-password-123' }),
+    )
+    // Wrong code: the board's 403 passes through verbatim.
+    const bad = await app.request(
+      'https://hues.flowers/api/admin/maintenance/reset-admin',
+      postInit({ code: 'wrong' }),
+    )
+    expect(bad.status).toBe(403)
+    expect((await bad.json()) as unknown).toEqual({ error: 'That setup code isn’t right.' })
+    // Correct code post-setup: no session needed, credentials clear.
+    const reset = await app.request(
+      'https://hues.flowers/api/admin/maintenance/reset-admin',
+      postInit({ code: 'fixture-setup-code-for-tests' }),
+    )
+    expect(reset.status).toBe(200)
+    expect((await reset.json()) as unknown).toEqual({ ok: true })
+    const status = await app.request('https://hues.flowers/api/admin/status')
+    expect(await status.json()).toEqual({ setupDone: false, authed: false })
+    // The recovery path is real: setup works again with a new password.
+    const again = await app.request(
+      'https://hues.flowers/api/admin/setup',
+      postInit({ code: 'fixture-setup-code-for-tests', password: 'new-password-123' }),
+    )
+    expect(again.status).toBe(200)
+  })
+
+  it('maintenance purge clears activity pre-setup only', async () => {
+    const board = createTestBoard()
+    await boardPost(board, '/account/signup', {
+      name: 'Ada',
+      email: 'ada@example.com',
+      phone: '(541) 555-0123',
+    })
+    const app = createApp({ env: {}, board: () => (request) => board.store.fetch(request) })
+    // Wrong code: the board's 403 passes through verbatim.
+    const bad = await app.request(
+      'https://hues.flowers/api/admin/maintenance/purge',
+      postInit({ code: 'wrong' }),
+    )
+    expect(bad.status).toBe(403)
+    expect((await bad.json()) as unknown).toEqual({ error: 'That setup code isn’t right.' })
+    // Correct code pre-setup: activity clears, seeds come back.
+    const purge = await app.request(
+      'https://hues.flowers/api/admin/maintenance/purge',
+      postInit({ code: 'fixture-setup-code-for-tests' }),
+    )
+    expect(purge.status).toBe(200)
+    expect((await purge.json()) as unknown).toEqual({ ok: true })
+    const setup = await app.request(
+      'https://hues.flowers/api/admin/setup',
+      postInit({ code: 'fixture-setup-code-for-tests', password: 'one-password-123' }),
+    )
+    const cookie = `hues_admin=${adminCookie(setup)}`
+    const state = await app.request('https://hues.flowers/api/admin/state', {
+      headers: { Cookie: cookie },
+    })
+    expect((await state.json()) as { overview: { visitors: number } }).toMatchObject({
+      overview: { visitors: 0 },
+    })
+    // Post-setup the board refuses; the 400 passes through verbatim.
+    const refused = await app.request(
+      'https://hues.flowers/api/admin/maintenance/purge',
+      postInit({ code: 'fixture-setup-code-for-tests' }),
+    )
+    expect(refused.status).toBe(400)
+    expect((await refused.json()) as unknown).toEqual({ error: 'Setup is already complete.' })
+  })
+
+  it('maintenance routes are POST-only and forward the body verbatim', async () => {
+    const board = createTestBoard()
+    const app = createApp({ env: {}, board: () => (request) => board.store.fetch(request) })
+    for (const route of ['/api/admin/maintenance/reset-admin', '/api/admin/maintenance/purge']) {
+      const get = await app.request(`https://hues.flowers${route}`)
+      expect(get.status, route).toBe(404)
+      expect((await get.json()) as unknown).toEqual({ error: 'Not found.' })
+    }
+    // Stub board: whatever status/body it returns, the proxy repeats.
+    for (const route of ['/api/admin/maintenance/reset-admin', '/api/admin/maintenance/purge']) {
+      const seen: { path: string; body: unknown }[] = []
+      const stub = createApp({
+        env: {},
+        board: () => async (request) => {
+          seen.push({ path: new URL(request.url).pathname, body: await request.json() })
+          return new Response(JSON.stringify({ echoed: true }), {
+            status: 418,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        },
+      })
+      const sent = { code: 'fixture-setup-code-for-tests', extra: 'kept' }
+      const res = await stub.request(`https://hues.flowers${route}`, postInit(sent))
+      expect(res.status, route).toBe(418)
+      expect((await res.json()) as unknown).toEqual({ echoed: true })
+      expect(seen[0]?.path).toBe(route.slice('/api'.length))
+      expect(seen[0]?.body).toEqual(sent)
+    }
+  })
+
+  it('maintenance routes keep the CSRF gate', async () => {
+    const app = createApp({
+      env: {},
+      board: () => (request) => createTestBoard().store.fetch(request),
+    })
+    for (const route of ['/api/admin/maintenance/reset-admin', '/api/admin/maintenance/purge']) {
+      const res = await app.request(`https://hues.flowers${route}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: 'fixture-setup-code-for-tests' }),
+      })
+      expect(res.status, route).toBe(403)
+    }
+  })
+
   it('plaques CSV needs auth and keeps its download headers', async () => {
     const board = createTestBoard()
     const app = createApp({ env: {}, board: () => (request) => board.store.fetch(request) })
