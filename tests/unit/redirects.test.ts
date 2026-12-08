@@ -288,9 +288,13 @@ describe('redirect table (§5 chain-proof)', () => {
 
   it('serves the remembrance page from the SPA: no forward to the og archive', () => {
     // Dustin 2026-12-08: the remembrance link must NOT go to the og
-    // site — the page lives in the SPA now, so neither path redirects.
+    // site — the page lives in the SPA now. The canonical path serves
+    // natively; the legacy /m path 301s to it like every other /m page.
     expect(resolveRedirect('/remembrance')).toBeNull()
-    expect(resolveRedirect('/m/remembrance')).toBeNull()
+    expect(resolveRedirect('/m/remembrance')).toEqual({
+      to: '/remembrance',
+      status: 301,
+    })
     expect(CANONICAL_EXACT.has('/remembrance')).toBe(true)
   })
 

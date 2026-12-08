@@ -28,6 +28,7 @@ export const REDIRECTS: ReadonlyArray<RedirectEntry> = [
   { from: '/m/visit', to: '/visit', status: 301 },
   { from: '/m/dahlias', to: '/dahlias', status: 301 },
   { from: '/m/music', to: '/music', status: 301 },
+  { from: '/m/remembrance', to: '/remembrance', status: 301 },
   { from: '/m/story', to: '/about', status: 301 },
   { from: '/m/season', to: '/whats-in-season', status: 301 },
   { from: '/m/season/spring', to: '/season/spring', status: 301 },

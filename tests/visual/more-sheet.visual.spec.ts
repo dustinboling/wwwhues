@@ -79,11 +79,15 @@ test.describe('more sheet', () => {
         const box = el.getBoundingClientRect()
         const style = getComputedStyle(el)
         const glyph = el.querySelector('svg')?.getBoundingClientRect()
+        // Rects are floats: sub-pixel rendering noise (±0.001) flaked
+        // exact-equality on the design values (34.00003 on 2026-12-08,
+        // 33.99997 earlier), so compare rounded — the 34px/19px design
+        // values stay pinned, the noise does not fail unrelated gates.
         return {
           fill: style.backgroundColor,
-          width: box.width,
-          height: box.height,
-          glyph: glyph?.width,
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+          glyph: glyph === undefined ? undefined : Math.round(glyph.width),
         }
       })
       expect(dress.fill, `${href} disc fill`).toBe(fill)
