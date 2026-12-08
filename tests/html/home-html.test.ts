@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bodyOf, headOf, oneLine, readBuiltFile } from './html-helpers'
-import { DAHLIA_STRIP } from '../../content/home'
+import { DAHLIA_STRIP, HOME_SOUND } from '../../content/home'
 
 // JS-disabled content test (Bea's gate condition): the prerendered HTML
 // must carry the route's complete primary content, metadata, and JSON-LD
@@ -42,6 +42,26 @@ describe('prerendered home HTML', () => {
     // ASCII case-insensitive, so browsers honor it either way.
     expect(html).toMatch(/imagesrcset/i)
     expect(html).toContain('media.hues.flowers')
+  })
+
+  it('carries the Sound of Hues card between the Procession figure and the status packet', () => {
+    // The shared player's home control surface (Dustin 2026-12-07): one
+    // packet card in the composition for both breakpoints. The prerender
+    // is idle (the shell engine only builds its audio element on first
+    // play), so the card carries the play affordance and no audio bytes.
+    expect(html).toContain('<h2 id="home-sound-title"')
+    expect(text).toContain(HOME_SOUND.heading)
+    expect(text).toContain(HOME_SOUND.copy)
+    expect(text).toContain(HOME_SOUND.playLabel)
+    expect(html).toContain(`href="${HOME_SOUND.more.href}"`)
+    expect(text).toContain(HOME_SOUND.more.label)
+    const procession = html.indexOf('home-procession')
+    const sound = html.indexOf('home-sound hues-packet-card')
+    const status = html.indexOf('home-status hues-packet-card')
+    expect(procession).toBeGreaterThanOrEqual(0)
+    expect(sound).toBeGreaterThan(procession)
+    expect(status).toBeGreaterThan(sound)
+    expect(html).not.toContain('<audio')
   })
 
   it('carries the season-status snapshot with its build date and honesty note', () => {
