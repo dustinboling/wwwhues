@@ -338,7 +338,7 @@ jobs:
       - name: Open a pull request with the changes
         env:
           GH_TOKEN: ${{ github.token }}
-          TASK_FILE: ${{ steps.task.outputs.task_file }}
+          TASK_FILE: ${{ inputs.task_file }}
           VERIFY_COMMAND: ${{ inputs.verify_command }}
         run: |
           if [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
