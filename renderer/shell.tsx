@@ -8,6 +8,7 @@ import {
   Link,
   MiniPlayer,
   OfflineBanner,
+  PlayerChip,
   Sheet,
   SheetRow,
   SiteFooter,
@@ -185,16 +186,11 @@ function chromeClassFor(pathname: string): string | undefined {
   return undefined
 }
 
-// Header-player placement: at the widths where the desktop header shows
-// (≥768px) the player rides in the header's right-hand cluster instead of
-// the floating card — one instance only, never both at the same width. The
-// chrome-m routes (/help, /arcade, /season/*) wear the phone TopBar + tab
-// bar at every width, so their player stays floating above the tab bar.
+// Player placement width: the shell's desktop-breakpoint token, never a
+// literal (quasis carry no px, the value arrives from @hues/tokens).
 // Prerender-safe: no window on the server, and the prerender is idle, so
 // the player is absent either way until the client restores playback.
-function useHeaderPlayer(pathname: string): boolean {
-  // The bound is the shell's desktop-breakpoint token, never a literal:
-  // quasis carry no px, the value arrives from @hues/tokens.
+function useDesktopWidth(): boolean {
   const media = `(min-width: ${tokens['shell-desktop-breakpoint']})`
   const [wide, setWide] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -208,7 +204,6 @@ function useHeaderPlayer(pathname: string): boolean {
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   }, [media])
-  if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/')) return false
   return wide
 }
 
@@ -274,7 +269,20 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   useEffect(() => {
     restorePlayback()
   }, [])
-  const headerPlayer = useHeaderPlayer(urlPathname)
+  // Player placement — one instance only, ever. At ≥768px the player rides
+  // in the SiteHeader's cluster (PR #165, untouched), except the chrome-m
+  // routes (/help, /arcade, /season/*), which wear the phone TopBar + tab
+  // bar at every width, so their player stays floating above the tab bar.
+  // Below 768px the miniature chip rides in the visible header's cluster —
+  // the TopBar, or the SiteHeader on the no-/m routes that wear it below
+  // 768px (chrome-bare hides the whole frame, chip with it). The floating
+  // card never renders below 768px.
+  const wide = useDesktopWidth()
+  const chromeMode = chromeClassFor(urlPathname) ?? ''
+  const headerPlayer = wide && !chromeMode.includes('chrome-m')
+  const floatingPlayer = wide && chromeMode.includes('chrome-m')
+  const topBarChip = !wide && !chromeMode.includes('chrome-desktop')
+  const siteHeaderChip = !wide && chromeMode.includes('chrome-desktop')
 
   // Route changes close the More sheet (the overlay-history hook drops
   // the pushed entry silently on this path).
@@ -312,7 +320,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   return (
     <AppShell
       theme="park"
-      className={chromeClassFor(urlPathname)}
+      className={chromeMode === '' ? undefined : chromeMode}
       // A waiting worker surfaces as the quiet UpdateNotice pill — Apply
       // at route boundaries, never forced, never mid-form (Mina §2.7).
       // The player wins: the notice waits while audio plays.
@@ -320,7 +328,21 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
       offline={offlineLabel !== null}
       header={
         <>
-          <TopBar logo={<HuesScriptLogo />} account={<AccountLink />} />
+          <TopBar
+            logo={<HuesScriptLogo />}
+            account={<AccountLink />}
+            player={
+              topBarChip ? (
+                <PlayerChip
+                  track={miniTrack}
+                  playing={player.playing}
+                  onPlayPause={togglePlay}
+                  onStop={stopPlayer}
+                  onNext={nextTrack}
+                />
+              ) : undefined
+            }
+          />
           <SiteHeader
             logo={<HuesScriptLogo />}
             lockup={
@@ -342,6 +364,14 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
                   onNext={nextTrack}
                   reserveSpace={false}
                   className="hues-player--header"
+                />
+              ) : siteHeaderChip ? (
+                <PlayerChip
+                  track={miniTrack}
+                  playing={player.playing}
+                  onPlayPause={togglePlay}
+                  onStop={stopPlayer}
+                  onNext={nextTrack}
                 />
               ) : undefined
             }
@@ -454,7 +484,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
         </>
       }
       player={
-        headerPlayer ? undefined : (
+        floatingPlayer ? (
           <MiniPlayer
             track={miniTrack}
             playing={player.playing}
@@ -462,7 +492,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             onStop={stopPlayer}
             onNext={nextTrack}
           />
-        )
+        ) : undefined
       }
       notices={
         <>
