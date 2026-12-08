@@ -390,36 +390,14 @@
   line-height: var(--text-body-serif-leading);
 }
 
-/* Idle: the flat-gold play pill — the card's one gold accent, on the
- * .c-event__when precedent (gold ground, on-accent text; the deeper
- * gold carries hover). A real button; the shell's :focus-visible double
- * signal carries visible focus. */
+/* Idle: the play control wears the primary dress (deep green, gold
+ * ring at 60%) — the same CTA the status packet carries below, so the
+ * card feels native, and axe-clean (a flat-gold ground fails text
+ * contrast at this size). The kit owns the dress, icon gap, and hover;
+ * the route rule only places it. Flat gold stays sparing: the button
+ * ring, the eyebrow, and the state dot. */
 .home-sound__play {
   margin-top: var(--space-300);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-150);
-  padding: var(--space-150) var(--space-400);
-  border-radius: var(--radius-full);
-  border: var(--shell-topbar-border) solid var(--color-accent-strong);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font-family: var(--text-body-sm-face);
-  font-size: var(--text-body-sm-size);
-  line-height: var(--text-body-sm-leading);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-.home-sound__play:hover {
-  background-color: var(--color-accent-strong);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-sound__play {
-    transition: none;
-  }
 }
 
 /* While a track is loaded: the state line, the live title (linking to

@@ -99,7 +99,11 @@ function HomeSound({ rise }: { rise: string }): JSX.Element {
       </h2>
       <p className="home-sound__copy">{HOME_SOUND.copy}</p>
       {song === null ? (
-        <button type="button" onClick={startParkMusic} className="home-sound__play">
+        <button
+          type="button"
+          onClick={startParkMusic}
+          className="hues-button hues-button--primary home-sound__play"
+        >
           <Icon name="play" size={20} />
           {HOME_SOUND.playLabel}
         </button>
