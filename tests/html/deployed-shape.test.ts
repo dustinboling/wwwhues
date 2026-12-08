@@ -118,6 +118,18 @@ function routePatterns(config: unknown): string[] {
     .sort()
 }
 
+function workerFirst(config: unknown): string[] {
+  const list = (config as { assets?: { run_worker_first?: unknown } }).assets?.run_worker_first
+  if (!Array.isArray(list)) return []
+  return list.map((entry) => String(entry))
+}
+
+// Retired per-board admin pages (task §5): exact worker-first entries
+// so the asset layer hands them to the worker's one-hop 301s instead
+// of answering 404 (with not_found_handling 404-page the worker never
+// sees a path no entry covers).
+const OLD_ADMIN_FIRST = ['/arcade/admin', '/volunteer/admin']
+
 describe('input wrangler-spa.jsonc', () => {
   it('keeps the drop-trailing-slash assets contract in source', () => {
     const config = readJsonc('wrangler-spa.jsonc') as { assets: AssetsConfig }
@@ -140,6 +152,13 @@ describe('input wrangler-spa.jsonc', () => {
       'www.hues.flowers',
       'www.huesflowers.com',
     ])
+  })
+
+  it('sends the retired admin pages worker-first in source (else the 301s never run)', () => {
+    const first = workerFirst(readJsonc('wrangler-spa.jsonc'))
+    for (const path of OLD_ADMIN_FIRST) {
+      expect(first).toContain(path)
+    }
   })
 })
 
@@ -165,6 +184,12 @@ describe('generated dist/server/wrangler.json', () => {
       'www.hues.flowers',
       'www.huesflowers.com',
     ])
+  })
+
+  it('keeps the retired admin pages worker-first (a deploy without them 404s /arcade/admin)', () => {
+    for (const path of OLD_ADMIN_FIRST) {
+      expect(workerFirst(config)).toContain(path)
+    }
   })
 
   it('keeps the entry, assets directory, and html handling the deploy needs', () => {
