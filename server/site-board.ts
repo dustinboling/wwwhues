@@ -1731,15 +1731,26 @@ export class SiteBoardStore {
           return json({ error: 'Event not found.' }, 404)
         }
         const ex = rows(this.sql, 'SELECT * FROM events WHERE id = ?', id)[0] as SqlRow
-        const pick = (k: string) => (typeof e[k] === 'string' ? (e[k] as string).trim() : ex[k])
-        const pickNum = (k: string, fallback: number) => (typeof e[k] === 'number' ? e[k] : fallback)
+        // Partial update: absent fields keep their stored values. Request
+        // keys are camelCase but columns are snake_case — map each one
+        // explicitly so nothing falls back to undefined.
+        const pick = (camel: string, column: string): string =>
+          typeof e[camel] === 'string' ? (e[camel] as string).trim() : str(ex[column])
+        const pickNum = (camel: string, column: string, fallback: number): number => {
+          if (typeof e[camel] === 'number') return e[camel] as number
+          const n = Number(ex[column])
+          return Number.isFinite(n) ? n : fallback
+        }
         this.sql.exec(
           'UPDATE events SET title = ?, date = ?, start_time = ?, end_time = ?, project = ?, cap = ?, price_cents = ?, bring = ?, confirm_text = ?, spots_per = ?, status = ? WHERE id = ?',
-          String(pick('title')), String(pick('date')), String(pick('startTime')), String(pick('endTime')),
-          String(pick('project')),
-          Number(pickNum('cap', cap)), Number(pickNum('priceCents', priceCents)),
-          String(pick('bring')), String(pick('confirmText')),
-          Number(pickNum('spotsPer', spotsPer)), String(pick('status')), id,
+          pick('title', 'title'), pick('date', 'date'),
+          pick('startTime', 'start_time'), pick('endTime', 'end_time'),
+          pick('project', 'project'),
+          Math.max(1, Math.min(500, Math.round(pickNum('cap', 'cap', cap)))),
+          Math.max(0, Math.round(pickNum('priceCents', 'price_cents', priceCents))),
+          pick('bring', 'bring'), pick('confirmText', 'confirm_text'),
+          Math.max(1, Math.min(10, Math.round(pickNum('spotsPer', 'spots_per', spotsPer)))),
+          pick('status', 'status'), id,
         )
         return json({ ok: true })
       }

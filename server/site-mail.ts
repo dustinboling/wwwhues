@@ -1,5 +1,6 @@
-/* eslint-disable hues/no-raw-hex -- email artifact: the Print Edition
-   confirmation palette is fixed HTML, byte-identical to the live boards. */
+/* eslint-disable hues/no-raw-hex, hues/no-raw-px -- email artifact: the Print Edition
+   confirmation palette and inline pixel layout are fixed HTML, byte-identical
+   to the live boards; email clients cannot use token variables. */
 // Notification + confirmation mail for the unified SiteBoard.
 //
 // Same Print Edition voice the play and volunteer boards sent: a plain
