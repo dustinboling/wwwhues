@@ -656,8 +656,10 @@
 }
 
 /* Narrowest band: the decorative dot (aria-hidden throughout) also stays
- * away, so the row fits at 360px with the title taking the spare pixels. */
-@media (max-width: 419px) {
+ * away, so the row fits at 360px with the title taking the spare pixels.
+ * 391px is the spec's wide-panel bound (one past the locked 390px plate),
+ * so the dot stays away at both fitted widths, 390px and 360px. */
+@media (max-width: 391px) {
   .hues-site-header:has(.hues-player-chip) .hues-player-chip__dot {
     display: none;
   }
