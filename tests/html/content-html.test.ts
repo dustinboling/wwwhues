@@ -464,7 +464,18 @@ for (const route of ROUTES) {
       expect(text).toContain('Skip to content')
       expect(html).toContain('aria-label="Hues"')
       expect(html).toContain('href="/visit"')
-      expect(html).not.toContain('hues-player')
+      // Idle chrome (Dustin 2026-12-07): the header holds the note button,
+      // never the playing bar or an open panel.
+      expect(html).toContain('hues-player-idle')
+      expect(html).toContain('aria-label="Open the music player"')
+      for (const absent of [
+        'hues-player__',
+        'hues-player-chip',
+        'hues-player--header',
+        'hues-player-idle__panel',
+      ]) {
+        expect(html).not.toContain(absent)
+      }
       for (const key of route.contentKeys) {
         expect(html).toContain(key)
       }
