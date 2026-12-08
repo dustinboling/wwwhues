@@ -70,11 +70,15 @@ export function PlayerChip({ track, playing = false, onPlayPause, onStop, onNext
 
   if (track === null) return null;
 
-  // The dot and the chip's own gaps carry no button: taps there expand
+  // The dot and the chip's own gaps carry no button: taps there toggle
   // through the root. Taps from any button (toggle, expand, panel controls)
   // belong to that button — the toggle in particular must never open.
+  // Taps inside the expanded panel (title text, panel background) are panel
+  // business, never chip taps: they must not collapse the open panel.
   const onRootClick = (event: ReactMouseEvent<HTMLDivElement>): void => {
-    if ((event.target as HTMLElement).closest('button') !== null) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('button') !== null) return;
+    if (target.closest('.hues-player-chip__panel') !== null) return;
     setOpen((was) => !was);
   };
   const onClose = (): void => {
