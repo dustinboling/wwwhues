@@ -2,7 +2,21 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { DAHLIAS, DAHLIAS_OG_IMAGE_KEY } from '../../content/dahlias'
+import { OG_IMAGE_KEY } from '../../content/home'
+import { MUSIC_OG_IMAGE_KEY } from '../../content/music'
 import { CANONICAL_ROUTES } from '../../content/routes'
+import { SHELL_ART, SITE_URL } from '../../content/site'
+import {
+  MEDIA_ORIGIN,
+  collectMediaKeys,
+  mediaKeyFromUrl,
+  resolveMediaOriginal,
+} from '../../scripts/media-map.mjs'
+import {
+  IMAGE_SITEMAP_SITE_URL,
+  isImageSitemapKey,
+} from '../../scripts/write-image-sitemap.mjs'
 import { readBuiltFile } from './html-helpers'
 
 // Deployed-shape pins (Slice G): the build output must BE the deployable
@@ -184,6 +198,109 @@ describe('generated dist/client/_redirects', () => {
     const targets = new Set(rules.map((tokens) => (tokens as [string, string, string])[1]))
     for (const route of CANONICAL_ROUTES.filter((entry) => entry.path !== '/')) {
       expect(targets.has(route.path)).toBe(true)
+    }
+  })
+})
+
+interface ImageSitemapUrl {
+  loc: string
+  images: string[]
+}
+
+/** Minimal XML text unescape (&amp; last, so &amp;lt; stays &lt;). */
+function unescapeXml(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+}
+
+function parseImageSitemap(xml: string): ImageSitemapUrl[] {
+  const urls: ImageSitemapUrl[] = []
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const body = block[1] ?? ''
+    const loc = body.match(/<loc>([^<]+)<\/loc>/)
+    if (loc?.[1] === undefined) throw new Error('sitemap-images.xml <url> without <loc>')
+    const images = [...body.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) =>
+      unescapeXml(m[1] ?? ''),
+    )
+    urls.push({ loc: unescapeXml(loc[1]), images })
+  }
+  return urls
+}
+
+describe('generated dist/client/sitemap-images.xml', () => {
+  const xml = readBuiltFile('sitemap-images.xml')
+  const urls = parseImageSitemap(xml)
+  const byLoc = new Map(urls.map((url) => [url.loc, url.images]))
+
+  it('is a well-formed Google image sitemap with non-empty entries', () => {
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n')).toBe(true)
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"')
+    expect(xml.endsWith('</urlset>\n')).toBe(true)
+    expect(urls.length).toBeGreaterThan(0)
+    // One entry per page, images sorted and deduplicated.
+    expect(byLoc.size).toBe(urls.length)
+    for (const url of urls) {
+      expect(url.images.length).toBeGreaterThan(0)
+      expect([...url.images].sort()).toEqual(url.images)
+      expect(new Set(url.images).size).toBe(url.images.length)
+    }
+  })
+
+  it('lists canonical pages only, on the canonical site URL', () => {
+    expect(IMAGE_SITEMAP_SITE_URL).toBe(SITE_URL)
+    const canonical = new Set(CANONICAL_ROUTES.map((route) => route.path))
+    for (const url of urls) {
+      expect(url.loc.startsWith(`${SITE_URL}/`)).toBe(true)
+      const path = url.loc.slice(SITE_URL.length) === '' ? '/' : url.loc.slice(SITE_URL.length)
+      expect(canonical.has(path)).toBe(true)
+    }
+  })
+
+  it('emits only canonical media URLs whose keys return from the media map', () => {
+    expect(MEDIA_ORIGIN).toBe('https://media.hues.flowers')
+    for (const url of urls) {
+      for (const image of url.images) {
+        expect(image.startsWith(`${String(MEDIA_ORIGIN)}/`)).toBe(true)
+        const key = mediaKeyFromUrl(image) as string | null
+        expect(key).not.toBeNull()
+        expect(isImageSitemapKey(key)).toBe(true)
+        // No invented keys: every emitted image resolves to a mapped original.
+        expect(resolveMediaOriginal(key as string)).not.toBeNull()
+      }
+    }
+  })
+
+  it('groups images under the page that references them', () => {
+    const home = byLoc.get(`${SITE_URL}/`)
+    expect(home).toBeDefined()
+    expect(home).toContain(`${String(MEDIA_ORIGIN)}/${OG_IMAGE_KEY}`)
+    expect(home).toContain(`${String(MEDIA_ORIGIN)}/${SHELL_ART.tabPlate}`)
+    const music = byLoc.get(`${SITE_URL}/music`)
+    expect(music).toBeDefined()
+    expect(music).toContain(`${String(MEDIA_ORIGIN)}/${MUSIC_OG_IMAGE_KEY}`)
+    const dahlias = byLoc.get(`${SITE_URL}/dahlias`)
+    expect(dahlias).toBeDefined()
+    expect(dahlias).toContain(`${String(MEDIA_ORIGIN)}/${DAHLIAS_OG_IMAGE_KEY}`)
+    const cultivar = DAHLIAS.find((entry) => entry.photoKey !== null)
+    expect(cultivar?.photoKey).not.toBeNull()
+    expect(dahlias).toContain(`${String(MEDIA_ORIGIN)}/${cultivar?.photoKey as string}`)
+  })
+
+  it('covers every image the built client references', () => {
+    const sitemapKeys = new Set(
+      urls.flatMap((url) => url.images.map((image) => mediaKeyFromUrl(image) as string)),
+    )
+    const referenced = (collectMediaKeys(join(root, 'dist', 'client')) as string[]).filter((key) =>
+      isImageSitemapKey(key),
+    )
+    expect(referenced.length).toBeGreaterThan(0)
+    for (const key of referenced) {
+      expect(sitemapKeys.has(key)).toBe(true)
     }
   })
 })

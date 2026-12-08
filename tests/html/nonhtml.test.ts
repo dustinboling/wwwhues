@@ -24,6 +24,9 @@ describe('prerendered /sitemap.xml', () => {
     expect(xml.match(/<lastmod>/g)).toHaveLength(2)
     expect(xml).not.toContain('priority')
     expect(xml).not.toContain('changefreq')
+    // The image sitemap lives in its own file: the main sitemap carries
+    // no image extension entries.
+    expect(xml).not.toContain('image:')
     for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       expect(match[1]).not.toContain('?')
     }
@@ -42,6 +45,7 @@ describe('prerendered /robots.txt', () => {
       expect(robots).toContain(`Disallow: ${path}`)
     }
     expect(robots).toContain('Sitemap: https://hues.flowers/sitemap.xml')
+    expect(robots).toContain('Sitemap: https://hues.flowers/sitemap-images.xml')
   })
 })
 
