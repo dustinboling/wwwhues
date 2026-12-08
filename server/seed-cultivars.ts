@@ -1,4 +1,24 @@
-export const SEED_CULTIVARS = [
+// The This-or-That cultivar catalog: the seed for the unified
+// SiteBoard's cultivars table (moved here from the retired
+// hues-thisorthat-api worker — this file is the canonical copy now).
+// Photo URLs are the self-hosted hues.flowers ones (never hotlink).
+export interface SeedCultivar {
+  id: string
+  name: string
+  type: string
+  form: string
+  color: string
+  color_family: string
+  photo_url: string
+  available: number
+  cheapest_vendor: string
+  cheapest_price: number | null
+  vendor_note: string
+  vendors: string
+  bloom_size: string | null
+}
+
+export const SEED_CULTIVARS: SeedCultivar[] = [
  {
   "id": "dahlia-geerling-s-beatrice",
   "name": "(Geerling's) Beatrice",

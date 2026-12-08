@@ -38,7 +38,7 @@ describe('prerendered /robots.txt', () => {
     for (const bot of ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Bingbot']) {
       expect(robots).toContain(`User-Agent: ${bot}`)
     }
-    for (const path of ['/volunteer/admin', '/arcade/admin', '/this-or-that/admin', '/api/']) {
+    for (const path of ['/admin', '/this-or-that/admin', '/api/']) {
       expect(robots).toContain(`Disallow: ${path}`)
     }
     expect(robots).toContain('Sitemap: https://hues.flowers/sitemap.xml')

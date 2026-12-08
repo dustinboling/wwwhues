@@ -65,21 +65,30 @@ function prerenderedRoutes(): string[] {
   return routes.sort()
 }
 
-const REQUIRED_SERVICES = [
-  { binding: 'ACCOUNTS_API', service: 'hues-accounts-api' },
-  { binding: 'PLAY_API', service: 'hues-play-api' },
-  { binding: 'VOLUNTEER_API', service: 'hues-volunteers-api' },
-  { binding: 'THISORTHAT_API', service: 'hues-thisorthat-api' },
-]
+const REQUIRED_DO_BINDING = { name: 'SITE_BOARD', class_name: 'SiteBoard' }
 
-function servicePairs(config: unknown): string[] {
-  const services = (config as { services?: unknown }).services
-  if (!Array.isArray(services)) return []
-  return services.map((entry) => {
+function doBindings(config: unknown): string[] {
+  const bindings = (config as { durable_objects?: { bindings?: unknown } }).durable_objects?.bindings
+  if (!Array.isArray(bindings)) return []
+  return bindings.map((entry) => {
     if (entry === null || typeof entry !== 'object') return ''
-    const typed = entry as { binding?: unknown; service?: unknown }
-    return `${String(typed.binding)}→${String(typed.service)}`
+    const typed = entry as { name?: unknown; class_name?: unknown }
+    return `${String(typed.name)}→${String(typed.class_name)}`
   })
+}
+
+function sqliteMigrations(config: unknown): string[] {
+  const migrations = (config as { migrations?: unknown }).migrations
+  if (!Array.isArray(migrations)) return []
+  const classes: string[] = []
+  for (const entry of migrations) {
+    if (entry === null || typeof entry !== 'object') continue
+    const typed = entry as { new_sqlite_classes?: unknown }
+    if (Array.isArray(typed.new_sqlite_classes)) {
+      for (const name of typed.new_sqlite_classes) classes.push(String(name))
+    }
+  }
+  return classes
 }
 
 function routePatterns(config: unknown): string[] {
@@ -102,11 +111,11 @@ describe('input wrangler-spa.jsonc', () => {
     expect(config.assets.not_found_handling).toBe('404-page')
   })
 
-  it('declares all four backend service bindings in source', () => {
-    const pairs = servicePairs(readJsonc('wrangler-spa.jsonc'))
-    for (const entry of REQUIRED_SERVICES) {
-      expect(pairs).toContain(`${entry.binding}→${entry.service}`)
-    }
+  it('declares the SiteBoard binding + migration in source (one database, no services)', () => {
+    const config = readJsonc('wrangler-spa.jsonc')
+    expect(doBindings(config)).toContain(`${REQUIRED_DO_BINDING.name}→${REQUIRED_DO_BINDING.class_name}`)
+    expect(sqliteMigrations(config)).toContain('SiteBoard')
+    expect(config as object).not.toHaveProperty('services')
   })
 
   it('claims the four production custom domains in source (cutover 2026-12-01)', () => {
@@ -130,11 +139,9 @@ describe('generated dist/server/wrangler.json', () => {
     expect(config).not.toHaveProperty('legacy_env')
   })
 
-  it('carries all four backend service bindings (a staging deploy without them cannot reach the backends)', () => {
-    const pairs = servicePairs(config)
-    for (const entry of REQUIRED_SERVICES) {
-      expect(pairs).toContain(`${entry.binding}→${entry.service}`)
-    }
+  it('carries the SiteBoard binding + migration (a deploy without them has no database)', () => {
+    expect(doBindings(config)).toContain(`${REQUIRED_DO_BINDING.name}→${REQUIRED_DO_BINDING.class_name}`)
+    expect(sqliteMigrations(config)).toContain('SiteBoard')
   })
 
   it('carries the four production custom domains (a deploy without them un-claims hues.flowers)', () => {

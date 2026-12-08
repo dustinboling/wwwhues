@@ -18,12 +18,11 @@ export function buildSitemapXml(): string {
 }
 
 // Working tools, not pages for visitors or crawlers — the current
-// site's list (src/app/robots.ts), with the admin path moved per the N2
-// ruling (/play/admin → /arcade/admin; /play/admin itself is a 301 now).
+// site's list (src/app/robots.ts), with the single dashboard path
+// (/admin; the retired per-board admin pages are 301s to it now).
 const ROBOT_DISALLOWS = [
-  '/volunteer/admin',
+  '/admin',
   '/this-or-that/admin',
-  '/arcade/admin',
   '/api/',
 ]
 
