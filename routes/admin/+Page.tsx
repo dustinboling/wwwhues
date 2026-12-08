@@ -12,8 +12,8 @@ import {
   ADMIN_EYEBROW,
   ADMIN_INTRO,
   plural,
-} from '../../../content/admin'
-import { useAdmin, useAdminState } from '../../../renderer/admin'
+} from '../../content/admin'
+import { useAdmin, useAdminState } from '../../renderer/admin'
 import {
   AdAlert,
   AdBadge,
@@ -22,7 +22,7 @@ import {
   AdConfirmDialog,
   AdPageHeader,
   AdTextField,
-} from '../catalyst'
+} from './catalyst'
 
 // Dashboard home: live counts from every board, each linking into its
 // section, plus dashboard access (sign out + the setup-code reset).
