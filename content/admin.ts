@@ -1,8 +1,9 @@
 // Central admin dashboard: copy, state shapes, and pure helpers (Part 2).
 //
 // The shapes below mirror server/site-board.ts adminState() exactly —
-// the dashboard reads GET /api/admin/state and writes POST
-// /api/admin/action, and nothing else. Field spellings (including the
+// the dashboard reads GET /api/admin/state, writes POST
+// /api/admin/action, and downloads GET /api/admin/plaques.csv —
+// and nothing else. Field spellings (including the
 // This-or-That leaderboard's snake_case photo_url/color_family) match
 // the board's payloads key for key, so the section pages render the
 // responses as-is. Payload builders turn form drafts (strings) into

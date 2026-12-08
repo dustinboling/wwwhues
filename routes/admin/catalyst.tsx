@@ -58,13 +58,30 @@ interface AdFieldShellProps {
   htmlFor: string
   required?: boolean
   hint?: string
+  hintId: string
   error?: string | null
+  errorId: string
   children: ReactNode
 }
 
-function AdFieldShell({ label, htmlFor, required = false, hint, error, children }: AdFieldShellProps) {
-  const hintId = useId()
-  const errorId = useId()
+function hasFieldError(error: string | null | undefined): boolean {
+  return error !== null && error !== undefined && error !== ''
+}
+
+/** Hint id plus, when an error shows, the error id — for the control's aria-describedby. */
+function fieldDescribedBy(
+  hint: string | undefined,
+  hintId: string,
+  error: string | null | undefined,
+  errorId: string,
+): string | undefined {
+  const ids = [hint !== undefined ? hintId : null, hasFieldError(error) ? errorId : null].filter(
+    (id): id is string => id !== null,
+  )
+  return ids.length === 0 ? undefined : ids.join(' ')
+}
+
+function AdFieldShell({ label, htmlFor, required = false, hint, hintId, error, errorId, children }: AdFieldShellProps) {
   return (
     <div>
       <label htmlFor={htmlFor} className="ad-label mb-1 block text-hues-text-strong">
@@ -82,7 +99,7 @@ function AdFieldShell({ label, htmlFor, required = false, hint, error, children 
           {hint}
         </p>
       )}
-      {error !== null && error !== undefined && error !== '' && (
+      {hasFieldError(error) && (
         <p id={errorId} role="alert" className="mt-1 text-hues-body-sm text-hues-state-error">
           {error}
         </p>
@@ -103,13 +120,24 @@ interface AdTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 export function AdTextField({ label, hint, fieldError, id, required, ...rest }: AdTextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
+  const hintId = useId()
+  const errorId = useId()
   return (
-    <AdFieldShell label={label} htmlFor={fieldId} required={required} hint={hint} error={fieldError}>
+    <AdFieldShell
+      label={label}
+      htmlFor={fieldId}
+      required={required}
+      hint={hint}
+      hintId={hintId}
+      error={fieldError}
+      errorId={errorId}
+    >
       <input
         {...rest}
         id={fieldId}
         required={required}
-        aria-invalid={fieldError !== null && fieldError !== undefined && fieldError !== ''}
+        aria-invalid={hasFieldError(fieldError)}
+        aria-describedby={fieldDescribedBy(hint, hintId, fieldError, errorId)}
         className={AD_INPUT}
       />
     </AdFieldShell>
@@ -125,14 +153,25 @@ interface AdTextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 export function AdTextArea({ label, hint, fieldError, id, required, rows = 3, ...rest }: AdTextAreaProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
+  const hintId = useId()
+  const errorId = useId()
   return (
-    <AdFieldShell label={label} htmlFor={fieldId} required={required} hint={hint} error={fieldError}>
+    <AdFieldShell
+      label={label}
+      htmlFor={fieldId}
+      required={required}
+      hint={hint}
+      hintId={hintId}
+      error={fieldError}
+      errorId={errorId}
+    >
       <textarea
         {...rest}
         id={fieldId}
         rows={rows}
         required={required}
-        aria-invalid={fieldError !== null && fieldError !== undefined && fieldError !== ''}
+        aria-invalid={hasFieldError(fieldError)}
+        aria-describedby={fieldDescribedBy(hint, hintId, fieldError, errorId)}
         className={AD_INPUT}
       />
     </AdFieldShell>
@@ -142,15 +181,33 @@ export function AdTextArea({ label, hint, fieldError, id, required, rows = 3, ..
 interface AdSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string
   hint?: string
+  fieldError?: string | null
   options: Array<{ value: string; label: string }>
 }
 
-export function AdSelect({ label, hint, options, id, required, ...rest }: AdSelectProps) {
+export function AdSelect({ label, hint, fieldError, options, id, required, ...rest }: AdSelectProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
+  const hintId = useId()
+  const errorId = useId()
   return (
-    <AdFieldShell label={label} htmlFor={fieldId} required={required} hint={hint}>
-      <select {...rest} id={fieldId} required={required} className={AD_INPUT}>
+    <AdFieldShell
+      label={label}
+      htmlFor={fieldId}
+      required={required}
+      hint={hint}
+      hintId={hintId}
+      error={fieldError}
+      errorId={errorId}
+    >
+      <select
+        {...rest}
+        id={fieldId}
+        required={required}
+        aria-invalid={hasFieldError(fieldError)}
+        aria-describedby={fieldDescribedBy(hint, hintId, fieldError, errorId)}
+        className={AD_INPUT}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
