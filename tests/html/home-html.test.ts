@@ -72,13 +72,14 @@ describe('prerendered home HTML', () => {
     expect(text).toContain('Remember them with us')
     expect(text).toMatch(/Season status · [A-Z][a-z]+ \d{1,2}, \d{4}/)
     expect(text).toContain('Status snapshot from')
-    expect(text).toContain('hours and picking change with the season')
+    expect(text).toContain('the picking changes with the season')
   })
 
   it('retires the open-status claims: no surface still says the park is open', () => {
     for (const retired of [
       'The park is open — the picking is done',
       'The park is open',
+      'Plan your visit',
       'the park stays open all winter',
       'open every day, 9:30 to sunset',
       'Every day, 9:30 AM to sunset',
