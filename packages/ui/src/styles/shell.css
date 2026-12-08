@@ -65,17 +65,6 @@
   box-shadow: var(--elevation-header), 0 var(--shell-topbar-border) 0 0 var(--color-line);
 }
 
-/* Scrolled-height invariance (shell playing proof): the bar is
- * height:auto, so the scrolled border-bottom grows the outer box by
- * exactly --shell-topbar-border. The playing suite pins the header
- * total identical idle-before, playing, and idle-after — including
- * after the outside-tap scrolls the page past the 28px threshold —
- * so the inner bottom padding gives the border's pixel back while
- * scrolled. Unscrolled rendering is untouched. */
-.hues-topbar[data-scrolled] .hues-topbar__inner {
-  padding-bottom: calc(var(--header-topbar-padding-y) - var(--shell-topbar-border));
-}
-
 .hues-topbar__inner {
   display: flex;
   align-items: center;
@@ -134,14 +123,6 @@
 
   .hues-topbar__inner {
     padding-top: var(--header-topbar-landscape-padding-y);
-    padding-bottom: var(--header-topbar-landscape-padding-y);
-  }
-
-  /* Landscape carries no scrolled border (locked exception above), so
-   * the scrolled padding compensation must not apply either — the bar
-   * keeps its full landscape padding in both scroll states. Same
-   * specificity as the compensation rule, later in the cascade. */
-  .hues-topbar[data-scrolled] .hues-topbar__inner {
     padding-bottom: var(--header-topbar-landscape-padding-y);
   }
 

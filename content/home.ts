@@ -25,7 +25,7 @@ export const HERO = {
   eyebrow: 'Hues Floral Park · Junction City, Oregon',
   heading: 'A U-Pick Flower Farm Near Eugene, Oregon — Designed for Wandering and Wonder',
   lede: 'Just minutes from Eugene, a flower park made for wandering and wonder — cottage beds around soft green lawns, rows of dahlias in every color, and music drifting gently through the trees.',
-  primaryCta: { href: '/visit', label: 'Plan your visit' },
+  primaryCta: { href: '/remembrance', label: 'Remember them with us' },
   secondaryCta: { href: '/whats-in-season', label: 'What’s in season' },
   artKey: 'hues/home/hero-golden-hour.webp',
   artAlt:
@@ -47,7 +47,7 @@ export const SEASON_STATUS = {
   // Honesty line for the build-time snapshot: the prerender carries the
   // status as of the build date and never poses as live (§2.1).
   snapshotNote: (buildDate: string): string =>
-    `Status snapshot from ${buildDate} — hours and picking change with the season.`,
+    `Status snapshot from ${buildDate} — the picking changes with the season.`,
 }
 
 export const RIGHT_NOW = {

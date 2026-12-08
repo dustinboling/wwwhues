@@ -200,7 +200,7 @@ export const SEASONS_STATUS = {
   body: 'The first hard frost arrived on Saturday, October 24, and ended the picking for this year — the dahlias, as they do, bowed out overnight. Thank you to everyone who wandered, picked, and lingered a while longer than planned. We lost our ducks and chickens this fall, and the park is closed while we hold them in our hearts.',
   remembrance: { href: '/remembrance', label: 'Remember them with us →' },
   snapshotNote: (buildDate: string): string =>
-    `Status snapshot from ${buildDate} — hours and picking change with the season.`,
+    `Status snapshot from ${buildDate} — the picking changes with the season.`,
 }
 
 export const SEASONS_YEAR = {
