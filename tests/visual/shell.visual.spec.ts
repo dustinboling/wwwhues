@@ -204,11 +204,13 @@ test.describe('shell baselines', () => {
     await expect(page.locator(selector).first()).toHaveScreenshot('footer.png')
   })
 
-  test('mini player idle (absent)', async ({ page }) => {
+  test('mini player idle (note button)', async ({ page }) => {
     await page.goto('/')
     await stabilize(page)
-    // Idle is absent, not collapsed, at every width: neither the header
-    // player nor the phone chip renders.
+    // Idle is the music-note button, at every width (Dustin 2026-12-07:
+    // the player lives in the header at all times): exactly one idle
+    // button renders; neither the playing bar nor the phone chip does.
+    await expect(page.locator('.hues-player-idle')).toHaveCount(1)
     await expect(page.locator('.hues-player')).toHaveCount(0)
     await expect(page.locator('.hues-player-chip')).toHaveCount(0)
     // Full viewport pins the idle chrome: tab bar last, no player above it.
