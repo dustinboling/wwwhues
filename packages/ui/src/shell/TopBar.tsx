@@ -10,6 +10,8 @@ export interface TopBarProps {
   planHref?: string;
   planLabel?: string;
   account?: ReactNode;
+  /** Phone header player chip, first in the right-hand cluster. */
+  player?: ReactNode;
   /** Force the scrolled state in tests and stories. */
   scrolled?: boolean;
   className?: string;
@@ -20,7 +22,7 @@ export interface TopBarProps {
  * right. Rests at paper 85% + blur; past 28px it goes 94% + elevation +
  * border. Short landscape goes fully clear (locked exception).
  */
-export function TopBar({ variant = 'park', logo, planHref = '/visit', planLabel = 'Plan a visit', account, scrolled, className }: TopBarProps): JSX.Element {
+export function TopBar({ variant = 'park', logo, planHref = '/visit', planLabel = 'Plan a visit', account, player, scrolled, className }: TopBarProps): JSX.Element {
   const [past, setPast] = useState(false);
   useEffect(() => {
     if (scrolled !== undefined) return;
@@ -38,6 +40,7 @@ export function TopBar({ variant = 'park', logo, planHref = '/visit', planLabel 
           {logo}
         </Link>
         <div className="hues-topbar__cluster">
+          {player}
           <Link href={planHref} context="nav" className="hues-button hues-button--primary hues-topbar__plan">
             {planLabel}
           </Link>

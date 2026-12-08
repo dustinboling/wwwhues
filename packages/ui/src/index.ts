@@ -26,6 +26,8 @@ export { Dialog } from './shell/Dialog';
 export type { DialogProps } from './shell/Dialog';
 export { MiniPlayer } from './shell/MiniPlayer';
 export type { MiniPlayerProps, Track } from './shell/MiniPlayer';
+export { PlayerChip } from './shell/PlayerChip';
+export type { PlayerChipProps } from './shell/PlayerChip';
 export { UpdateNotice } from './shell/UpdateNotice';
 export type { UpdateNoticeProps } from './shell/UpdateNotice';
 export { OfflineBanner } from './shell/OfflineBanner';

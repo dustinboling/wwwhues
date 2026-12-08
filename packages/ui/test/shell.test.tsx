@@ -82,6 +82,19 @@ describe('TopBar', () => {
     rerender(<TopBar logo={<span>Logo</span>} account={<button type="button">A</button>} scrolled />);
     expect(screen.getByRole('banner').hasAttribute('data-scrolled')).toBe(true);
   });
+
+  it('renders the player slot first in the right-hand cluster', () => {
+    render(<TopBar logo={<span>Logo</span>} account={<button type="button">A</button>} player={<div data-testid="player" />} />);
+    const player = screen.getByTestId('player');
+    const cluster = player.closest('.hues-topbar__cluster');
+    expect(cluster).not.toBeNull();
+    expect(cluster?.firstElementChild).toBe(player);
+  });
+
+  it('omits the player slot when idle (no player prop, no player node)', () => {
+    const { container } = render(<TopBar logo={<span>Logo</span>} />);
+    expect(container.querySelector('.hues-topbar__cluster')?.children).toHaveLength(1);
+  });
 });
 
 describe('SiteHeader', () => {

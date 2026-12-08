@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import { Sheet } from '../src/shell/Sheet';
 import { Dialog } from '../src/shell/Dialog';
 import { MiniPlayer } from '../src/shell/MiniPlayer';
+import { PlayerChip } from '../src/shell/PlayerChip';
 import { UpdateNotice } from '../src/shell/UpdateNotice';
 import { OfflineBanner } from '../src/shell/OfflineBanner';
 import { AppShell } from '../src/shell/AppShell';
@@ -151,6 +152,136 @@ describe('MiniPlayer', () => {
     expect(document.documentElement.style.getPropertyValue('--shell-player-height')).toBe('');
     vi.unstubAllGlobals();
   });
+});
+
+describe('PlayerChip', () => {
+  const track = { title: 'Meadow Song', setLabel: 'Morning Set', href: '/music' };
+
+  it('carries the dot, toggle, and text title in spec order, with no link', () => {
+    // Phone chip anatomy (Dustin 2026-12-07): status dot, play/pause,
+    // title — the title is text in the mobile variant, never a link.
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const chip = document.querySelector('.hues-player-chip');
+    expect(chip).not.toBeNull();
+    expect(chip?.querySelector('a')).toBeNull();
+    const dot = chip?.querySelector('.hues-player-chip__dot');
+    const toggle = screen.getByRole('button', { name: 'Pause Meadow Song' });
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    expect(dot).not.toBeNull();
+    expect(dot?.getAttribute('aria-hidden')).toBe('true');
+    const order = [dot, toggle, expand].map((node) => [...(chip?.children ?? [])].indexOf(node as Element));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(expand.textContent).toBe('Meadow Song');
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('opens the full panel on chip tap and collapses on chip tap again', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    await user.click(expand);
+    expect(expand.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.getElementById(expand.getAttribute('aria-controls') as string);
+    expect(panel).not.toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Now playing: Meadow Song' });
+    expect(dialog).toBe(panel);
+    expect(dialog.querySelector('a')).toBeNull();
+    expect(within(dialog).getByText('Meadow Song')).toBeDefined();
+    expect(within(dialog).getByText('Morning Set')).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Next track' })).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Pause Meadow Song' })).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Stop Meadow Song' })).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Close player' })).toBeDefined();
+    await user.click(expand);
+    expect(screen.queryByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeNull();
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('chip play/pause toggles without opening the panel', async () => {
+    const user = userEvent.setup();
+    const onPlayPause = vi.fn();
+    render(
+      <AppShell>
+        <PlayerChip track={track} onPlayPause={onPlayPause} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Play Meadow Song' }));
+    expect(onPlayPause).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('close control collapses the panel and returns focus to the chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    await user.click(expand);
+    await user.click(screen.getByRole('button', { name: 'Close player' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(expand);
+  });
+
+  it('Escape collapses the panel and returns focus to the chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    await user.click(expand);
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(expand);
+  });
+
+  it('outside taps collapse the panel and return focus to the chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <AppShell>
+          <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+        </AppShell>
+      </>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show full player: Meadow Song' });
+    await user.click(expand);
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(expand);
+  });
+
+  it('unmounts when the track unloads, closing any open panel', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <AppShell>
+        <PlayerChip track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Show full player: Meadow Song' }));
+    expect(screen.getByRole('dialog', { name: 'Now playing: Meadow Song' })).toBeDefined();
+    rerender(
+      <AppShell>
+        <PlayerChip track={null} />
+      </AppShell>,
+    );
+    expect(document.querySelector('.hues-player-chip')).toBeNull();
+  });
+
 });
 
 describe('Notices', () => {

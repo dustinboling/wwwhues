@@ -207,7 +207,10 @@ test.describe('shell baselines', () => {
   test('mini player idle (absent)', async ({ page }) => {
     await page.goto('/')
     await stabilize(page)
+    // Idle is absent, not collapsed, at every width: neither the header
+    // player nor the phone chip renders.
     await expect(page.locator('.hues-player')).toHaveCount(0)
+    await expect(page.locator('.hues-player-chip')).toHaveCount(0)
     // Full viewport pins the idle chrome: tab bar last, no player above it.
     // Quinn re-gate tolerance (Slice F): this full-page shot carries
     // environment antialiasing variance — measured 403 px mobile / 396 px
@@ -220,18 +223,20 @@ test.describe('shell baselines', () => {
   })
 
   test('mini player playing', async ({ page }, testInfo) => {
-    // Idle-before header height (desktop only): the header with no player
-    // anywhere, measured on / — the same route the playing assertions use.
-    // The repair's core proof is rendered, not token arithmetic: the header
-    // total must measure IDENTICAL idle-before, playing, and idle-after.
+    // Idle-before header height: the header with no player anywhere,
+    // measured on / — the same route the playing assertions use. The core
+    // proof is rendered, not token arithmetic: the header total must
+    // measure IDENTICAL idle-before, playing(-collapsed, -expanded on
+    // phone), and idle-after.
+    const isMobile = testInfo.project.name === 'mobile'
+    const headerSelector = isMobile ? '.hues-topbar' : '.hues-site-header'
     let idleBeforeHeight: number | undefined
-    if (testInfo.project.name !== 'mobile') {
-      await page.goto('/')
-      await stabilize(page)
-      await expect(page.locator('.hues-player')).toHaveCount(0)
-      idleBeforeHeight = (await page.locator('.hues-site-header').first().boundingBox())?.height
-      expect(idleBeforeHeight).toBeDefined()
-    }
+    await page.goto('/')
+    await stabilize(page)
+    await expect(page.locator('.hues-player')).toHaveCount(0)
+    await expect(page.locator('.hues-player-chip')).toHaveCount(0)
+    idleBeforeHeight = (await page.locator(headerSelector).first().boundingBox())?.height
+    expect(idleBeforeHeight).toBeDefined()
     await page.goto('/music')
     await stabilize(page)
     // A real tap on a real song: headless Chromium plays the fulfilled
@@ -251,9 +256,110 @@ test.describe('shell baselines', () => {
     await page.waitForURL('/')
     await stabilize(page)
     const player = page.locator('.hues-player')
-    await expect(player).toBeVisible()
-    await expect(player).toHaveAttribute('data-playing', 'true')
-    if (testInfo.project.name !== 'mobile') {
+    const chip = page.locator('.hues-player-chip')
+    if (isMobile) {
+      // Phone header chip: exactly one chip in the TopBar, no corner card
+      // anywhere below 768px.
+      await expect(chip).toHaveCount(1)
+      await expect(player).toHaveCount(0)
+      await expect(chip).toBeVisible()
+      await expect(chip).toHaveAttribute('data-playing', 'true')
+      const header = page.locator(headerSelector).first()
+      const headerBox = await header.boundingBox()
+      const chipBox = await chip.boundingBox()
+      expect(headerBox).not.toBeNull()
+      expect(chipBox).not.toBeNull()
+      // The chip sits inside the header box, and the header keeps its
+      // idle height with the chip playing-collapsed.
+      expect(chipBox!.x).toBeGreaterThanOrEqual(headerBox!.x)
+      expect(chipBox!.x + chipBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width)
+      expect(chipBox!.y).toBeGreaterThanOrEqual(headerBox!.y)
+      expect(chipBox!.y + chipBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height)
+      expect(headerBox!.height).toBe(idleBeforeHeight)
+      // Row fit: chip + Plan pill + account round inside the viewport,
+      // and the header never scrolls horizontally.
+      const viewport = page.viewportSize()
+      expect(viewport).not.toBeNull()
+      const planBox = await page.locator('.hues-topbar__plan').first().boundingBox()
+      const accountBox = await page.locator('.hues-topbar .hues-account-button').first().boundingBox()
+      for (const box of [chipBox, planBox, accountBox]) {
+        expect(box).not.toBeNull()
+        expect(box!.x).toBeGreaterThanOrEqual(0)
+        expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
+      }
+      const overflow = await page.evaluate(() => {
+        const el = document.querySelector('.hues-topbar')
+        if (el === null) return null
+        return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+      })
+      expect(overflow).not.toBeNull()
+      expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+      // Chip anatomy: dot, play/pause, truncated text title — no link.
+      await expect(chip.locator('.hues-player-chip__dot')).toBeVisible()
+      const toggle = chip.getByRole('button', { name: /^(Play|Pause) / })
+      await expect(toggle).toBeVisible()
+      await expect(chip.locator('.hues-player-chip__title')).toHaveCSS('white-space', 'nowrap')
+      await expect(chip.locator('.hues-player-chip__title')).toHaveCSS('text-overflow', 'ellipsis')
+      await expect(chip.locator('a')).toHaveCount(0)
+      const expand = chip.getByRole('button', { name: /^Show full player/ })
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
+      await expect(chip).toHaveScreenshot('miniplayer-playing.png')
+      // Play/pause on the chip toggles without opening the panel.
+      await toggle.click()
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByRole('dialog', { name: /^Now playing/ })).toHaveCount(0)
+      await toggle.click()
+      await expect(chip).toHaveAttribute('data-playing', 'true')
+      // The panel opens on chip tap: labelled dialog, full title text,
+      // set label, the standard controls, a close control — no link.
+      const contentBefore = await page.locator('#content').first().boundingBox()
+      await expand.click()
+      await expect(expand).toHaveAttribute('aria-expanded', 'true')
+      const panel = page.getByRole('dialog', { name: /^Now playing/ })
+      await expect(panel).toBeVisible()
+      await stabilize(page)
+      expect(await panel.getAttribute('id')).toBe(await expand.getAttribute('aria-controls'))
+      await expect(panel.locator('a')).toHaveCount(0)
+      await expect(panel.getByRole('button', { name: 'Next track' })).toBeVisible()
+      await expect(panel.getByRole('button', { name: /^(Play|Pause) / })).toBeVisible()
+      await expect(panel.getByRole('button', { name: /^Stop / })).toBeVisible()
+      const close = panel.getByRole('button', { name: 'Close player' })
+      await expect(close).toBeVisible()
+      // Overlay, not reflow: the header keeps its idle height and the
+      // page content box does not move under the open panel.
+      expect((await header.boundingBox())?.height).toBe(idleBeforeHeight)
+      expect(await page.locator('#content').first().boundingBox()).toEqual(contentBefore)
+      await expect(panel).toHaveScreenshot('miniplayer-panel.png')
+      // Every close path collapses to the chip with focus on the chip.
+      await page.keyboard.press('Escape')
+      await expect(panel).toHaveCount(0)
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
+      await expect(expand).toBeFocused()
+      await expand.click()
+      await expect(panel).toBeVisible()
+      await close.click()
+      await expect(panel).toHaveCount(0)
+      await expect(expand).toBeFocused()
+      await expand.click()
+      await expect(panel).toBeVisible()
+      await page.locator('#home-title').click()
+      await expect(panel).toHaveCount(0)
+      await expect(expand).toBeFocused()
+      await expand.click()
+      await expect(panel).toBeVisible()
+      await expand.click()
+      await expect(panel).toHaveCount(0)
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
+      // Stop from the panel unmounts the chip; the header returns to idle.
+      await expand.click()
+      await expect(panel).toBeVisible()
+      await panel.getByRole('button', { name: /^Stop / }).click()
+      await expect(chip).toHaveCount(0)
+      await expect(player).toHaveCount(0)
+      expect((await header.boundingBox())?.height).toBe(idleBeforeHeight)
+    } else {
+      await expect(player).toBeVisible()
+      await expect(player).toHaveAttribute('data-playing', 'true')
       // Header placement: exactly one player, inside the header box — no
       // corner card anywhere — and the header keeps its idle height while
       // the player comes and goes.
@@ -336,10 +442,7 @@ test.describe('shell baselines', () => {
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
       }
-    }
-    await expect(player).toHaveScreenshot('miniplayer-playing.png')
-    if (testInfo.project.name !== 'mobile') {
-      const header = page.locator('.hues-site-header').first()
+      await expect(player).toHaveScreenshot('miniplayer-playing.png')
       const playingHeight = (await header.boundingBox())?.height
       await player.getByRole('button', { name: /^Stop / }).click()
       await expect(player).toHaveCount(0)
@@ -347,5 +450,48 @@ test.describe('shell baselines', () => {
       expect(idleAfterHeight).toBe(playingHeight)
       expect(idleAfterHeight).toBe(idleBeforeHeight)
     }
+  })
+
+  test('mini player phone fit at 360px', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'the 360px fit case runs on mobile only')
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/')
+    await stabilize(page)
+    await expect(page.locator('.hues-player-chip')).toHaveCount(0)
+    await expect(page.locator('.hues-player')).toHaveCount(0)
+    const idleHeight = (await page.locator('.hues-topbar').first().boundingBox())?.height
+    expect(idleHeight).toBeDefined()
+    await page.goto('/music')
+    await stabilize(page)
+    await page.getByRole('button', { name: /^Play / }).first().click()
+    await expect(page.locator('.music-row__state', { hasText: 'Now playing' })).toBeVisible()
+    await page.locator('.hues-tabbar').getByRole('link', { name: 'Home' }).click()
+    await page.waitForURL('/')
+    await stabilize(page)
+    const chip = page.locator('.hues-player-chip')
+    await expect(chip).toBeVisible()
+    await expect(page.locator('.hues-player')).toHaveCount(0)
+    const header = page.locator('.hues-topbar').first()
+    // Identical header height idle, playing-collapsed, playing-expanded.
+    expect((await header.boundingBox())?.height).toBe(idleHeight)
+    await chip.getByRole('button', { name: /^Show full player/ }).click()
+    await expect(page.getByRole('dialog', { name: /^Now playing/ })).toBeVisible()
+    expect((await header.boundingBox())?.height).toBe(idleHeight)
+    // Chip + Plan pill + account round inside the viewport, no spill.
+    const chipBox = await chip.boundingBox()
+    const planBox = await page.locator('.hues-topbar__plan').first().boundingBox()
+    const accountBox = await page.locator('.hues-topbar .hues-account-button').first().boundingBox()
+    for (const box of [chipBox, planBox, accountBox]) {
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(360)
+    }
+    const overflow = await page.evaluate(() => {
+      const el = document.querySelector('.hues-topbar')
+      if (el === null) return null
+      return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+    })
+    expect(overflow).not.toBeNull()
+    expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
   })
 })
