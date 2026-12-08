@@ -393,7 +393,8 @@ describe('IdlePlayerButton', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
     const glyph = button.querySelector('svg');
     expect(glyph).not.toBeNull();
-    expect(glyph?.querySelector('path')?.getAttribute('d')).toContain('M6.7 17');
+    expect(glyph?.querySelector('path')?.getAttribute('d')).toContain('M4.5 17');
+    expect(glyph?.querySelector('path')?.getAttribute('d')).toContain('V6.5H19.5V17');
     expect(button.textContent).toBe('');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
