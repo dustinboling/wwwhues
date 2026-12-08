@@ -301,7 +301,7 @@ test.describe('shell baselines', () => {
       await expect(chip.locator('.hues-player-chip__title')).toHaveCSS('white-space', 'nowrap')
       await expect(chip.locator('.hues-player-chip__title')).toHaveCSS('text-overflow', 'ellipsis')
       await expect(chip.locator('a')).toHaveCount(0)
-      const expand = chip.getByRole('button', { name: /^Show full player/ })
+      const expand = chip.getByRole('button', { name: /^(Show|Hide) full player/ })
       await expect(expand).toHaveAttribute('aria-expanded', 'false')
       await expect(chip).toHaveScreenshot('miniplayer-playing.png')
       // Play/pause on the chip toggles without opening the panel.
@@ -342,7 +342,8 @@ test.describe('shell baselines', () => {
       await expect(expand).toBeFocused()
       await expand.click()
       await expect(panel).toBeVisible()
-      await page.locator('#home-title').click()
+      // Outside tap: the visible page h1 (never a link, outside the chip).
+      await page.getByRole('heading', { level: 1 }).click()
       await expect(panel).toHaveCount(0)
       await expect(expand).toBeFocused()
       await expand.click()
