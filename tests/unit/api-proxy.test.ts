@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../../server/api'
 import { CSRF_HEADER, CSRF_VALUE } from '../../server/csrf'
+import { resolveRedirect } from '../../server/redirects'
 import {
   adminAction,
   boardPost,
@@ -576,6 +577,20 @@ describe('guards + routing', () => {
     const retired = await app.request('https://hues.flowers/play/admin')
     expect(retired.status).toBe(301)
     expect(retired.headers.get('Location')).toBe('/admin')
+  })
+
+  it('sends the retired per-board admin pages to /admin in one hop', async () => {
+    // Task §5: old /arcade/admin and /volunteer/admin bookmarks land on
+    // the dashboard. One hop — the Location is the final /admin, never
+    // an intermediate — with the query dropped.
+    const app = testApp(createTestBoard())
+    for (const path of ['/arcade/admin', '/volunteer/admin']) {
+      const res = await app.request(`https://hues.flowers${path}?full=1`)
+      expect(res.status).toBe(301)
+      expect(res.headers.get('Location')).toBe('/admin')
+    }
+    // The dashboard itself is not a redirect.
+    expect(resolveRedirect('/admin')).toBeNull()
   })
 
   it('canonicalizes scheme and host in one hop', async () => {
