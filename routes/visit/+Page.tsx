@@ -1,16 +1,15 @@
 import type { JSX } from 'react'
 import { ContentCard, Image, Link, PhoneHero, SpotArt } from '@hues/ui'
-import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF, MAPS_URL } from '../../content/site'
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../../content/site'
 import {
-  VISIT_DRIVING,
   VISIT_FACTS,
   VISIT_FAQS,
   VISIT_HERO,
   VISIT_NEXT_STEPS,
   VISIT_PHONE_FACTS,
-  VISIT_PHONE_FIND_US_CTA,
   VISIT_PHONE_INSTALL,
   VISIT_PHONE_UCUT_DOOR,
+  VISIT_REMEMBRANCE,
   type VisitFact,
 } from '../../content/visit'
 import '../../renderer/content.css'
@@ -48,18 +47,15 @@ function FactBody({
   )
 }
 
-// Visit (/visit): per-breakpoint composition (P7 phone, P9d desktop
-// heading repair). Phone renders the /m/visit order — the photo hero,
-// Maps/Call pills, the 13 fact cards, the How U-Cut door, and the Take
-// Hues With You install card — and ends there, as production does (the
-// Q1 FAQ/driving disclosures are gone in P10e1: production has no such
-// section, and their fourteen closed-details h3s read as empty
-// headings). Desktop keeps its Slice B
-// composition with its h1 title, as production renders it: hero, fact
-// grid, driving directions, FAQ (mirrored in FAQPage JSON-LD from the
-// same source), and next-step cards. The two variants share no ids;
-// the inactive one is display:none, so the visible outline holds one
-// h1 per breakpoint (the P9b precedent).
+// Visit (/visit): a quiet closed notice (Dustin 2026-12-07), in a
+// per-breakpoint composition. Phone renders the photo hero, the
+// Remembrance/Call pills, the closed-notice fact cards, the How U-Cut
+// door, and the Take Hues With You install card. Desktop renders the
+// hero with its h1 title, the fact grid, the FAQ (mirrored in FAQPage
+// JSON-LD from the same source), and next-step cards — no driving
+// directions, no Maps doors on a closed park. The two variants share no
+// ids; the inactive one is display:none, so the visible outline holds
+// one h1 per breakpoint (the P9b precedent).
 export default function Page(): JSX.Element {
   return (
     <div className="visit">
@@ -72,8 +68,12 @@ export default function Page(): JSX.Element {
         />
         <div className="visit-m__body">
           <div className="visit-m__pills">
-            <Link href={MAPS_URL} context="nav" className="hues-button hues-button--primary">
-              Get directions
+            <Link
+              href={VISIT_REMEMBRANCE.href}
+              context="nav"
+              className="hues-button hues-button--primary"
+            >
+              {VISIT_REMEMBRANCE.label}
             </Link>
             <Link
               href={CONTACT_PHONE_HREF}
@@ -85,25 +85,11 @@ export default function Page(): JSX.Element {
           </div>
 
           <section className="visit-m__facts" aria-label="Visitor facts">
-            {VISIT_PHONE_FACTS.map((fact) =>
-              fact.title === 'Find us' ? (
-                // The Find us card taps through to Maps, with a bold cue
-                // line so it reads as tappable (production /m/visit).
-                <a
-                  key={fact.title}
-                  href={MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="visit-m__fact"
-                >
-                  <FactBody fact={fact} cue={VISIT_PHONE_FIND_US_CTA} mapsNote />
-                </a>
-              ) : (
-                <div key={fact.title} className="visit-m__fact">
-                  <FactBody fact={fact} />
-                </div>
-              ),
-            )}
+            {VISIT_PHONE_FACTS.map((fact) => (
+              <div key={fact.title} className="visit-m__fact">
+                <FactBody fact={fact} />
+              </div>
+            ))}
           </section>
 
           <section className="visit-m__door" aria-label="How U-Cut works">
@@ -156,8 +142,12 @@ export default function Page(): JSX.Element {
           </h1>
           <p className="c-lede">{VISIT_HERO.lede}</p>
           <div className="c-ctas">
-            <Link href={MAPS_URL} context="nav" className="hues-button hues-button--primary">
-              Get directions
+            <Link
+              href={VISIT_REMEMBRANCE.href}
+              context="nav"
+              className="hues-button hues-button--primary"
+            >
+              {VISIT_REMEMBRANCE.label}
             </Link>
             <Link href={CONTACT_PHONE_HREF} context="nav" className="hues-button hues-button--secondary">
               Call {CONTACT_PHONE_DISPLAY}
@@ -192,23 +182,6 @@ export default function Page(): JSX.Element {
           </div>
         </section>
 
-        <section className="c-section c-cols2" aria-label="Directions">
-          {VISIT_DRIVING.map((route) => (
-            <div key={route.title}>
-              <Eyebrow>Directions</Eyebrow>
-              <h2 className="c-section__title">{route.title}</h2>
-              <ol className="c-steps">
-                {route.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              <Link href={route.link.href} context="prose">
-                {route.link.label}
-              </Link>
-            </div>
-          ))}
-        </section>
-
         <section className="c-section" aria-labelledby="visit-faq">
           <div className="c-head">
             <Eyebrow>Good questions</Eyebrow>
@@ -228,7 +201,7 @@ export default function Page(): JSX.Element {
 
         <section className="c-section" aria-labelledby="visit-next">
           <div className="c-head">
-            <Eyebrow>Keep wandering</Eyebrow>
+            <Eyebrow>Keep exploring</Eyebrow>
             <h2 id="visit-next" className="c-section__title">
               What would you like to see next?
             </h2>

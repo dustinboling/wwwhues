@@ -141,7 +141,7 @@ export const VOLUNTEER_PHONE_EMPTY = {
 
 export const VOLUNTEER_PHONE_QUESTIONS = {
   heading: 'Questions first?',
-  body: 'Call us at (458) 245-1323 — or come wander the park first and see what it’s all for.',
+  body: 'Call us at (458) 245-1323 — we’re glad to talk through anything first.',
   call: 'Call Hues',
 }
 

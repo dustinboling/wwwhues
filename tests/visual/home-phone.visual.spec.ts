@@ -62,12 +62,15 @@ test.describe('home opening', () => {
     await expect(page.locator('.home-procession__caption')).toContainText(
       'The Procession · Hues Floral Park',
     )
-    // The status packet holds the phone h1 (P10e2b, production's /m
-    // outline); its snapshot note stays out of every presentation
+    // The remembrance card holds the phone h1 (P10e2b: the status
+    // packet's slot); its snapshot note stays out of every presentation
     // (P10e4b item 0: HTML kept, never rendered). Home keeps its phone
     // footer.
-    await expect(status.getByRole('heading', { level: 1 })).toContainText(
-      'The park is open — the picking is done',
+    await expect(status.getByRole('heading', { level: 1 })).toContainText('The park is closed')
+    await expect(status).toContainText('We lost our ducks and chickens this fall')
+    await expect(status.getByRole('link', { name: 'Remember them with us' })).toHaveAttribute(
+      'href',
+      '/remembrance',
     )
     await expect(page.locator('.home-status__headline--d')).toBeHidden()
     await expect(page.locator('.home-status__snapshot')).toBeHidden()
@@ -150,7 +153,7 @@ test.describe('home opening', () => {
     ).toBeLessThan(plate.bottom)
   })
 
-  test('phone header carries the script logo and the paper plan pill', async ({
+  test('phone header carries the script logo and no plan pill', async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone header only')
@@ -159,11 +162,10 @@ test.describe('home opening', () => {
     // Script "hues" artwork, drawn in ink — not the serif wordmark.
     await expect(page.locator('.hues-topbar__logo svg')).toBeVisible()
     await expect(page.locator('.hues-topbar .hues-wordmark')).toHaveCount(0)
-    // Paper-white text on the deep-green pill, matching live /m.
-    const planColor = await page
-      .locator('.hues-topbar__plan')
-      .evaluate((el) => getComputedStyle(el).color)
-    expect(planColor).toBe('rgb(247, 241, 222)')
+    // Winter 2026: the Plan pill is out of the header until spring —
+    // the account round is the cluster's only idle child.
+    await expect(page.locator('.hues-topbar__plan')).toHaveCount(0)
+    await expect(page.locator('.hues-topbar .hues-account-button')).toBeVisible()
   })
 
   test('desktop header carries the script lockup', async ({ page }, testInfo) => {

@@ -24,8 +24,8 @@ export const CANONICAL_ROUTES: RouteEntry[] = [
   { path: '/', label: 'Hues Floral Park', summary: 'a u-pick flower farm and garden park in Junction City, Oregon.' },
   {
     path: '/visit',
-    label: 'Plan your visit',
-    summary: 'hours, admission, directions, and answers to common questions.',
+    label: 'Visit',
+    summary: 'the park is closed; the address, and how to remember the birds.',
   },
   {
     path: '/floral-park',

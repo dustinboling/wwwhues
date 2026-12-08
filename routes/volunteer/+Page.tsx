@@ -674,8 +674,8 @@ export default function Page(): JSX.Element {
           <DesktopBoard tasks={board} />
           <div className="c-stack c-closing--left">
             <p className="c-prose">
-              Questions before you sign up? Call us at {CONTACT_PHONE_DISPLAY} — or just come wander
-              the park first, and see what it’s all for on{' '}
+              Questions before you sign up? Call us at {CONTACT_PHONE_DISPLAY} — or see what it’s
+              all for on{' '}
               <Link href="/working-on" context="prose">
                 What We’re Working On Now
               </Link>

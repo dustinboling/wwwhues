@@ -74,16 +74,12 @@ body {
   .hues-shell--chrome-desktop .hues-shell__main {
     padding-top: 0;
   }
-
-  /* Production's own responsive gates, ported 1:1
-   * (src/components/Header.tsx): the lockup hides below 420px and
-   * the Plan pill below 768px, so at phone widths the header reads
-   * exactly as production's — logo, account, Menu. */
-  .hues-shell--chrome-desktop .hues-site-header__plan {
-    display: none;
-  }
 }
 
+/* Production's own responsive gate, ported 1:1
+ * (src/components/Header.tsx): the lockup hides below 420px. (Production
+ * also hides its Plan pill below 768px; staging's header carries no pill
+ * at all in winter 2026, so there is no pill gate to port.) */
 @media (max-width: 419px) {
   .hues-shell--chrome-desktop .hues-site-header__lockup {
     display: none;
@@ -116,9 +112,10 @@ body {
  * visitors get the /m page (Shell2: fixed phone TopBar, tab bar, no
  * footer) at full width. At and above 768px these routes wear the
  * phone TopBar + tab bar instead of the desktop header + footer,
- * matching production's opening text runs ("Skip to content Plan a
- * visit …" into the page, tab labels at the close) and its compact
- * heights. Below 768px the shared phone shell already matches, so
+ * matching production's compact heights and its closing tab labels
+ * (the opening runs diverge in winter 2026: production opens "Skip to
+ * content Plan a visit …", staging without the header pill). Below 768px
+ * the shared phone shell already matches, so
  * every rule here is desktop-width only. display:none keeps one
  * banner and one labelled navigation per breakpoint (no contentinfo
  * anywhere — production's /m shell carries no footer on these

@@ -40,7 +40,7 @@ import {
 import { TEAM_ALL_SEATS, TEAM_GROUPS, TEAM_LEADERSHIP } from '../../content/team'
 import { formatEventDate, formatPrice, type PlaySnapshot } from '../../content/play'
 import { UCUT_DAHLIA_GUIDE, UCUT_FACTS, UCUT_GUIDE_GROUPS, UCUT_STEPS } from '../../content/ucut'
-import { VISIT_DRIVING, VISIT_FACTS, VISIT_FAQS, VISIT_NEXT_STEPS } from '../../content/visit'
+import { VISIT_FACTS, VISIT_FAQS, VISIT_NEXT_STEPS } from '../../content/visit'
 import { buildBoard, formatSlot, type VolunteerSnapshot } from '../../content/volunteer'
 import { WORKING_ON_NOW, WORKING_ON_PLAN, WORKING_ON_WHY } from '../../content/working-on'
 
@@ -111,13 +111,13 @@ const ROUTES: RouteContract[] = [
   {
     dir: 'visit',
     path: '/visit',
-    title: 'Plan Your Visit - Hues Flower Farm',
+    title: 'The Park Is Closed - Hues Flower Farm',
     description:
-      'Plan your visit to Hues Floral Park in Junction City, Oregon — current season status, hours, admission, what to bring, directions, and how U-cut flower picking works.',
+      'Hues Floral Park in Junction City, Oregon is closed — we lost our ducks and chickens this fall, and we hold them in our hearts. Remember them with us.',
     ogImageKey: 'hues/og/home.webp',
-    twitterTitle: 'Plan Your Visit — Hues Floral Park',
+    twitterTitle: 'The Park Is Closed — Hues Floral Park',
     twitterDescription:
-      'Everything you need for a visit to Hues Floral Park: season status, hours, admission, what to bring, and directions.',
+      'Hues Floral Park is closed — we lost our ducks and chickens this fall. Remember them with us.',
     heroKey: 'hues/park/circle-seating-2025.webp',
     contentKeys: ['hues/park/circle-seating-2025.webp', 'hues/m-art/stones.webp'],
     // P9d: phone hero h1 + desktop title h1 (production's outline).
@@ -128,11 +128,11 @@ const ROUTES: RouteContract[] = [
     path: '/floral-park',
     title: 'Hues Floral Park - Hues Flower Farm',
     description:
-      'Plan your visit to Hues Floral Park, a u-pick flower garden park in Junction City, Oregon — curated cottage flower beds, music and twinkling lights. What to bring, directions, and visitor tips.',
+      'The story of Hues Floral Park, a u-pick flower garden park in Junction City, Oregon — curated cottage flower beds, music and twinkling lights. The park is closed — we lost our ducks and chickens this fall.',
     ogImageKey: 'hues/og/home.webp',
     twitterTitle: 'Hues Floral Park - Hues Flower Farm',
     twitterDescription:
-      'Plan your visit to Hues Floral Park, a u-pick flower garden park in Junction City, Oregon. What to bring, directions, and visitor tips.',
+      'The story of Hues Floral Park, a u-pick flower garden park in Junction City, Oregon. The park is closed — we lost our ducks and chickens this fall.',
     heroKey: 'hues/desktop-art/floral-park-head-20261112.webp',
     contentKeys: FLORAL_PARK_KEYS,
   },
@@ -160,11 +160,11 @@ const ROUTES: RouteContract[] = [
     path: '/how-u-cut-works',
     title: 'How U-Cut Works at Hues',
     description:
-      'How U-cut works at Hues Floral Park in Junction City, Oregon — free to wander, our clippers and bucket provided — plus a cutting guide for every flower in the beds.',
+      'How U-cut works at Hues Floral Park in Junction City, Oregon — our clippers and bucket provided — plus a cutting guide for every flower in the beds.',
     ogImageKey: 'hues/og/home.webp',
     twitterTitle: 'How U-Cut Works at Hues',
     twitterDescription:
-      'How cutting your own flowers works at Hues Floral Park — we provide the clippers and the bucket, you wander the beds. A cutting guide for every flower in the park, from the spring cutting beds to peak dahlia season.',
+      'How cutting your own flowers works at Hues Floral Park — we provide the clippers and the bucket. A cutting guide for every flower in the park, from the spring cutting beds to peak dahlia season.',
     heroKey: 'hues/park/dahlia-beds-lawn.jpg',
     contentKeys: ['hues/park/dahlia-beds-lawn.jpg', ...UCUT_GUIDE_KEYS],
     // P9d: phone hero h1 + desktop title h1 (production's outline).
@@ -504,33 +504,43 @@ for (const route of ROUTES) {
 }
 
 describe('prerendered /visit HTML — primary content', () => {
-  it('carries the hero, the fact grid, and the driving directions', () => {
+  it('carries the closed hero, the fact grid, and the remembrance door', () => {
     const { html, text } = page('visit')
     // One h1 per breakpoint (P9d): the phone hero carries the page h1
-    // and the desktop title keeps production's h1 at the same words.
+    // and the desktop title keeps the same words.
     expect(html.match(/<h1/g)).toHaveLength(2)
     expect(html).toContain('<h1 id="visit-title"')
-    expect(text).toContain('Come ready for the outdoors')
-    expect(text).toContain('garden made for wandering')
-    expect(text).toContain('Get directions')
+    expect(text).toContain('The park is closed')
+    expect(text).toContain('We lost our ducks and chickens this fall')
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
     expect(text).toContain('Call (458) 245-1323')
     expect(html).toContain('tel:+14582451323')
-    expect(text).toContain('Come for the flowers. Stay a little longer than you planned.')
+    expect(text).toContain('Held in our hearts.')
     expect(html).toContain('alt="Circle seating among the flower beds at Hues Floral Park"')
     for (const fact of VISIT_FACTS) {
       expect(text).toContain(fact.title)
       expect(text).toContain(fact.text)
     }
-    for (const route of VISIT_DRIVING) {
-      expect(text).toContain(route.title)
-      // Decoded text: React escapes the & in query strings as &amp;.
-      expect(text).toContain(`href="${route.link.href}"`)
-      expect(text).toContain(route.link.label)
-      for (const step of route.steps) {
-        expect(text).toContain(step)
-      }
+    // No hours, no invitations, no driving directions, no Maps doors.
+    for (const retired of [
+      'Come ready for the outdoors',
+      'Plan your visit',
+      'garden made for wandering',
+      'Come for the flowers',
+      'Every day, 9:30 AM to sunset',
+      'The park is open',
+      'Free to wander',
+      'feed the ducks and chickens',
+      'Get directions',
+      'From Eugene — about 20 minutes',
+      'From Junction City — about 5 minutes',
+    ]) {
+      expect(text, `retired claim still present: ${retired}`).not.toContain(retired)
     }
-    expect(html).toContain('google.com/maps')
+    // The entity graph keeps its hasMap location (a fact that remains
+    // true); the driving-directions doors are gone.
+    expect(html).not.toContain('google.com/maps/dir')
   })
 
   it('carries every FAQ in the body and in FAQPage JSON-LD from the same source', () => {
@@ -608,17 +618,19 @@ describe('prerendered /floral-park HTML — primary content', () => {
     expect(html).toContain('alt="Visitors in the dahlia beds at Hues Floral Park in the evening"')
   })
 
-  it('carries the Plan Your Visit fact set with the Find-us Maps link', () => {
+  it('carries the closed fact set with the remembrance door and no Maps link', () => {
     const { html, text } = page('floral-park')
-    expect(text).toContain('Plan Your Visit')
-    expect(text).toContain('come ready for the outdoors')
+    expect(text).toContain('The park is closed')
+    expect(text).toContain('We lost our ducks and chickens this fall')
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
     for (const fact of FLORAL_PARK_FACTS) {
       expect(text).toContain(fact.title)
       expect(text).toContain(fact.text)
     }
-    expect(html).toContain('google.com/maps/search')
-    expect(text).toContain('Get directions')
-    expect(html).toContain('target="_blank"')
+    expect(text).not.toContain('come ready for the outdoors')
+    expect(text).not.toContain('Get directions')
+    expect(html).not.toContain('google.com/maps/dir')
   })
 
   it('wears the desktop chrome at phone widths (P10e3 — no /m page)', () => {
@@ -724,7 +736,12 @@ describe('prerendered /how-u-cut-works HTML — primary content', () => {
     expect(text).toMatch(/Season status · [A-Z][a-z]+ \d{1,2}, \d{4}/)
     expect(text).toContain('The picking is done for now')
     expect(text).toContain('brought the 2026 picking season to a close')
-    expect(text).toContain('planting for spring 2027 has already begun')
+    expect(text).toContain('The park is closed now')
+    expect(text).toContain('we lost our ducks and chickens this fall')
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
+    expect(text).not.toContain('The park itself stays open all winter')
+    expect(text).not.toContain('come feed the ducks and chickens')
   })
 
   it('carries the five steps and the cutting aside', () => {
@@ -1365,7 +1382,7 @@ describe('prerendered /whats-in-season HTML — primary content', () => {
     expect(html).not.toContain('seasons-panel__cta')
   })
 
-  it('carries the working-on list and the plan-your-visit close', () => {
+  it('carries the working-on list and the closed close', () => {
     const { html, text } = page('whats-in-season')
     expect(text).toContain('What It’s All For')
     expect(text).toContain('sweet peas at the entrance')
@@ -1374,11 +1391,16 @@ describe('prerendered /whats-in-season HTML — primary content', () => {
       expect(text).toContain(item.text)
     }
     expect(html).toContain('href="/working-on"')
-    expect(text).toContain('Plan Your Visit')
+    expect(text).toContain('The park is closed')
+    expect(text).toContain('We lost our ducks and chickens this fall')
     expect(text).toContain(SEASONS_PLAN_VISIT.body)
+    expect(html).toContain('href="/remembrance"')
+    expect(text).toContain('Remember them with us')
     expect(text).toContain('93485 River Road, Junction City, OR 97448')
     expect(html).toContain('tel:+14582451323')
     expect(html).toContain('href="/floral-park"')
+    expect(text).not.toContain('The park is open — the picking is done')
+    expect(text).not.toContain('Come wander, feed the ducks and chickens')
   })
 
   it('carries the phone /m composition: hero band, status, glance, working-on', () => {

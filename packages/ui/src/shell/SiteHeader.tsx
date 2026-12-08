@@ -21,8 +21,6 @@ export interface SiteHeaderProps {
   lockup?: ReactNode;
   items: NavItem[];
   currentHref?: string;
-  planHref?: string;
-  planLabel?: string;
   account?: ReactNode;
   /** In-header player (the MiniPlayer with its header modifier), first in the right-hand cluster. */
   player?: ReactNode;
@@ -35,7 +33,8 @@ export interface SiteHeaderProps {
 /**
  * Desktop sticky header: logo plus wordmark lockup, nav pill at 1280px and
  * up (active item gold-ink with the gold underline bar), Menu popover below
- * that width, Plan-a-visit pill plus account round right.
+ * that width, account round right (winter 2026: the Plan-a-visit pill is
+ * out of the header until spring).
  */
 export function SiteHeader({
   variant = 'park',
@@ -43,8 +42,6 @@ export function SiteHeader({
   lockup,
   items,
   currentHref,
-  planHref = '/visit',
-  planLabel = 'Plan a visit',
   account,
   player,
   menuOpen,
@@ -82,9 +79,6 @@ export function SiteHeader({
         </nav>
         <div className="hues-site-header__cluster">
           {player}
-          <Link href={planHref} context="nav" className="hues-button hues-button--primary hues-site-header__plan">
-            {planLabel}
-          </Link>
           {account}
         </div>
         <div className="hues-site-header__menu">
@@ -114,9 +108,6 @@ export function SiteHeader({
                   })}
                 </ul>
               </nav>
-              <Link href={planHref} context="nav" className="hues-button hues-button--primary hues-site-header__panel-plan">
-                {planLabel}
-              </Link>
             </div>
           )}
         </div>

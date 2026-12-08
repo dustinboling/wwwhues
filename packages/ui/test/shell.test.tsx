@@ -73,12 +73,12 @@ describe('AppShell landmarks (A11y #3)', () => {
 });
 
 describe('TopBar', () => {
-  it('renders logo, plan pill, and account with scroll states', () => {
+  it('renders logo and account with scroll states, and no plan pill (winter 2026)', () => {
     const { rerender } = render(<TopBar logo={<span>Logo</span>} account={<button type="button">A</button>} />);
     const bar = screen.getByRole('banner');
     expect(bar.hasAttribute('data-scrolled')).toBe(false);
     expect(screen.getByRole('link', { name: 'Hues home' })).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Plan a visit' }).getAttribute('href')).toBe('/visit');
+    expect(screen.queryByRole('link', { name: 'Plan a visit' })).toBeNull();
     rerender(<TopBar logo={<span>Logo</span>} account={<button type="button">A</button>} scrolled />);
     expect(screen.getByRole('banner').hasAttribute('data-scrolled')).toBe(true);
   });
@@ -92,7 +92,7 @@ describe('TopBar', () => {
   });
 
   it('omits the player slot when idle (no player prop, no player node)', () => {
-    const { container } = render(<TopBar logo={<span>Logo</span>} />);
+    const { container } = render(<TopBar logo={<span>Logo</span>} account={<button type="button">A</button>} />);
     expect(container.querySelector('.hues-topbar__cluster')?.children).toHaveLength(1);
   });
 });
@@ -106,12 +106,15 @@ describe('SiteHeader', () => {
     const user = userEvent.setup();
     render(<SiteHeader logo={<span>L</span>} items={items} currentHref="/visit" account={<button type="button">A</button>} />);
     expect(screen.getAllByRole('link', { current: 'page' })[0]?.textContent).toBe('Visit');
+    // Winter 2026: no Plan pill in the cluster or the Menu panel.
+    expect(screen.queryByRole('link', { name: 'Plan a visit' })).toBeNull();
     const trigger = screen.getByRole('button', { name: /menu/i });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     await user.click(trigger);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     const panel = document.getElementById(trigger.getAttribute('aria-controls') as string);
     expect(panel).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Plan a visit' })).toBeNull();
     await user.click(screen.getAllByRole('link', { name: 'Home' })[1] as HTMLElement);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
@@ -125,7 +128,7 @@ describe('SiteHeader', () => {
   });
 
   it('omits the player slot when idle (no player prop, no player node)', () => {
-    const { container } = render(<SiteHeader logo={<span>L</span>} items={items} />);
+    const { container } = render(<SiteHeader logo={<span>L</span>} items={items} account={<button type="button">A</button>} />);
     expect(container.querySelector('.hues-site-header__cluster')?.children).toHaveLength(1);
   });
 

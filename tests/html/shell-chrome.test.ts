@@ -345,9 +345,11 @@ describe('desktop-chrome phone routes (P10c nursery precedent, P10e3)', () => {
     }
     // The sticky desktop header needs no fixed-bar clearance.
     expect(css).toContain('.hues-shell--chrome-desktop .hues-shell__main')
-    // Production's own responsive gates (src/components/Header.tsx):
-    // the Plan pill hides below 768px, the lockup below 420px.
-    expect(css).toContain('.hues-shell--chrome-desktop .hues-site-header__plan')
+    // Production's own responsive gate (src/components/Header.tsx): the
+    // lockup hides below 420px. Production also hides its Plan pill
+    // below 768px, but staging's header carries no pill at all in
+    // winter 2026 — so there is no pill gate to port.
+    expect(css).not.toContain('.hues-shell--chrome-desktop .hues-site-header__plan')
     expect(css).toContain(
       '.hues-shell--chrome-desktop .hues-site-header__lockup',
     )

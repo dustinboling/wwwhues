@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type JSX } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import {
   CardRail,
@@ -13,11 +13,6 @@ import {
 } from '@hues/ui'
 import { HuesScriptLogo } from '../../renderer/logo'
 import { parkTodayLabel } from '../../content/park-date'
-import {
-  CONTACT_PHONE_DISPLAY,
-  CONTACT_PHONE_HREF,
-  MAPS_URL,
-} from '../../content/site'
 import {
   ARCADE_BANNER,
   DAHLIA_STRIP,
@@ -261,13 +256,6 @@ export default function Page(): JSX.Element {
           >
             {SEASON_STATUS.primaryCta.label}
           </Link>
-          <Link
-            href={SEASON_STATUS.secondaryCta.href}
-            context="nav"
-            className="hues-button hues-button--secondary"
-          >
-            {SEASON_STATUS.secondaryCta.label}
-          </Link>
         </div>
         <p className="home-status__snapshot">{SEASON_STATUS.snapshotNote(buildDate)}</p>
       </section>
@@ -495,7 +483,7 @@ export default function Page(): JSX.Element {
         </div>
       </section>
 
-      <section className="home-section home-visitwrap" aria-label="Plan your visit">
+      <section className="home-section home-visitwrap" aria-label={VISIT_PACKET.title}>
         <SpotArt
           src={HOME_PHONE.visitSpotKey}
           size="lg"
@@ -505,62 +493,23 @@ export default function Page(): JSX.Element {
         <div className="home-visit hues-packet-card">
           <Eyebrow>{VISIT_PACKET.title}</Eyebrow>
           <ul className="home-visit__facts">
-            {VISIT_PACKET.facts.map((fact, index) =>
-              index === 2 ? (
-                // The picking-bucket fact carries the /m words on phone
-                // (Q1) and the desktop words on desktop; one li shows.
-                <Fragment key="bucket">
-                  <li className="home-visit__fact home-visit__fact--m">
-                    <span aria-hidden="true">🪣</span>
-                    <span>{HOME_PHONE.visitBucket}</span>
-                  </li>
-                  <li className="home-visit__fact home-visit__fact--d">
-                    <span aria-hidden="true">{fact.icon}</span>
-                    <span>{fact.text}</span>
-                  </li>
-                </Fragment>
-              ) : (
-                <li key={fact.text} className="home-visit__fact">
-                  <span aria-hidden="true">{fact.icon}</span>
-                  <span>{fact.text}</span>
-                </li>
-              ),
-            )}
+            {VISIT_PACKET.facts.map((fact) => (
+              <li key={fact.text} className="home-visit__fact">
+                <span aria-hidden="true">{fact.icon}</span>
+                <span>{fact.text}</span>
+              </li>
+            ))}
           </ul>
-          <div className="home-status__ctas home-visit__ctas">
-            <Link href={MAPS_URL} context="nav" className="hues-button hues-button--primary">
-              Get directions
+          <p className="home-visit__remembrance">
+            <Link href={VISIT_PACKET.remembrance.href} context="prose">
+              {VISIT_PACKET.remembrance.label}
             </Link>
-            <Link
-              href={CONTACT_PHONE_HREF}
-              context="nav"
-              className="hues-button hues-button--secondary"
-            >
-              {CONTACT_PHONE_DISPLAY}
-            </Link>
-          </div>
+          </p>
           <p className="home-visit__ucut">
             <Link href={VISIT_PACKET.ucut.href} context="prose">
               {VISIT_PACKET.ucut.label}
             </Link>
           </p>
-          <div className="home-driving">
-            {VISIT_PACKET.driving.map((route) => (
-              <div key={route.title}>
-                {/* h3, as production renders it (P10e5b): the block is
-                    desktop-only CSS, so the phone outline is untouched. */}
-                <h3 className="home-driving__title">{route.title}</h3>
-                <ol className="home-driving__steps">
-                  {route.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <Link href={route.link.href} context="prose">
-                  {route.link.label}
-                </Link>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

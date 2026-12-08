@@ -326,20 +326,14 @@
  * is full idle (brand + nine-item pill + cluster fill the row), so the
  * player inevitably narrows its neighbours. Narrowed text must truncate,
  * never wrap to extra lines, or the header grows (measured 94.375px idle
- * → 116.0625px playing: brand 51→73px, plan 65→87px). These playing-only
+ * → 116.0625px playing before the winter-2026 pill removal: brand
+ * 51→73px; after the removal, idle sits at 80px with every header text
+ * on one line except the tagline's permitted two). These playing-only
  * rules clamp every header text to its idle line count — brand tagline
- * and plan pill to two lines, overline and nav links to one — so the
- * header total measures identical idle and playing. Idle pixels are
- * untouched: the plan rule keys off the player sibling (absent idle),
- * the rest off :has(.hues-player) (no match idle), and the clamps bind
+ * to two lines, overline and nav links to one — so the header total
+ * measures identical idle and playing. Idle pixels are untouched: every
+ * rule keys off :has(.hues-player) (no match idle), and the clamps bind
  * only when narrowed text wants more lines than idle. */
-.hues-player--header + .hues-site-header__plan {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .hues-site-header:has(.hues-player) .hues-site-header__lockup-tagline {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -358,37 +352,39 @@
 }
 
 .hues-site-header:has(.hues-player) .hues-site-header__pill a {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Header row fit while the in-header player shows (continuation): the
- * 1280px row is exactly full idle (brand + nine-item pill + cluster =
- * 1200px of inner content), so the player plus the un-squished account
- * round overflow it by ~111px (measured: header scrollWidth 1336, Plan
- * pill and account past the viewport edge). Every neighbour shrinks
- * past its min-content floor until the row fits, each stopping at a
- * floor that keeps its content graceful: brand 202px (logo 136 + gap
- * 14 + a 52px lockup that keeps "a little" on line one), player chrome
- * plus a 2ch title sliver (content-box: the player carries 18px of
- * padding + border outside its width, so the floor is chrome + titles,
- * not the border box), Plan 87px (the measured full "Plan a"/"visit"
- * two-line floor + 2px slack — the CTA never truncates), cluster
- * 289px (the floored children + gaps, so nothing spills into the
- * padding). The pill absorbs the remainder (~35px; single-word links
- * already clip ~8px on the repair head once the player shows, word-
- * completable tails, and the fit deepens that by ~4px). Shrink
- * weights (brand 3, pill 0.5) steer the bulk away from the pill; the
- * logo and the account round never shrink. Every floor binds only
- * under pressure, so wider widths breathe as today and idle pixels are
- * untouched (:has(.hues-player) never matches idle). The repair's line
- * clamps above are unchanged — idle line counts measure tagline 2,
- * plan 2, pill links 1-2, overline 1, so narrowed text re-wraps or
- * ellipsizes within its idle height and the header stays 94.375px. */
+ * 1280px row is exactly full idle, so the player plus the un-squished
+ * account round overflow it by ~107px (measured before the winter-2026
+ * pill removal: header scrollWidth 1336, Plan pill and account past the
+ * viewport edge). The pill's links carry zero slack — any narrowing
+ * wraps the two-word links (the 89px growth) or clips the one-word
+ * links — so the squeeze comes from the pill's CHROME, never its text:
+ * the pill list's gap tightens 8→4px, its padding 16→8px a side, each
+ * link's padding 12→8px a side (~120px freed, token steps only). Brand
+ * and pill never shrink (shrink 0: the tagline keeps its idle line, the
+ * links keep their full text); the player absorbs the residual down to
+ * its chrome-plus-2ch-title floor (content-box: the player carries 18px
+ * of padding + border outside its width, so the floor is chrome +
+ * titles, not the border box); the cluster floors at 194px (the floored
+ * player + account + gap, so nothing spills into the padding). Measured
+ * at 1280px: brand 278, pill 667, cluster 207 — exactly the 1200px inner
+ * content, header 80px idle and playing, account 40px off the viewport
+ * edge. The logo and the account round never shrink. Every rule binds
+ * only under pressure, so wider widths breathe as today and idle pixels
+ * are untouched (:has(.hues-player) never matches idle). The repair's
+ * one-line link clamp above is the backstop: if a link ever wants a
+ * second line (hotter fonts than the measured ones), it ellipsizes
+ * instead of growing the header.
+ * (Winter 2026: the Plan pill and its 87px floor left with the pill
+ * until spring; the brand 202px floor stays as a backstop.) */
 .hues-site-header:has(.hues-player) .hues-site-header__brand {
-  flex: 0 3 auto;
+  flex: 0 0 auto;
   min-width: var(--header-brand-player-floor);
 }
 
@@ -401,16 +397,22 @@
 }
 
 .hues-site-header:has(.hues-player) .hues-site-header__pill {
-  flex: 0 0.5 auto;
-  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill ul {
+  gap: var(--space-050);
+  padding-left: var(--space-100);
+  padding-right: var(--space-100);
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill a {
+  padding-left: var(--space-100);
+  padding-right: var(--space-100);
 }
 
 .hues-site-header:has(.hues-player) .hues-site-header__cluster {
   min-width: var(--header-cluster-player-floor);
-}
-
-.hues-site-header:has(.hues-player) .hues-site-header__plan {
-  min-width: var(--header-plan-player-floor);
 }
 
 .hues-site-header:has(.hues-player) .hues-site-header__cluster .hues-account-button {
@@ -631,21 +633,16 @@
 }
 
 /* Phone header fit while the chip shows: the TopBar row is full at phone
- * widths, so every neighbour holds its anatomy — logo, Plan pill, and
- * account round never shrink or wrap — while the chip absorbs the squeeze
- * and its title ellipsizes to the 2ch floor instead. Idle pixels are
- * untouched (:has never matches idle). */
+ * widths, so every neighbour holds its anatomy — logo and account round
+ * never shrink or wrap — while the chip absorbs the squeeze and its
+ * title ellipsizes to the 2ch floor instead. Idle pixels are untouched
+ * (:has never matches idle). */
 .hues-topbar:has(.hues-player-chip) .hues-topbar__logo {
   flex: none;
 }
 
 .hues-topbar:has(.hues-player-chip) .hues-topbar__cluster {
   min-width: 0;
-}
-
-.hues-topbar:has(.hues-player-chip) .hues-topbar__plan {
-  flex: none;
-  white-space: nowrap;
 }
 
 .hues-topbar:has(.hues-player-chip) .hues-topbar__cluster .hues-account-button {
