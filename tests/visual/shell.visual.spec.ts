@@ -350,6 +350,12 @@ test.describe('shell baselines', () => {
       await page.getByRole('heading', { level: 1 }).click()
       await expect(panel).toHaveCount(0)
       await expect(expand).toBeFocused()
+      // The tap can leave the page scrolled (the h1 may sit below the
+      // fold), and a scrolled TopBar legitimately carries its 1px bottom
+      // border — but every geometry assertion below compares against the
+      // scroll-0 idle height, so restore the top first.
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await expect.poll(async () => (await header.boundingBox())?.height).toBe(idleBeforeHeight)
       await expand.click()
       await expect(panel).toBeVisible()
       await expand.click()
