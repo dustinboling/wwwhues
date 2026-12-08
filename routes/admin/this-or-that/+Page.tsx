@@ -51,9 +51,9 @@ function BoardCard() {
     setBusy(true)
     const message = await act({ action: 'purge_activity' }, 'Game activity purged.')
     setBusy(false)
+    setConfirmPurge(false)
     if (message !== null) {
       setError(message)
-      setConfirmPurge(false)
     }
   }
 
