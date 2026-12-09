@@ -9,7 +9,10 @@
  * decisions, not package defaults to weaken.
  */
 
-import { GA_CONNECT_ORIGINS, GA_SCRIPT_ORIGIN } from '../analytics';
+// Explicit .js extension: tsc emits the specifier verbatim, and plain
+// Node ESM (prepare-spa-public.mjs deep-imports this module) cannot
+// resolve the extensionless emits the rest of dist uses.
+import { GA_CONNECT_ORIGINS, GA_SCRIPT_ORIGIN } from '../analytics.js';
 
 export interface SecurityHeadersOptions {
   /** R2 media domain allowlisted for img-src/media-src/connect-src. */
