@@ -28,6 +28,8 @@
 // - denied (NetworkOnly, never cached): /account, /volunteer/admin,
 //   /arcade/admin, /play/admin, every other /api/* response, and any
 //   request carrying a session. Sign-out purges all caches.
+// - analytics (Google tag + measurement origins): NetworkOnly as the
+//   first route — never cached, queued, or offline-answered.
 // - updates: versioned caches, old deleted on activation; the new
 //   worker waits and activates only via the UpdateNotice Apply action.
 
@@ -39,6 +41,7 @@ import { ExpirationPlugin } from 'workbox-expiration'
 import { RangeRequestsPlugin } from 'workbox-range-requests'
 import type { WorkboxPlugin } from 'workbox-core'
 import { carriesSession, classifyRequest, type HuesWorkerConfig } from '@hues/ui/sw-policy'
+import { GA_CONNECT_ORIGINS, GA_SCRIPT_ORIGIN } from '@hues/ui/analytics'
 import { mutationSyncTag, replayQueuedMutations } from '@hues/ui/mutation-queue'
 
 /**
@@ -135,6 +138,13 @@ const secOpsGate: WorkboxPlugin = {
 }
 
 const pages = new NetworkFirst({ cacheName: 'hues-pages', plugins: [secOpsGate] })
+
+// Google Analytics passthrough: tag and measurement requests are never
+// cached, queued, or offline-answered — always straight to the network.
+// First so it wins over the extension-based static-asset classification
+// below (a measurement URL ending in .js must never land in hues-static).
+const GA_ORIGINS = [GA_SCRIPT_ORIGIN, ...GA_CONNECT_ORIGINS]
+registerRoute(({ url }) => GA_ORIGINS.includes(url.origin), new NetworkOnly())
 
 registerRoute(
   ({ request, url }) => {

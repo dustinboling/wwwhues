@@ -85,6 +85,9 @@ export function securityHeadersForWorker(): Record<string, string> {
   return buildSecurityHeaders({
     mediaDomain: 'https://media.hues.flowers',
     allowTurnstile: true,
+    // Google Analytics 4 (Dustin 2026-12-09): the tag loader + measurement
+    // origins for the hues.flowers SPA.
+    allowGoogleAnalytics: true,
     // React sets presentation through style props (progress fills,
     // swatches, focal points); script-src stays strict.
     allowInlineStyles: true,

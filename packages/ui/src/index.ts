@@ -177,6 +177,15 @@ export { HUES_CSRF_HEADER, HUES_CSRF_VALUE } from './security/csrf';
 export { captureError, configureErrorReporter, scrubExtra, toErrorReport } from './security/error-reporter';
 export type { ErrorReport } from './security/error-reporter';
 
+// Analytics (Google Analytics 4 constants + tag bootstrap source)
+export {
+  GA_CONNECT_ORIGINS,
+  GA_MEASUREMENT_ID,
+  GA_SCRIPT_ORIGIN,
+  GA_TAG_URL,
+  renderGaBootstrap,
+} from './analytics';
+
 // Service worker policy (the sw-template.ts file itself is copied per property)
 export { DENIED_PATH_PREFIXES, carriesSession, classifyRequest } from './sw/sw-policy';
 export type { HuesWorkerConfig, RouteClass } from './sw/sw-policy';

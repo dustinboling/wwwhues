@@ -9,6 +9,8 @@
  * decisions, not package defaults to weaken.
  */
 
+import { GA_CONNECT_ORIGINS, GA_SCRIPT_ORIGIN } from '../analytics';
+
 export interface SecurityHeadersOptions {
   /** R2 media domain allowlisted for img-src/media-src/connect-src. */
   mediaDomain?: string;
@@ -16,6 +18,8 @@ export interface SecurityHeadersOptions {
   apiOrigins?: string[];
   /** Allow Turnstile script/frame sources (default false). */
   allowTurnstile?: boolean;
+  /** Allow Google Analytics tag/collection sources (default false). */
+  allowGoogleAnalytics?: boolean;
   /**
    * Allow inline styles (style-src 'unsafe-inline', default false).
    * React sets presentation through style props (progress fills,
@@ -34,13 +38,22 @@ export interface SecurityHeadersOptions {
 const TURNSTILE = 'https://challenges.cloudflare.com';
 
 export function contentSecurityPolicy(options: SecurityHeadersOptions = {}): string {
-  const scriptSrc = ["'self'", ...(options.allowTurnstile === true ? [TURNSTILE] : [])];
+  const scriptSrc = [
+    "'self'",
+    ...(options.allowTurnstile === true ? [TURNSTILE] : []),
+    ...(options.allowGoogleAnalytics === true ? [GA_SCRIPT_ORIGIN] : []),
+  ];
   const frameSrc = options.allowTurnstile === true ? ['frame-src', TURNSTILE] : [];
   const media = options.mediaDomain !== undefined ? [options.mediaDomain] : [];
   // The service worker's own fetch() calls are governed by the CSP on the
   // /sw.js response (X1): without the media origin in connect-src, every
   // SW-controlled visit refuses the media fetches and shows broken images.
-  const connect = ['\'self\'', ...media, ...(options.apiOrigins ?? [])];
+  const connect = [
+    '\'self\'',
+    ...media,
+    ...(options.apiOrigins ?? []),
+    ...(options.allowGoogleAnalytics === true ? [...GA_CONNECT_ORIGINS] : []),
+  ];
   const styleSrc =
     options.allowInlineStyles === true ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'";
   const directives = [

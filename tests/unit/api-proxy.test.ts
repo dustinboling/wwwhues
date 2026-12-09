@@ -737,6 +737,10 @@ describe('guards + routing', () => {
     // X1: the Worker path agrees with _headers — connect-src carries the
     // media origin so the worker's own fetch() calls are allowed it.
     expect(csp).toContain("connect-src 'self' https://media.hues.flowers")
+    // GA4 (Dustin 2026-12-09): the tag loader + measurement origins.
+    expect(csp).toContain('https://www.googletagmanager.com')
+    expect(csp).toContain('https://www.google-analytics.com')
+    expect(csp).toContain('https://region1.google-analytics.com')
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(res.headers.get('X-Frame-Options')).toBe('DENY')
     expect(res.headers.get('Strict-Transport-Security')).toContain('max-age=31536000')
