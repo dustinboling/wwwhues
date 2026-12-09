@@ -12,6 +12,10 @@
     "./styles.css": "./dist/styles.css",
     "./sw-template": "./src/sw/sw-template.ts",
     "./kill-switch": "./src/sw/kill-switch.ts",
+    "./analytics": {
+      "types": "./dist/analytics.d.ts",
+      "default": "./dist/analytics.js"
+    },
     "./sw-policy": {
       "types": "./dist/sw/sw-policy.d.ts",
       "default": "./dist/sw/sw-policy.js"

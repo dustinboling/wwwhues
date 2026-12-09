@@ -35,6 +35,28 @@ describe('security headers', () => {
     expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com");
   });
 
+  it('allowlists Google Analytics sources only when opted in', () => {
+    const base = {
+      mediaDomain: 'https://media.hues.flowers',
+      allowTurnstile: true,
+      allowInlineStyles: true,
+    };
+    const off = contentSecurityPolicy(base);
+    expect(off).not.toContain('googletagmanager.com');
+    expect(off).not.toContain('google-analytics.com');
+    const on = contentSecurityPolicy({ ...base, allowGoogleAnalytics: true });
+    expect(on).toContain("script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com");
+    expect(on).toContain(
+      'connect-src \'self\' https://media.hues.flowers https://www.google-analytics.com https://region1.google-analytics.com',
+    );
+    // Nothing else moves: apart from the GA sources the policy is identical.
+    expect(
+      on
+        .replace(' https://www.googletagmanager.com', '')
+        .replace(' https://www.google-analytics.com https://region1.google-analytics.com', ''),
+    ).toBe(off);
+  });
+
   it('renders the _headers file from the same module', () => {
     const body = renderHeadersFile({ hstsMaxAge: 300 });
     expect(body.startsWith('/*\n')).toBe(true);

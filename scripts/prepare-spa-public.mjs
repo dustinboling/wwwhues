@@ -7,6 +7,9 @@
 //   _headers            from the kit's security-headers module (SecOps #1:
 //                       the same module the Worker code applies — one policy,
 //                       two serving paths).
+//   ga-bootstrap.js     the gtag bootstrap (kit renderGaBootstrap): the
+//                       standard snippet as a same-origin file, since
+//                       script-src has no 'unsafe-inline' for it inline.
 //   sw-m.js             the legacy kill-switch (kit LEGACY_KILL_SWITCH_SOURCE):
 //                       existing /m-scope registrations update to it, then it
 //                       unregisters itself and clears the old caches (Perf #6).
@@ -27,12 +30,14 @@ const out = join(root, 'public-spa')
 // bundlers handle them, this script cannot. Same modules, same bytes.
 const { buildSecurityHeaders } = await import('../packages/ui/dist/security/headers.js')
 const { LEGACY_KILL_SWITCH_SOURCE } = await import('../packages/ui/dist/sw/kill-switch.js')
+const { renderGaBootstrap } = await import('../packages/ui/dist/analytics.js')
 
 mkdirSync(join(out, 'm-icons'), { recursive: true })
 
 const headers = buildSecurityHeaders({
   mediaDomain: 'https://media.hues.flowers',
   allowTurnstile: true,
+  allowGoogleAnalytics: true,
   // Same justification as the Worker path (server/api.ts): React sets
   // presentation through style props; script-src stays strict.
   allowInlineStyles: true,
@@ -43,10 +48,12 @@ for (const [name, value] of Object.entries(headers)) {
 }
 writeFileSync(join(out, '_headers'), `${lines.join('\n')}\n`)
 
+writeFileSync(join(out, 'ga-bootstrap.js'), renderGaBootstrap())
+
 writeFileSync(join(out, 'sw-m.js'), `${LEGACY_KILL_SWITCH_SOURCE}`)
 
 for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) {
   copyFileSync(join(root, 'public', 'm-icons', icon), join(out, 'm-icons', icon))
 }
 
-console.log('prepare-spa-public: wrote public-spa/ (_headers, sw-m.js, m-icons/)')
+console.log('prepare-spa-public: wrote public-spa/ (_headers, ga-bootstrap.js, sw-m.js, m-icons/)')

@@ -36,6 +36,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
         lead: 'Information collected automatically.',
         rest: ' Like most websites, ours may use basic cookies and analytics to understand which pages people visit and to keep the site working well. This information is about the visit, not about you personally.',
       },
+      'We use Google Analytics to understand how people visit and use the site.',
     ],
   },
   {
