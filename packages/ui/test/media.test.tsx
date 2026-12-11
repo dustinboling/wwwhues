@@ -66,6 +66,28 @@ describe('Icon', () => {
     rerender(<Icon name="pause" size={16} label="Pause" />);
     expect(screen.getByRole('img', { name: 'Pause' })).toBeDefined();
   });
+
+  it('carries the transport glyphs: previous mirrors next, volume pair shares the speaker', () => {
+    // Full-transport glyphs (Dustin 2026-12-10): previous is the next
+    // triangle mirrored across the 24-grid center, and the volume pair
+    // shares the speaker body with a wave / a mute cross.
+    const { container, rerender } = render(<Icon name="previous" size={20} />);
+    const previous = container.querySelector('path')?.getAttribute('d') ?? '';
+    expect(previous).toContain('M17 5.5v13l-7.5-6.5L17 5.5Z');
+    expect(previous).toContain('m-9.5 0v13');
+    rerender(<Icon name="next" size={20} />);
+    const next = container.querySelector('path')?.getAttribute('d') ?? '';
+    expect(next).toContain('M7 5.5v13l7.5-6.5L7 5.5Z');
+    expect(next).toContain('m9.5 0v13');
+    rerender(<Icon name="volume" size={20} />);
+    expect(container.querySelector('path')?.getAttribute('d')).toContain(
+      'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z',
+    );
+    rerender(<Icon name="volume-muted" size={20} />);
+    expect(container.querySelector('path')?.getAttribute('d')).toContain(
+      'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z',
+    );
+  });
 });
 
 describe('Image (§1d contract)', () => {

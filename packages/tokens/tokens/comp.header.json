@@ -116,10 +116,16 @@
         "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
       },
       "cluster-player-floor": {
-        "$value": "194px",
+        "$value": "374px",
         "$type": "dimension",
-        "$description": "Header right-hand cluster floor while the player shows: floored player + account + gap, so nothing spills into the padding (winter 2026: the Plan pill and its 87px floor return in spring).",
-        "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03); winter-2026 pill removal" } }
+        "$description": "Header right-hand cluster floor while the full-transport player shows: floored player + account + gap, so nothing spills into the padding (winter 2026: the Plan pill and its 87px floor return in spring).",
+        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10); winter-2026 pill removal" } }
+      },
+      "brand-playing-floor": {
+        "$value": "136px",
+        "$type": "dimension",
+        "$description": "Site header brand floor while the playing header player shows: the script logo alone (the lockup stays away under transport pressure), 136px.",
+        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10)" } }
       },
       "lockup-overline-size": {
         "$value": "11px",

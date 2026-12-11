@@ -13,6 +13,9 @@ export type IconName =
   | 'pause'
   | 'stop'
   | 'next'
+  | 'previous'
+  | 'volume'
+  | 'volume-muted'
   | 'music-note'
   | 'close'
   | 'check'
@@ -48,6 +51,9 @@ const PATHS: Record<IconName, string> = {
   pause: 'M8 5.5v13M16 5.5v13',
   stop: 'M7.5 7.5h9v9h-9v-9Z',
   next: 'M7 5.5v13l7.5-6.5L7 5.5Zm9.5 0v13',
+  previous: 'M17 5.5v13l-7.5-6.5L17 5.5Zm-9.5 0v13',
+  volume: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9.3a4 4 0 0 1 0 5.4',
+  'volume-muted': 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Zm12 1 4 4m0-4-4 4',
   'music-note': 'M4.5 17a2.8 2.2 0 1 0 5.6 0 2.8 2.2 0 1 0-5.6 0M13.9 17a2.8 2.2 0 1 0 5.6 0 2.8 2.2 0 1 0-5.6 0M10.1 17V6.5H19.5V17',
   close: 'm7 7 10 10M17 7 7 17',
   check: 'm5 12.5 4.5 4.5L19 7.5',
