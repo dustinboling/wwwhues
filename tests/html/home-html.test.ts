@@ -55,7 +55,7 @@ describe('prerendered home HTML', () => {
     expect(html).toContain('media.hues.flowers')
   })
 
-  it('carries the Sound of Hues card between the Procession figure and the status packet', () => {
+  it('carries the Sound of Hues card below the hero and the status packet', () => {
     // The shared player's home control surface (Dustin 2026-12-07): one
     // packet card in the composition for both breakpoints. The prerender
     // is idle (the shell engine only builds its audio element on first
@@ -67,11 +67,15 @@ describe('prerendered home HTML', () => {
     expect(html).toContain(`href="${HOME_SOUND.more.href}"`)
     expect(text).toContain(HOME_SOUND.more.label)
     const procession = html.indexOf('home-procession')
-    const sound = html.indexOf('home-sound hues-packet-card')
+    const hero = html.indexOf('home-hero')
     const status = html.indexOf('home-status hues-packet-card')
+    const sound = html.indexOf('home-sound hues-packet-card')
     expect(procession).toBeGreaterThanOrEqual(0)
-    expect(sound).toBeGreaterThan(procession)
-    expect(status).toBeGreaterThan(sound)
+    expect(status).toBeGreaterThan(procession)
+    expect(status).toBeGreaterThan(hero)
+    // Dustin 2026-12-10: the music card never sits above the heading —
+    // it renders below the hero and the status packet at both widths.
+    expect(sound).toBeGreaterThan(status)
     expect(html).not.toContain('<audio')
   })
 

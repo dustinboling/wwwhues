@@ -136,12 +136,12 @@ function HomeSound({ rise }: { rise: string }): JSX.Element {
 
 // Home (/): prerendered with the complete primary content. The composition
 // is per-breakpoint (Slice H opening + P6 sections): phone renders the /m
-// page order (masthead, Procession, the Sound of Hues card, status, Right
+// page order (masthead, Procession, status, the Sound of Hues card, Right
 // Now with spot art, the season rail, the dahlia rail, the full-bleed dusk
 // band, Meet Dusty, the visit packet, Gather/Sponsor side by side with the
 // green Volunteer bar, the Music packet, the Arcade banner); desktop renders
-// the Sound of Hues card, then the H1 hero block with the framed plate, the
-// overlapping status packet, packet cards, the framed dahlia strip, and the
+// the H1 hero block with the framed plate, the overlapping status packet,
+// the Sound of Hues card, packet cards, the framed dahlia strip, and the
 // framed bands. Phone-only and desktop-only variants share no ids; the
 // inactive variant is display:none, so the visible heading outline stays one
 // h1 per breakpoint. Copy is unchanged from the content module; link targets
@@ -187,13 +187,6 @@ export default function Page(): JSX.Element {
         />
         <figcaption className="home-procession__caption">{PROCESSION.caption}</figcaption>
       </figure>
-
-      {/* The Sound of Hues card rides the opening's last rise step with
-          the status block (see home.css); both breakpoints get the one
-          shared card — phone between Procession and status, desktop above
-          the hero. Placing it before the hero keeps the desktop status
-          packet's plate overlap (its -5rem pull) intact. */}
-      <HomeSound rise={rise(3)} />
 
       <section className="home-hero" aria-labelledby="home-title">
         <Eyebrow>{HERO.eyebrow}</Eyebrow>
@@ -253,6 +246,16 @@ export default function Page(): JSX.Element {
         </div>
         <p className="home-status__snapshot">{SEASON_STATUS.snapshotNote(buildDate)}</p>
       </section>
+
+      {/* The Sound of Hues card (Dustin 2026-12-07) sits below the
+          status packet at both breakpoints — under the desktop hero
+          heading and under the phone heading the status packet holds
+          (Dustin 2026-12-10: the card never sits above the heading).
+          The status packet keeps its direct-after-hero position, so
+          its plate overlap (the -5rem pull) is untouched. The card
+          rides the opening's last rise step with the status block
+          (see home.css); one shared card, no -m/-d variants. */}
+      <HomeSound rise={rise(3)} />
 
       <section className="home-section home-rightnow" aria-labelledby="right-now">
         <div className="home-headrow">
