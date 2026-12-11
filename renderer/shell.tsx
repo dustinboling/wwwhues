@@ -166,11 +166,14 @@ function RouteAnnouncer(): null {
 // desktop widths these routes wear the phone TopBar + tab bar instead
 // of the desktop header + footer (chrome-m, desktop-width only —
 // their phone presentation is the shared phone shell, unchanged).
-// P10e5b: /season/* joins chrome-m — production likewise serves the
-// /m season detail at every width, so the desktop extraction opens
-// with the TopBar and closes with the tab labels, as production's
-// does (winter 2026: without the header pill). Prerender-safe:
-// urlPathname is known at build time.
+// P10e5b put /season/* in chrome-m too — production likewise serves
+// the /m season detail at every width — but Dustin's December tablet
+// report retired that parity for the season routes: a blown-up phone
+// page is not a tablet presentation. The details wear the unified
+// shell now (SiteHeader + desktop footer at ≥768px) with the
+// season-hub chrome-nofoot precedent below it, so the phone
+// presentation — TopBar + tab bar, no footer — renders byte-for-byte
+// as before. Prerender-safe: urlPathname is known at build time.
 function chromeClassFor(pathname: string): string | undefined {
   if (
     pathname === '/nursery' ||
@@ -181,7 +184,7 @@ function chromeClassFor(pathname: string): string | undefined {
   )
     return 'hues-shell--chrome-desktop'
   if (pathname === '/about') return 'hues-shell--chrome-story'
-  if (pathname === '/help' || pathname === '/arcade' || pathname.startsWith('/season/'))
+  if (pathname === '/help' || pathname === '/arcade')
     return 'hues-shell--chrome-m hues-shell--chrome-nofoot'
   if (
     pathname === '/gather' ||
@@ -190,7 +193,8 @@ function chromeClassFor(pathname: string): string | undefined {
     pathname === '/visit' ||
     pathname === '/music' ||
     pathname === '/sponsor' ||
-    pathname === '/whats-in-season'
+    pathname === '/whats-in-season' ||
+    pathname.startsWith('/season/')
   )
     return 'hues-shell--chrome-nofoot'
   return undefined
@@ -307,7 +311,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   // Player placement — one instance only, ever (Dustin 2026-12-07: the
   // player lives in the header at all times). The VISIBLE header carries
   // it: the TopBar below 768px — and on the chrome-m routes (/help,
-  // /arcade, /season/*) at every width, since they wear the phone TopBar
+  // /arcade) at every width, since they wear the phone TopBar
   // + tab bar instead of the desktop header — the SiteHeader everywhere
   // else (including below 768px on the no-/m routes that wear it there;
   // chrome-bare hides the whole frame, player with it). While no track

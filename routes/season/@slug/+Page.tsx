@@ -57,18 +57,17 @@ function PhoneFlowerCard({ flower }: { flower: SeasonFlower }): JSX.Element {
 }
 
 // Season detail (/season/:slug, N1): one responsive composition at
-// every width (P10e5c, the /help + /arcade chrome-m precedent).
-// Production has no desktop season page — desktop visitors get the
-// /m/season/[slug] page rendered at full width — so staging renders
-// the /m order everywhere: the hero band, the group card art with its
-// when chip, and the flower cards stacked with their paintings cropped
-// edge-to-edge as production crops them (Q6: kind="photo" cover,
-// overriding the pad-never-crop plate rule for season cards
-// specifically). The retired Slice B desktop variant (3-column flower
-// grid) ran ~1,100–1,270px shorter than production's stacked list on
-// the two long seasons; the single stacked composition matches
-// production's desktop height by construction. One h1 at every width,
-// carried by the hero band.
+// every width — the same content, order, and words, one h1 carried by
+// the hero band. Below 768px it is the /m order byte-for-byte: the
+// hero band, the group card art with its when chip, and the flower
+// cards stacked with their paintings cropped edge-to-edge (Q6:
+// kind="photo" cover, overriding the pad-never-crop plate rule for
+// season cards specifically). At ≥768px the same composition opens
+// into a real tablet/desktop presentation under the unified shell —
+// flower cards in a grid (2 columns to 1023px, 3 above), a taller
+// group art band — instead of the old stretched phone column
+// (Dustin's December tablet report retired the P10e5b/P10e5c
+// full-width /m parity for the season routes).
 //
 // Preloads: the head preload covers the first group card art (cover
 // fit, the rendered URL); the art loads lazily in-viewport below the
