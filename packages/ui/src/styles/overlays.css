@@ -218,10 +218,51 @@
 }
 
 .hues-player__next,
+.hues-player__previous,
+.hues-player__mute,
 .hues-player__stop {
   flex: none;
   width: var(--player-control-size);
   height: var(--player-control-size);
+}
+
+/* Seek + volume groups (full transport): slim in-row clusters — the
+ * seek slider flanked by tabular elapsed/total times, the mute round
+ * beside the volume slider. Native range inputs under the kit's global
+ * :focus-visible ring; the poppy accent ties them to the play round. */
+.hues-player__seek,
+.hues-player__volume {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-050);
+}
+
+.hues-player__time {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--player-header-set-size);
+  line-height: var(--player-header-set-leading);
+  color: var(--color-text-faint);
+}
+
+.hues-player__slider {
+  width: var(--player-header-seek-width);
+  height: var(--space-250);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--player-play-fill);
+  cursor: pointer;
+}
+
+.hues-player__slider--volume {
+  width: var(--player-header-volume-width);
+}
+
+.hues-player__slider:disabled {
+  cursor: default;
 }
 
 @media (min-width: 1024px) {
@@ -238,12 +279,18 @@
  * right-hand cluster (the app renders this instead of the floating card at
  * the widths where the desktop header shows). True one-line compact row:
  * dot, titles (title + set side by side, single line each, ellipsis),
- * next, play/pause, stop — all on one line, vertically centered, fitting
- * inside the header's existing content height so the header never grows.
- * Title wins: the set label shrinks three times faster and hides at the
- * nav-pill width (1280px) where the nine-item pill leaves the player
- * narrowest. The titles floor at 4ch so the narrowest player still shows
- * an ellipsized title sliver instead of collapsing to zero.
+ * previous, play/pause, next, stop, the seek bar with elapsed/total
+ * times, the mute round with the volume slider — all on one line,
+ * vertically centered, fitting inside the header's existing content
+ * height so the header never grows. The pill sizes to its content up to
+ * the room the header spares: full title where it fits, and where the
+ * header genuinely runs out of room the title yields first (ellipsis
+ * down to the 2ch floor) — never a control. The set label shrinks
+ * three times faster and hides at the nav-pill width (1280px) where
+ * the nine-item pill leaves the player narrowest; the seek times hide
+ * there too, and below 1024px, showing only where the header spares
+ * them (the slider's value text still announces both times to assistive
+ * technology at every width).
  * Later in source than the corner-card block, so it wins
  * at equal specificity wherever both match. */
 .hues-player--header {
@@ -255,7 +302,7 @@
   flex: 0 1 auto;
   min-width: 0;
   width: auto;
-  max-width: 18ch;
+  max-width: 100%;
   margin: 0;
   /* Height = account button height (Dustin 2026-12-07): the account token
    * minus this card's own vertical padding — content-box throughout, like
@@ -278,8 +325,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-050);
-  flex: 0 1 auto;
-  min-width: 4ch;
+  flex: 1 1 auto;
+  min-width: 2ch;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -302,22 +349,45 @@
 }
 
 .hues-player--header .hues-player__toggle,
+.hues-player--header .hues-player__previous,
 .hues-player--header .hues-player__next,
-.hues-player--header .hues-player__stop {
-  width: var(--player-header-control-size);
-  height: var(--player-header-control-size);
+.hues-player--header .hues-player__stop,
+.hues-player--header .hues-player__mute {
+  width: var(--player-header-transport-size);
+  height: var(--player-header-transport-size);
   flex: none;
 }
 
 .hues-player--header .hues-player__toggle svg,
+.hues-player--header .hues-player__previous svg,
 .hues-player--header .hues-player__next svg,
-.hues-player--header .hues-player__stop svg {
+.hues-player--header .hues-player__stop svg,
+.hues-player--header .hues-player__mute svg {
   width: var(--player-header-icon-size);
   height: var(--player-header-icon-size);
 }
 
+/* Seek times show only where the header spares them: from 1024px up
+ * the times ride beside the slider, while below 1024px (Menu
+ * pressure) the slider rides alone — and the 1280px rule below hides
+ * them again at the nav-pill width (pill pressure), winning at equal
+ * specificity by source order. Hidden spans leave the flex layout
+ * entirely, so the chrome floor below never counts them. */
+.hues-player--header .hues-player__time {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hues-player--header .hues-player__time {
+    display: block;
+  }
+}
+
 @media (min-width: 1280px) {
   .hues-player--header .hues-player__set {
+    display: none;
+  }
+  .hues-player--header .hues-player__time {
     display: none;
   }
 }
@@ -432,6 +502,39 @@
 
 .hues-player--header .hues-player__titles {
   min-width: 2ch;
+}
+
+/* Full-transport playing row (Dustin 2026-12-10): the wider pill needs
+ * ~230px more than the three-round pill it replaces, and the 1280px
+ * row is exactly full — so while the playing header player shows, the
+ * squeeze deepens, playing-only (the idle note button is small chrome
+ * and keeps the rules above). The brand lockup stays away — the script
+ * logo alone is the brand under transport pressure, as on the no-/m
+ * phone rows — dropping the brand to its logo-only floor; the pill's
+ * chrome tightens a second step (zero list gap, 4px paddings, token
+ * steps only), freeing a further ~110px with every link's full text
+ * kept. Measured budget at 1280px: brand 136 + pill ~555 + cluster
+ * ~445 inside the 1200px inner content, every control visible, the
+ * title ellipsizing past ~13 characters instead of the old two-letter
+ * stub. Every selector ties the rules above at equal specificity and
+ * sits later in source, so it wins exactly while playing. */
+.hues-site-header:has(.hues-player) .hues-site-header__lockup {
+  display: none;
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__brand {
+  min-width: var(--header-brand-playing-floor);
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill ul {
+  gap: 0;
+  padding-left: var(--space-050);
+  padding-right: var(--space-050);
+}
+
+.hues-site-header:has(.hues-player) .hues-site-header__pill a {
+  padding-left: var(--space-050);
+  padding-right: var(--space-050);
 }
 
 /* Phone header player chip + panel (Dustin 2026-12-07): below 768px the

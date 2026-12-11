@@ -57,12 +57,19 @@ import {
 } from '../content/site'
 import {
   currentTrack,
+  formatTime,
   nextTrack,
   playParkMusic,
+  previousTrack,
   restorePlayback,
+  seekTo,
+  setVolume,
   stopPlayer,
+  toggleMute,
   togglePlay,
+  useAudioProgress,
   usePlayerState,
+  usePlayerVolume,
 } from './player'
 import { MUSIC_SETS, SOUND_OF_HUES, musicSetByKey } from '../content/music'
 
@@ -260,6 +267,12 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   // player lives in the header at all times), /music included.
   const player = usePlayerState()
   const song = currentTrack(player)
+  // Full-transport feeds for the in-header MiniPlayer (Dustin
+  // 2026-12-10): live seek position plus the volume preference, from
+  // the one shared element — the Music page's Progress reads the same
+  // hooks, so every surface stays in sync.
+  const { currentTime, duration } = useAudioProgress(song !== null)
+  const playerVolume = usePlayerVolume()
   const miniTrack =
     song === null || urlPathname === '/music'
       ? null
@@ -402,9 +415,23 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
                   <MiniPlayer
                     track={miniTrack}
                     playing={player.playing}
+                    onPrevious={previousTrack}
                     onPlayPause={togglePlay}
                     onStop={stopPlayer}
                     onNext={nextTrack}
+                    seek={{
+                      currentTime,
+                      duration,
+                      elapsedLabel: formatTime(currentTime),
+                      totalLabel: formatTime(duration),
+                      onSeek: seekTo,
+                    }}
+                    volume={{
+                      volume: playerVolume.volume,
+                      muted: playerVolume.muted,
+                      onVolumeChange: setVolume,
+                      onToggleMute: toggleMute,
+                    }}
                     reserveSpace={false}
                     className="hues-player--header"
                   />

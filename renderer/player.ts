@@ -17,8 +17,10 @@ import { MUSIC_SETS, musicSetByKey, type MusicTrack } from '../content/music'
  * auto-playing) from the persisted set key + index — the queue itself
  * rebuilds from content/music.ts, never from storage.
  *
- * No volume or mute controls: the current site's player has none, and
- * neither does Mina's MiniPlayer anatomy — parity is the absence.
+ * Volume and mute (Dustin 2026-12-10: the header player carries the
+ * full transport, superseding old-site parity): a volume value plus a
+ * mute toggle applied to the one shared audio element, persisted under
+ * its own storage key so stopping playback never wipes the preference.
  */
 
 export type PlayerTrack = MusicTrack
@@ -29,6 +31,11 @@ export interface PlayerState {
   queue: PlayerTrack[]
   index: number
   playing: boolean
+}
+
+export interface PlayerVolume {
+  volume: number
+  muted: boolean
 }
 
 const IDLE: PlayerState = {
@@ -44,6 +51,28 @@ const STORAGE_KEY = 'hues.player'
 let state: PlayerState = IDLE
 let audio: HTMLAudioElement | null = null
 const listeners = new Set<() => void>()
+
+// Volume preference: module-level beside playback state (never inside
+// it — stopping playback resets playback state to idle but must keep
+// the visitor's volume). Shares the listener set, so one emit wakes
+// both the playback and the volume snapshots below.
+const VOLUME_STORAGE_KEY = 'hues.player.volume'
+const FULL_VOLUME = 1
+
+let volume = FULL_VOLUME
+let muted = false
+let volumeRestored = false
+
+// The volume snapshot MUST be reference-stable while the values are
+// unchanged: useSyncExternalStore compares snapshots with Object.is,
+// and a fresh object per call reads as a hydration mismatch (React
+// #418) plus an infinite re-render loop. Mutated only beside volume.
+let volumeSnapshot: PlayerVolume = { volume: FULL_VOLUME, muted: false }
+const SERVER_VOLUME_SNAPSHOT: PlayerVolume = { volume: FULL_VOLUME, muted: false }
+
+function syncVolumeSnapshot(): void {
+  volumeSnapshot = { volume, muted }
+}
 
 function emit(): void {
   listeners.forEach((listener) => listener())
@@ -117,7 +146,7 @@ export function nextTrack(): void {
   step(1)
 }
 
-/** The previous song in the set, wrapping (Media Session only). */
+/** The previous song in the set, wrapping — the header transport and Media Session. */
 export function previousTrack(): void {
   step(-1)
 }
@@ -141,6 +170,8 @@ function getAudio(): HTMLAudioElement {
   // policy): the track lists never download audio speculatively.
   el.preload = 'metadata'
   el.style.display = 'none'
+  restoreVolume()
+  applyVolume(el)
   document.body.appendChild(el)
   el.addEventListener('ended', () => step(1))
   el.addEventListener('play', () => setState({ playing: true }))
@@ -271,6 +302,105 @@ export function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
   const rest = Math.floor(seconds % 60)
   return `${minutes}:${rest.toString().padStart(2, '0')}`
+}
+
+/** Clamp a volume value into 0..1 (pure: unit-tested). Non-finite input resets to full. */
+export function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return FULL_VOLUME
+  return Math.min(1, Math.max(0, value))
+}
+
+function getVolumeSnapshot(): PlayerVolume {
+  return volumeSnapshot
+}
+
+function getServerVolumeSnapshot(): PlayerVolume {
+  return SERVER_VOLUME_SNAPSHOT
+}
+
+/** Live volume preference for the header transport's volume control. */
+export function usePlayerVolume(): PlayerVolume {
+  return useSyncExternalStore(subscribe, getVolumeSnapshot, getServerVolumeSnapshot)
+}
+
+function applyVolume(el: HTMLAudioElement): void {
+  el.volume = volume
+  el.muted = muted
+}
+
+/**
+ * Set the shared element's volume (0..1, clamped). Raising the volume
+ * above zero unmutes — the standard native-app behavior — so the
+ * slider alone can always bring the sound back.
+ */
+export function setVolume(value: number): void {
+  volume = clampVolume(value)
+  if (volume > 0) muted = false
+  syncVolumeSnapshot()
+  if (audio !== null) applyVolume(audio)
+  persistVolume()
+  emit()
+}
+
+/** Flip the shared element's mute flag, keeping the volume value. */
+export function toggleMute(): void {
+  muted = !muted
+  syncVolumeSnapshot()
+  if (audio !== null) applyVolume(audio)
+  persistVolume()
+  emit()
+}
+
+/** Parse the persisted volume preference (pure: unit-tested). */
+export function parseStoredVolume(raw: string | null): PlayerVolume | null {
+  if (raw === null || raw === '') return null
+  try {
+    const parsed = JSON.parse(raw) as Partial<PlayerVolume>
+    if (typeof parsed.volume !== 'number' || !Number.isFinite(parsed.volume)) return null
+    if (parsed.volume < 0 || parsed.volume > 1) return null
+    if (typeof parsed.muted !== 'boolean') return null
+    return { volume: parsed.volume, muted: parsed.muted }
+  } catch {
+    return null
+  }
+}
+
+/** Serialize the persisted volume preference (pure: unit-tested). */
+export function serializeStoredVolume(preference: PlayerVolume): string {
+  return JSON.stringify(preference)
+}
+
+function persistVolume(): void {
+  const store = storage()
+  if (store === null) return
+  try {
+    store.setItem(VOLUME_STORAGE_KEY, serializeStoredVolume({ volume, muted }))
+  } catch {
+    /* persistence is best-effort (private mode, quota) */
+  }
+}
+
+/**
+ * Read the persisted volume preference once, lazily — the first time
+ * the shared element exists (module import never touches storage, so
+ * the prerender stays pure). A corrupt entry keeps full volume.
+ */
+function restoreVolume(): void {
+  if (volumeRestored) return
+  volumeRestored = true
+  const store = storage()
+  if (store === null) return
+  let raw: string | null = null
+  try {
+    raw = store.getItem(VOLUME_STORAGE_KEY)
+  } catch {
+    return
+  }
+  const restored = parseStoredVolume(raw)
+  if (restored === null) return
+  volume = restored.volume
+  muted = restored.muted
+  syncVolumeSnapshot()
 }
 
 export interface RestoredPlayback {

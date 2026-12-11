@@ -4,7 +4,7 @@ import { join } from 'node:path';
 // relative URLs against the document base and drops file:// bases, and a
 // same-name import is silently shadowed by that global.
 import { URL as NodeURL, fileURLToPath } from 'node:url';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
@@ -138,6 +138,119 @@ describe('MiniPlayer', () => {
     expect(disconnect).toHaveBeenCalled();
     expect(document.documentElement.style.getPropertyValue('--shell-player-height')).toBe('');
     vi.unstubAllGlobals();
+  });
+
+  it('carries the full transport in row order: previous, toggle, next, stop, seek, volume', () => {
+    // Header transport (Dustin 2026-12-10): the playing-state pill
+    // carries previous, the seek bar with times, and the volume
+    // control beside the existing next/toggle/stop — one row, in this
+    // order, every control labelled.
+    const seek = { currentTime: 65, duration: 214, elapsedLabel: '1:05', totalLabel: '3:34', onSeek: () => {} };
+    const volume = { volume: 0.8, muted: false, onVolumeChange: () => {}, onToggleMute: () => {} };
+    render(
+      <AppShell>
+        <MiniPlayer track={track} playing onPrevious={() => {}} onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} seek={seek} volume={volume} />
+      </AppShell>,
+    );
+    const bar = document.querySelector('.hues-player') as HTMLElement;
+    expect(within(bar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Previous track',
+      'Pause Meadow Song',
+      'Next track',
+      'Stop Meadow Song',
+      'Mute Meadow Song',
+    ]);
+    expect(screen.getByRole('slider', { name: 'Seek in Meadow Song' })).toBeDefined();
+    expect(screen.getByRole('slider', { name: 'Volume' })).toBeDefined();
+    const seekGroup = bar.querySelector('.hues-player__seek') as HTMLElement;
+    expect(within(seekGroup).getByText('1:05')).toBeDefined();
+    expect(within(seekGroup).getByText('3:34')).toBeDefined();
+    const order = ['.hues-player__previous', '.hues-player__toggle', '.hues-player__next', '.hues-player__stop', '.hues-player__seek', '.hues-player__volume'].map(
+      (selector) => [...bar.children].indexOf(bar.querySelector(selector) as Element),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('seeks through the slider and announces position as value text', () => {
+    const onSeek = vi.fn();
+    render(
+      <AppShell>
+        <MiniPlayer track={track} seek={{ currentTime: 65, duration: 214, elapsedLabel: '1:05', totalLabel: '3:34', onSeek }} />
+      </AppShell>,
+    );
+    const slider = screen.getByRole('slider', { name: 'Seek in Meadow Song' }) as HTMLInputElement;
+    expect(slider.getAttribute('type')).toBe('range');
+    expect(slider.min).toBe('0');
+    expect(slider.max).toBe('214');
+    expect(slider.getAttribute('step')).toBe('1');
+    expect(slider.value).toBe('65');
+    expect(slider.getAttribute('aria-valuetext')).toBe('1:05 of 3:34');
+    slider.focus();
+    expect(document.activeElement).toBe(slider);
+    fireEvent.change(slider, { target: { value: '90' } });
+    expect(onSeek).toHaveBeenCalledWith(90);
+  });
+
+  it('disables the seek slider until metadata lands (never NaN into the DOM)', () => {
+    render(
+      <AppShell>
+        <MiniPlayer track={track} seek={{ currentTime: Number.NaN, duration: Number.NaN, elapsedLabel: '0:00', totalLabel: '0:00', onSeek: () => {} }} />
+      </AppShell>,
+    );
+    const slider = document.querySelector('.hues-player__seek .hues-player__slider') as HTMLInputElement;
+    expect(slider.disabled).toBe(true);
+    expect(slider.max).toBe('1');
+    // The zero value as rendered: jsdom's range value property
+    // misreads an exact 0 (a jsdom quirk — browsers report 0), so the
+    // assertion reads the attribute React wrote.
+    expect(slider.getAttribute('value')).toBe('0');
+  });
+
+  it('mutes through the mute round and announces volume as percent', async () => {
+    const user = userEvent.setup();
+    const onToggleMute = vi.fn();
+    const onVolumeChange = vi.fn();
+    const { rerender } = render(
+      <AppShell>
+        <MiniPlayer track={track} volume={{ volume: 0.8, muted: false, onVolumeChange, onToggleMute }} />
+      </AppShell>,
+    );
+    const slider = screen.getByRole('slider', { name: 'Volume' }) as HTMLInputElement;
+    expect(slider.getAttribute('type')).toBe('range');
+    expect(slider.min).toBe('0');
+    expect(slider.max).toBe('1');
+    expect(slider.getAttribute('step')).toBe('0.05');
+    expect(slider.value).toBe('0.8');
+    expect(slider.getAttribute('aria-valuetext')).toBe('80 percent');
+    slider.focus();
+    expect(document.activeElement).toBe(slider);
+    await user.click(screen.getByRole('button', { name: 'Mute Meadow Song' }));
+    expect(onToggleMute).toHaveBeenCalledTimes(1);
+    fireEvent.change(slider, { target: { value: '0.5' } });
+    expect(onVolumeChange).toHaveBeenCalledWith(0.5);
+    rerender(
+      <AppShell>
+        <MiniPlayer track={track} volume={{ volume: 0.8, muted: true, onVolumeChange, onToggleMute }} />
+      </AppShell>,
+    );
+    expect(screen.getByRole('button', { name: 'Unmute Meadow Song' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('slider', { name: 'Volume' }).getAttribute('aria-valuetext')).toBe('Muted, 80 percent');
+  });
+
+  it('renders the base row when seek and volume are omitted', () => {
+    // The extra transport is additive: without seek/volume props the
+    // bar keeps its dot/title/next/toggle/stop anatomy (and no
+    // previous round without its handler).
+    render(
+      <AppShell>
+        <MiniPlayer track={track} playing onPlayPause={() => {}} onStop={() => {}} onNext={() => {}} />
+      </AppShell>,
+    );
+    expect(screen.queryByRole('button', { name: 'Previous track' })).toBeNull();
+    expect(document.querySelector('.hues-player__previous')).toBeNull();
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(document.querySelector('.hues-player__seek')).toBeNull();
+    expect(document.querySelector('.hues-player__volume')).toBeNull();
   });
 
   it('reserves no shell space when reserveSpace is false (in-header placement)', () => {

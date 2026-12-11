@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  clampVolume,
   parseRestoredPlayback,
+  parseStoredVolume,
   serializeRestoredPlayback,
+  serializeStoredVolume,
   stepIndex,
 } from '../../renderer/player'
 
@@ -39,5 +42,39 @@ describe('restored playback', () => {
     expect(parseRestoredPlayback('{"groupKey":"vocals","index":19}')).toBeNull()
     expect(parseRestoredPlayback('{"groupKey":"vocals","index":-1}')).toBeNull()
     expect(parseRestoredPlayback('{"groupKey":"vocals","index":2.5}')).toBeNull()
+  })
+})
+
+describe('volume preference', () => {
+  it('clamps values into 0..1, resetting non-finite input to full', () => {
+    expect(clampVolume(0.5)).toBe(0.5)
+    expect(clampVolume(0)).toBe(0)
+    expect(clampVolume(1)).toBe(1)
+    expect(clampVolume(-0.2)).toBe(0)
+    expect(clampVolume(1.4)).toBe(1)
+    expect(clampVolume(Number.NaN)).toBe(1)
+    expect(clampVolume(Number.POSITIVE_INFINITY)).toBe(1)
+  })
+
+  it('round-trips the volume and mute flags', () => {
+    expect(serializeStoredVolume({ volume: 0.6, muted: true })).toBe(
+      '{"volume":0.6,"muted":true}',
+    )
+    expect(parseStoredVolume('{"volume":0.6,"muted":true}')).toEqual({
+      volume: 0.6,
+      muted: true,
+    })
+  })
+
+  it('rejects corrupt or out-of-range entries (null keeps full volume)', () => {
+    expect(parseStoredVolume(null)).toBeNull()
+    expect(parseStoredVolume('')).toBeNull()
+    expect(parseStoredVolume('not json')).toBeNull()
+    expect(parseStoredVolume('{"volume":0.5}')).toBeNull()
+    expect(parseStoredVolume('{"muted":false}')).toBeNull()
+    expect(parseStoredVolume('{"volume":"0.5","muted":false}')).toBeNull()
+    expect(parseStoredVolume('{"volume":-0.1,"muted":false}')).toBeNull()
+    expect(parseStoredVolume('{"volume":1.1,"muted":false}')).toBeNull()
+    expect(parseStoredVolume('{"volume":0.5,"muted":"no"}')).toBeNull()
   })
 })
