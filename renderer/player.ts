@@ -33,6 +33,11 @@ export interface PlayerState {
   playing: boolean
 }
 
+export interface PlayerVolume {
+  volume: number
+  muted: boolean
+}
+
 const IDLE: PlayerState = {
   groupKey: null,
   groupLabel: null,
@@ -57,6 +62,17 @@ const FULL_VOLUME = 1
 let volume = FULL_VOLUME
 let muted = false
 let volumeRestored = false
+
+// The volume snapshot MUST be reference-stable while the values are
+// unchanged: useSyncExternalStore compares snapshots with Object.is,
+// and a fresh object per call reads as a hydration mismatch (React
+// #418) plus an infinite re-render loop. Mutated only beside volume.
+let volumeSnapshot: PlayerVolume = { volume: FULL_VOLUME, muted: false }
+const SERVER_VOLUME_SNAPSHOT: PlayerVolume = { volume: FULL_VOLUME, muted: false }
+
+function syncVolumeSnapshot(): void {
+  volumeSnapshot = { volume, muted }
+}
 
 function emit(): void {
   listeners.forEach((listener) => listener())
@@ -288,11 +304,6 @@ export function formatTime(seconds: number): string {
   return `${minutes}:${rest.toString().padStart(2, '0')}`
 }
 
-export interface PlayerVolume {
-  volume: number
-  muted: boolean
-}
-
 /** Clamp a volume value into 0..1 (pure: unit-tested). Non-finite input resets to full. */
 export function clampVolume(value: number): number {
   if (!Number.isFinite(value)) return FULL_VOLUME
@@ -300,11 +311,11 @@ export function clampVolume(value: number): number {
 }
 
 function getVolumeSnapshot(): PlayerVolume {
-  return { volume, muted }
+  return volumeSnapshot
 }
 
 function getServerVolumeSnapshot(): PlayerVolume {
-  return { volume: FULL_VOLUME, muted: false }
+  return SERVER_VOLUME_SNAPSHOT
 }
 
 /** Live volume preference for the header transport's volume control. */
@@ -325,6 +336,7 @@ function applyVolume(el: HTMLAudioElement): void {
 export function setVolume(value: number): void {
   volume = clampVolume(value)
   if (volume > 0) muted = false
+  syncVolumeSnapshot()
   if (audio !== null) applyVolume(audio)
   persistVolume()
   emit()
@@ -333,6 +345,7 @@ export function setVolume(value: number): void {
 /** Flip the shared element's mute flag, keeping the volume value. */
 export function toggleMute(): void {
   muted = !muted
+  syncVolumeSnapshot()
   if (audio !== null) applyVolume(audio)
   persistVolume()
   emit()
@@ -387,6 +400,7 @@ function restoreVolume(): void {
   if (restored === null) return
   volume = restored.volume
   muted = restored.muted
+  syncVolumeSnapshot()
 }
 
 export interface RestoredPlayback {

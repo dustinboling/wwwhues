@@ -401,8 +401,9 @@ test.describe('shell baselines', () => {
       const contentHeight = innerBox!.height - (paddingY as number)
       expect(playerBox!.height).toBeLessThanOrEqual(contentHeight)
       // One-line compact row, rendered: dot, title, set (when visible —
-      // it hides at the 1280 nav-pill width so the title wins), next,
-      // play/pause, stop share one vertical center within the player, and
+      // it hides at the 1280 nav-pill width so the title wins), previous,
+      // play/pause, next, stop, the seek slider, the mute round, and the
+      // volume slider share one vertical center within the player, and
       // the player is shallower than two stacked control rows.
       const playerCenterY = playerBox!.y + playerBox!.height / 2
       const dotBox = await player.locator('.hues-player__dot').boundingBox()
@@ -410,15 +411,33 @@ test.describe('shell baselines', () => {
       const setLocator = player.locator('.hues-player__set')
       const setVisible = await setLocator.isVisible().catch(() => false)
       const setBox = setVisible ? await setLocator.boundingBox() : null
+      const prevBox = await player.getByRole('button', { name: 'Previous track' }).boundingBox()
       const nextBox = await player.getByRole('button', { name: 'Next track' }).boundingBox()
       const toggleBox = await player.getByRole('button', { name: /^(Play|Pause) / }).boundingBox()
       const stopBox = await player.getByRole('button', { name: /^Stop / }).boundingBox()
-      for (const box of [dotBox, titleBox, nextBox, toggleBox, stopBox]) {
+      const seekBox = await player.getByRole('slider', { name: /^Seek in / }).boundingBox()
+      const muteBox = await player.getByRole('button', { name: /^(Mute|Unmute) / }).boundingBox()
+      const volumeBox = await player.getByRole('slider', { name: 'Volume' }).boundingBox()
+      for (const box of [dotBox, titleBox, prevBox, nextBox, toggleBox, stopBox, seekBox, muteBox, volumeBox]) {
         expect(box).not.toBeNull()
         expect(Math.abs(box!.y + box!.height / 2 - playerCenterY)).toBeLessThanOrEqual(2)
         expect(box!.y).toBeGreaterThanOrEqual(playerBox!.y)
         expect(box!.y + box!.height).toBeLessThanOrEqual(playerBox!.y + playerBox!.height)
       }
+      // Full transport (Dustin 2026-12-10): every control visible and
+      // labelled — the seek slider announces its position, the volume
+      // slider its percent. At the 1280 nav-pill width the seek times
+      // stay away (pill pressure — the slider's value text still
+      // announces both times), so the slider rides alone.
+      await expect(player.getByRole('button', { name: 'Previous track' })).toBeVisible()
+      await expect(player.getByRole('slider', { name: /^Seek in / })).toBeVisible()
+      await expect(player.getByRole('slider', { name: 'Volume' })).toBeVisible()
+      await expect(player.locator('.hues-player__time').first()).toBeHidden()
+      // The wider pill (Dustin 2026-12-10): past 300px at 1280 (the
+      // old three-round pill measured ~157), and the title no longer a
+      // stub — past 60px where the old row showed two letters.
+      expect(playerBox!.width).toBeGreaterThan(300)
+      expect(titleBox!.width).toBeGreaterThanOrEqual(60)
       if (setBox !== null) {
         expect(Math.abs(setBox.y + setBox.height / 2 - playerCenterY)).toBeLessThanOrEqual(2)
         expect(setBox.y).toBeGreaterThanOrEqual(playerBox!.y)
@@ -456,6 +475,15 @@ test.describe('shell baselines', () => {
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
       }
+      // Playing-only squeeze (Dustin 2026-12-10): the brand lockup
+      // stays away (script logo alone), while every nav-pill link keeps
+      // its full text — the squeeze comes from chrome, never text.
+      await expect(header.locator('.hues-site-header__lockup')).toBeHidden()
+      const clippedLinks = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('.hues-site-header__pill a')]
+        return links.filter((link) => link.scrollWidth > link.clientWidth + 1).length
+      })
+      expect(clippedLinks).toBe(0)
       // Height = account button height (Dustin 2026-12-07): exact
       // equality on the rendered border boxes.
       expect(playerBox!.height).toBe(accountBox!.height)
@@ -488,6 +516,21 @@ test.describe('shell baselines', () => {
     const player = page.locator('.hues-player')
     await expect(player).toBeVisible()
     await expect(player).toHaveAttribute('data-playing', 'true')
+    // Full transport at iPad width (Dustin 2026-12-10): previous, both
+    // sliders, and — the 1024–1279 band spares them — both seek times
+    // beside the slider. The title renders in full (never truncated):
+    // its scroll width fits its client width.
+    await expect(player.getByRole('button', { name: 'Previous track' })).toBeVisible()
+    await expect(player.getByRole('slider', { name: /^Seek in / })).toBeVisible()
+    await expect(player.getByRole('slider', { name: 'Volume' })).toBeVisible()
+    await expect(player.locator('.hues-player__time')).toHaveCount(2)
+    await expect(player.locator('.hues-player__time').first()).toBeVisible()
+    const titleClipped = await page.evaluate(() => {
+      const title = document.querySelector('.hues-player__title')
+      if (title === null) return null
+      return title.scrollWidth > title.clientWidth + 1
+    })
+    expect(titleClipped).toBe(false)
     // Height = account button height (Dustin 2026-12-07): exact equality
     // on the rendered border boxes. Rendered assertions only — no new
     // baseline; the 1280 locator shot already pins the player's pixels.
