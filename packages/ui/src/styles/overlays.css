@@ -496,10 +496,12 @@
  * chrome tightens a second step (zero list gap, 4px paddings, token
  * steps only), freeing a further ~110px with every link's full text
  * kept. Measured budget at 1280px: brand 136 + pill ~555 + cluster
- * ~445 inside the 1200px inner content, every control visible, the
- * title ellipsizing past ~13 characters instead of the old two-letter
- * stub. Every selector ties the rules above at equal specificity and
- * sits later in source, so it wins exactly while playing. */
+ * ~461 inside the 1200px inner content, every control visible, the
+ * title ellipsizing past ~6 characters (Dustin 2026-12-11: the
+ * pill-filling rounds and the longer seek narrowed the 1280 title;
+ * the roomier widths keep the full title). Every selector ties the
+ * rules above at equal specificity and sits later in source, so it
+ * wins exactly while playing. */
 .hues-site-header:has(.hues-player) .hues-site-header__lockup {
   display: none;
 }

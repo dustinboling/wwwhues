@@ -400,17 +400,16 @@ test.describe('shell baselines', () => {
       expect(paddingY).not.toBeNull()
       const contentHeight = innerBox!.height - (paddingY as number)
       expect(playerBox!.height).toBeLessThanOrEqual(contentHeight)
-      // One-line compact row, rendered: dot, title, set (when visible —
-      // it hides at the 1280 nav-pill width so the title wins), previous,
-      // play/pause, next, stop, the seek slider, the mute round, and the
-      // volume slider share one vertical center within the player, and
-      // the player is shallower than two stacked control rows.
+      // One-line compact row, rendered: dot, the song title alone,
+      // previous, play/pause, next, stop, the seek slider, the mute
+      // round, and the volume slider share one vertical center within
+      // the player, and the player is shallower than two stacked
+      // control rows. The set label and the seek times never display
+      // in the header player (Dustin 2026-12-11) — the title is the
+      // only visible text.
       const playerCenterY = playerBox!.y + playerBox!.height / 2
       const dotBox = await player.locator('.hues-player__dot').boundingBox()
       const titleBox = await player.locator('.hues-player__title').boundingBox()
-      const setLocator = player.locator('.hues-player__set')
-      const setVisible = await setLocator.isVisible().catch(() => false)
-      const setBox = setVisible ? await setLocator.boundingBox() : null
       const prevBox = await player.getByRole('button', { name: 'Previous track' }).boundingBox()
       const nextBox = await player.getByRole('button', { name: 'Next track' }).boundingBox()
       const toggleBox = await player.getByRole('button', { name: /^(Play|Pause) / }).boundingBox()
@@ -426,27 +425,47 @@ test.describe('shell baselines', () => {
       }
       // Full transport (Dustin 2026-12-10): every control visible and
       // labelled — the seek slider announces its position, the volume
-      // slider its percent. At the 1280 nav-pill width the seek times
-      // stay away (pill pressure — the slider's value text still
-      // announces both times), so the slider rides alone.
+      // slider its percent. The set label and the seek times stay in
+      // the DOM but never display (Dustin 2026-12-11): the slider
+      // rides alone, its value text still announcing both times.
       await expect(player.getByRole('button', { name: 'Previous track' })).toBeVisible()
       await expect(player.getByRole('slider', { name: /^Seek in / })).toBeVisible()
       await expect(player.getByRole('slider', { name: 'Volume' })).toBeVisible()
+      await expect(player.locator('.hues-player__set')).toHaveCount(1)
+      await expect(player.locator('.hues-player__set')).toBeHidden()
+      await expect(player.locator('.hues-player__time')).toHaveCount(2)
       await expect(player.locator('.hues-player__time').first()).toBeHidden()
-      // The wider pill (Dustin 2026-12-10): past 300px at 1280 (the
-      // old three-round pill measured ~157), and the title no longer a
-      // stub — past 60px where the old row showed two letters.
-      expect(playerBox!.width).toBeGreaterThan(300)
-      expect(titleBox!.width).toBeGreaterThanOrEqual(60)
-      if (setBox !== null) {
-        expect(Math.abs(setBox.y + setBox.height / 2 - playerCenterY)).toBeLessThanOrEqual(2)
-        expect(setBox.y).toBeGreaterThanOrEqual(playerBox!.y)
-        expect(setBox.y + setBox.height).toBeLessThanOrEqual(playerBox!.y + playerBox!.height)
-        // Same line as the title, not stacked below it.
-        expect(Math.abs(setBox.y + setBox.height / 2 - (titleBox!.y + titleBox!.height / 2))).toBeLessThanOrEqual(2)
-        await expect(setLocator).toHaveCSS('white-space', 'nowrap')
-        await expect(setLocator).toHaveCSS('text-overflow', 'ellipsis')
+      await expect(player.locator('.hues-player__time').last()).toBeHidden()
+      // Transport fills the pill (Dustin 2026-12-11): every round —
+      // previous, play/pause, next, stop, mute — renders at the
+      // pill-height size with the larger glyph, and the seek slider
+      // rides longer where the set label and times used to be.
+      for (const box of [prevBox, toggleBox, nextBox, stopBox, muteBox]) {
+        expect(box).not.toBeNull()
+        expect(box!.width).toBe(32)
+        expect(box!.height).toBe(32)
       }
+      const glyphSizes = await page.evaluate(() => {
+        const svgs = [...document.querySelectorAll('.hues-player--header button svg')]
+        return svgs.map((svg) => {
+          const rect = svg.getBoundingClientRect()
+          return { width: rect.width, height: rect.height }
+        })
+      })
+      expect(glyphSizes).toHaveLength(5)
+      for (const glyph of glyphSizes) {
+        expect(glyph.width).toBe(20)
+        expect(glyph.height).toBe(20)
+      }
+      expect(seekBox).not.toBeNull()
+      expect(seekBox!.width).toBe(96)
+      // The wider pill (Dustin 2026-12-10): past 300px at 1280 (the
+      // old three-round pill measured ~157). The larger rounds and the
+      // longer seek narrowed the 1280 title to ~57px (Dustin
+      // 2026-12-11) — past 48px, truncating gracefully where the
+      // header genuinely runs out of room, never a control.
+      expect(playerBox!.width).toBeGreaterThan(300)
+      expect(titleBox!.width).toBeGreaterThanOrEqual(48)
       await expect(player.locator('.hues-player__title')).toHaveCSS('white-space', 'nowrap')
       await expect(player.locator('.hues-player__title')).toHaveCSS('text-overflow', 'ellipsis')
       expect(toggleBox).not.toBeNull()
@@ -516,21 +535,39 @@ test.describe('shell baselines', () => {
     const player = page.locator('.hues-player')
     await expect(player).toBeVisible()
     await expect(player).toHaveAttribute('data-playing', 'true')
-    // Full transport at iPad width (Dustin 2026-12-10): previous, both
-    // sliders, and — the 1024–1279 band spares them — both seek times
-    // beside the slider. The title renders in full (never truncated):
-    // its scroll width fits its client width.
+    // Title-only text at iPad width (Dustin 2026-12-11): the song
+    // title shows — in full, never truncated — with NO visible set
+    // label and NO visible time readouts. Both stay in the DOM (the
+    // slider's value text still announces the times); only the
+    // visible spans went away.
+    await expect(player.locator('.hues-player__title')).toBeVisible()
+    await expect(player.locator('.hues-player__set')).toHaveCount(1)
+    await expect(player.locator('.hues-player__set')).toBeHidden()
+    await expect(player.locator('.hues-player__time')).toHaveCount(2)
+    await expect(player.locator('.hues-player__time').first()).toBeHidden()
+    await expect(player.locator('.hues-player__time').last()).toBeHidden()
     await expect(player.getByRole('button', { name: 'Previous track' })).toBeVisible()
     await expect(player.getByRole('slider', { name: /^Seek in / })).toBeVisible()
     await expect(player.getByRole('slider', { name: 'Volume' })).toBeVisible()
-    await expect(player.locator('.hues-player__time')).toHaveCount(2)
-    await expect(player.locator('.hues-player__time').first()).toBeVisible()
     const titleClipped = await page.evaluate(() => {
       const title = document.querySelector('.hues-player__title')
       if (title === null) return null
       return title.scrollWidth > title.clientWidth + 1
     })
     expect(titleClipped).toBe(false)
+    // Transport fills the pill (Dustin 2026-12-11): every round
+    // renders at the pill-height size with the larger glyph.
+    const prevBox = await player.getByRole('button', { name: 'Previous track' }).boundingBox()
+    const toggleBox = await player.getByRole('button', { name: /^(Play|Pause) / }).boundingBox()
+    const nextBox = await player.getByRole('button', { name: 'Next track' }).boundingBox()
+    const stopBox = await player.getByRole('button', { name: /^Stop / }).boundingBox()
+    const muteBox = await player.getByRole('button', { name: /^(Mute|Unmute) / }).boundingBox()
+    for (const box of [prevBox, toggleBox, nextBox, stopBox, muteBox]) {
+      expect(box).not.toBeNull()
+      expect(box!.width).toBe(32)
+      expect(box!.height).toBe(32)
+    }
+    await expect(player).toHaveScreenshot('miniplayer-playing-1180.png')
     // Height = account button height (Dustin 2026-12-07): exact equality
     // on the rendered border boxes. Rendered assertions only — no new
     // baseline; the 1280 locator shot already pins the player's pixels.
@@ -555,6 +592,81 @@ test.describe('shell baselines', () => {
       expect(box).not.toBeNull()
       expect(box!.x).toBeGreaterThanOrEqual(0)
       expect(box!.x + box!.width).toBeLessThanOrEqual(1180)
+    }
+  })
+
+  test('mini player header at 820x1180 (iPad portrait)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the iPad plate runs on desktop only')
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await page.goto('/')
+    await stabilize(page)
+    await expect(page.locator('.hues-player')).toHaveCount(0)
+    await expect(page.locator('.hues-player-chip')).toHaveCount(0)
+    const idleHeight = (await page.locator('.hues-site-header').first().boundingBox())?.height
+    expect(idleHeight).toBeDefined()
+    await page.goto('/music')
+    await stabilize(page)
+    await page.getByRole('button', { name: /^Play / }).first().click()
+    await expect(page.locator('.music-row__state', { hasText: 'Now playing' })).toBeVisible()
+    await page.locator('.hues-site-header').getByRole('link', { name: 'Hues home: Floral Park a little world apart' }).click()
+    await page.waitForURL('/')
+    await stabilize(page)
+    const player = page.locator('.hues-player')
+    await expect(player).toBeVisible()
+    await expect(player).toHaveAttribute('data-playing', 'true')
+    // Title-only text in portrait too (Dustin 2026-12-11): the song
+    // title shows with NO visible set label and NO visible time
+    // readouts — both stay in the DOM, only the visible spans went.
+    await expect(player.locator('.hues-player__title')).toBeVisible()
+    await expect(player.locator('.hues-player__set')).toHaveCount(1)
+    await expect(player.locator('.hues-player__set')).toBeHidden()
+    await expect(player.locator('.hues-player__time')).toHaveCount(2)
+    await expect(player.locator('.hues-player__time').first()).toBeHidden()
+    await expect(player.locator('.hues-player__time').last()).toBeHidden()
+    await expect(player.getByRole('button', { name: 'Previous track' })).toBeVisible()
+    await expect(player.getByRole('slider', { name: /^Seek in / })).toBeVisible()
+    await expect(player.getByRole('slider', { name: 'Volume' })).toBeVisible()
+    // Transport fills the pill: every round at the pill-height size.
+    const prevBox = await player.getByRole('button', { name: 'Previous track' }).boundingBox()
+    const toggleBox = await player.getByRole('button', { name: /^(Play|Pause) / }).boundingBox()
+    const nextBox = await player.getByRole('button', { name: 'Next track' }).boundingBox()
+    const stopBox = await player.getByRole('button', { name: /^Stop / }).boundingBox()
+    const muteBox = await player.getByRole('button', { name: /^(Mute|Unmute) / }).boundingBox()
+    for (const box of [prevBox, toggleBox, nextBox, stopBox, muteBox]) {
+      expect(box).not.toBeNull()
+      expect(box!.width).toBe(32)
+      expect(box!.height).toBe(32)
+    }
+    // The portrait row is tighter than landscape, so the title yields
+    // with an ellipsis (~73px) — never a control.
+    const titleBox = await player.locator('.hues-player__title').boundingBox()
+    expect(titleBox).not.toBeNull()
+    expect(titleBox!.width).toBeGreaterThanOrEqual(48)
+    await expect(player.locator('.hues-player__title')).toHaveCSS('white-space', 'nowrap')
+    await expect(player.locator('.hues-player__title')).toHaveCSS('text-overflow', 'ellipsis')
+    await expect(player).toHaveScreenshot('miniplayer-playing-portrait.png')
+    // Height = account button height (Dustin 2026-12-07): exact equality
+    // on the rendered border boxes.
+    const playerBox = await player.boundingBox()
+    const accountBox = await page.locator('.hues-site-header .hues-account-button').first().boundingBox()
+    expect(playerBox).not.toBeNull()
+    expect(accountBox).not.toBeNull()
+    expect(playerBox!.height).toBe(accountBox!.height)
+    // The header keeps its idle height and the row fits the viewport
+    // with no horizontal scroll, as at 1280 and 1180.
+    expect((await page.locator('.hues-site-header').first().boundingBox())?.height).toBe(idleHeight)
+    const overflow = await page.evaluate(() => {
+      const el = document.querySelector('.hues-site-header')
+      if (el === null) return null
+      return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }
+    })
+    expect(overflow).not.toBeNull()
+    expect(overflow!.scrollWidth).toBe(overflow!.clientWidth)
+    await expect(page.locator('.hues-site-header__plan')).toHaveCount(0)
+    for (const box of [playerBox, accountBox]) {
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(820)
     }
   })
 

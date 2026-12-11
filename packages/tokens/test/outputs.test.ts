@@ -82,4 +82,19 @@ describe('token build outputs', () => {
     expect(theme).toContain('--radius-hues-sheet: var(--radius-sheet);');
     expect(theme).toContain('--shadow-hues-card: var(--elevation-card);');
   });
+
+  it('tokens.css derives the header transport size from the pill height term', () => {
+    // Rounds fill the pill (Dustin 2026-12-11): the transport token is
+    // the pill's own content-box height term as a live var() chain —
+    // never a copied pixel value — with the larger glyph, longer
+    // seek, and recalibrated floors beside it.
+    const css = dist('tokens.css');
+    expect(css).toContain(
+      '--player-header-transport-size: calc(var(--button-icon-round-size) - 2 * var(--space-050));',
+    );
+    expect(css).toContain('--player-header-icon-size: 20px;');
+    expect(css).toContain('--player-header-seek-width: 96px;');
+    expect(css).toContain('--player-header-chrome-floor: 360px;');
+    expect(css).toContain('--header-cluster-player-floor: 446px;');
+  });
 });
