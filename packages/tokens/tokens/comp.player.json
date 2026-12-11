@@ -122,28 +122,28 @@
         "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
       },
       "header-icon-size": {
-        "$value": "16px",
+        "$value": "20px",
         "$type": "dimension",
-        "$description": "In-header player control glyph size inside the 28px rounds.",
-        "$extensions": { "hues": { "source": "Header player placement (Dustin 2026-12-02)" } }
+        "$description": "In-header player control glyph size inside the 32px transport rounds: two-thirds of the round, on the Icon ladder step the component already renders.",
+        "$extensions": { "hues": { "source": "Header player less text, larger buttons (Dustin 2026-12-11)" } }
       },
       "header-chrome-floor": {
-        "$value": "288px",
+        "$value": "360px",
         "$type": "dimension",
-        "$description": "In-header player fixed chrome (dot + gaps + five 24px transport rounds + 64px seek slider + mute + 40px volume slider): the content-box floor beneath the 2ch title sliver. Seek times hide under header pressure (below 1024px and at the 1280px nav-pill width), so they never join the floor.",
-        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10)" } }
+        "$description": "In-header player fixed chrome (dot + gaps + five 32px transport rounds + 96px seek slider + mute + 40px volume slider): the content-box floor beneath the 2ch title sliver. The set label and seek times never display in the header player, so they never join the floor.",
+        "$extensions": { "hues": { "source": "Header player less text, larger buttons (Dustin 2026-12-11)" } }
       },
       "header-transport-size": {
-        "$value": "24px",
+        "$value": "calc({comp.button.icon-round-size} - 2 * {ref.space.050})",
         "$type": "dimension",
-        "$description": "In-header full-transport round size (previous, play/pause, next, stop, mute): the WCAG 2.5.8 24px AA floor, so the wider pill fits the 1280px row beside the nav pill.",
-        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10)" } }
+        "$description": "In-header full-transport round size (previous, play/pause, next, stop, mute): the pill's own content-box height term, so the rounds fill the pill exactly and can never drift from the height rule.",
+        "$extensions": { "hues": { "source": "Header player less text, larger buttons (Dustin 2026-12-11)" } }
       },
       "header-seek-width": {
-        "$value": "64px",
+        "$value": "96px",
         "$type": "dimension",
-        "$description": "In-header seek slider width: slim in-row, keyboard-steppable, dragging coarse by design at this size.",
-        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10)" } }
+        "$description": "In-header seek slider width: slim in-row, keyboard-steppable, lengthened with the width the set label and seek times freed.",
+        "$extensions": { "hues": { "source": "Header player less text, larger buttons (Dustin 2026-12-11)" } }
       },
       "header-volume-width": {
         "$value": "40px",

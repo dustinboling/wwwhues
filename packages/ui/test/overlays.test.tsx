@@ -253,6 +253,47 @@ describe('MiniPlayer', () => {
     expect(document.querySelector('.hues-player__volume')).toBeNull();
   });
 
+  it('hides the set label and seek times in the header player at every width', () => {
+    // Title-only text (Dustin 2026-12-11): the set label and the
+    // elapsed/total readouts stay in the DOM but never display in the
+    // header variant — each selector appears exactly once, hiding,
+    // with no media query re-showing either at any width. The corner
+    // card keeps its own visible set/times rules untouched.
+    const sheet = readFileSync(
+      join(fileURLToPath(new NodeURL('.', import.meta.url)), '..', 'src', 'styles', 'overlays.css'),
+      'utf8',
+    );
+    const code = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const selector of ['.hues-player--header .hues-player__set', '.hues-player--header .hues-player__time'] as const) {
+      const occurrences = code.split(selector).length - 1;
+      expect(occurrences).toBe(1);
+      const start = code.indexOf(selector);
+      const rule = code.slice(start, code.indexOf('}', start));
+      expect(rule).toContain('display: none');
+    }
+  });
+
+  it('sizes the header transport from the pill-height tokens, never raw pixels', () => {
+    // Rounds fill the pill (Dustin 2026-12-11): the header transport
+    // rule and its glyph rule consume the size tokens, so the 32px
+    // rounds track the pill height term and cannot drift from it.
+    const sheet = readFileSync(
+      join(fileURLToPath(new NodeURL('.', import.meta.url)), '..', 'src', 'styles', 'overlays.css'),
+      'utf8',
+    );
+    const code = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+    const transportStart = code.indexOf('.hues-player--header .hues-player__toggle,');
+    expect(transportStart).toBeGreaterThanOrEqual(0);
+    const transportRule = code.slice(transportStart, code.indexOf('}', transportStart));
+    expect(transportRule).toContain('width: var(--player-header-transport-size);');
+    expect(transportRule).toContain('height: var(--player-header-transport-size);');
+    const glyphStart = code.indexOf('.hues-player--header .hues-player__toggle svg,');
+    expect(glyphStart).toBeGreaterThanOrEqual(0);
+    const glyphRule = code.slice(glyphStart, code.indexOf('}', glyphStart));
+    expect(glyphRule).toContain('width: var(--player-header-icon-size);');
+    expect(glyphRule).toContain('height: var(--player-header-icon-size);');
+  });
+
   it('reserves no shell space when reserveSpace is false (in-header placement)', () => {
     const observe = vi.fn();
     const disconnect = vi.fn();
