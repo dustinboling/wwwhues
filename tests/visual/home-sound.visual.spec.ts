@@ -59,23 +59,23 @@ async function topOf(page: Page, selector: string): Promise<number> {
   return box?.y ?? -1
 }
 
-async function domOrder(page: Page): Promise<{ processionBeforeSound: boolean; soundBeforeStatus: boolean } | null> {
+async function domOrder(page: Page): Promise<{ processionBeforeStatus: boolean; statusBeforeSound: boolean } | null> {
   return page.evaluate(() => {
     const procession = document.querySelector('.home-procession')
     const sound = document.querySelector('.home-sound')
     const status = document.querySelector('.home-status')
     if (procession === null || sound === null || status === null) return null
     return {
-      processionBeforeSound:
-        (procession.compareDocumentPosition(sound) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-      soundBeforeStatus:
-        (sound.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      processionBeforeStatus:
+        (procession.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      statusBeforeSound:
+        (status.compareDocumentPosition(sound) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     }
   })
 }
 
 test.describe('home Sound of Hues card', () => {
-  test('phone renders the card between the Procession figure and the status packet', async ({
+  test('phone renders the card below the status packet, under the phone heading', async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone composition only')
@@ -85,12 +85,12 @@ test.describe('home Sound of Hues card', () => {
     await expect(card).toBeVisible()
     await expect(card.getByRole('heading', { level: 2 })).toContainText('The Sound of Hues')
     await expect(card).toContainText('hear what the beds hear')
-    expect(await domOrder(page)).toEqual({ processionBeforeSound: true, soundBeforeStatus: true })
-    expect(await topOf(page, '.home-procession')).toBeLessThan(await topOf(page, '.home-sound'))
-    expect(await topOf(page, '.home-sound')).toBeLessThan(await topOf(page, '.home-status'))
+    expect(await domOrder(page)).toEqual({ processionBeforeStatus: true, statusBeforeSound: true })
+    expect(await topOf(page, '.home-procession')).toBeLessThan(await topOf(page, '.home-status'))
+    expect(await topOf(page, '.home-status')).toBeLessThan(await topOf(page, '.home-sound'))
   })
 
-  test('desktop renders the one shared card above the hero and status', async ({
+  test('desktop renders the one shared card below the hero and the overlapping status packet', async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
@@ -102,11 +102,11 @@ test.describe('home Sound of Hues card', () => {
     const card = page.locator('.home-sound')
     await expect(card).toBeVisible()
     await expect(card.getByRole('heading', { level: 2 })).toContainText('The Sound of Hues')
-    expect(await domOrder(page)).toEqual({ processionBeforeSound: true, soundBeforeStatus: true })
-    // Visually the card opens the desktop column, ahead of the hero and
-    // the overlapping status packet.
-    expect(await topOf(page, '.home-sound')).toBeLessThan(await topOf(page, '.home-hero'))
+    expect(await domOrder(page)).toEqual({ processionBeforeStatus: true, statusBeforeSound: true })
+    // Visually the card follows the hero and the overlapping status
+    // packet — never above the page heading (Dustin 2026-12-10).
     expect(await topOf(page, '.home-hero')).toBeLessThan(await topOf(page, '.home-status'))
+    expect(await topOf(page, '.home-status')).toBeLessThan(await topOf(page, '.home-sound'))
   })
 
   test('idle play starts the park music through the one shared audio element', async ({

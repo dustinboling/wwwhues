@@ -352,10 +352,11 @@
 }
 
 /* The Sound of Hues card: the shared player's home control surface — one
- * packet card between the Procession figure and the season-status packet,
- * shared by both breakpoints (no -m/-d variants). Rhythm matches the
- * status card (same top margin, centered packet dress); desktop centers
- * it at the status packet's width above the hero. In-flow only, by
+ * packet card directly below the season-status packet, shared by both
+ * breakpoints (no -m/-d variants) — under the page heading at both
+ * widths (Dustin 2026-12-10: never above the heading). Rhythm matches
+ * the status card (same top margin, centered packet dress); desktop
+ * centers it at the status packet's width. In-flow only, by
  * construction: no positioning here, so the card can never become a
  * fixed or overlay player (the header player owns playback chrome once
  * music is playing). */
