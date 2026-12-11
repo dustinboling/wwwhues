@@ -247,6 +247,7 @@ describe('MiniPlayer', () => {
       </AppShell>,
     );
     expect(screen.queryByRole('button', { name: 'Previous track' })).toBeNull();
+    expect(document.querySelector('.hues-player__previous')).toBeNull();
     expect(screen.queryByRole('slider')).toBeNull();
     expect(document.querySelector('.hues-player__seek')).toBeNull();
     expect(document.querySelector('.hues-player__volume')).toBeNull();

@@ -107,15 +107,16 @@ export function MiniPlayer({ track, playing = false, onPrevious, onPlayPause, on
         </Link>
         <span className="hues-player__set">{track.setLabel}</span>
       </div>
-      <button
-        type="button"
-        onClick={onPrevious}
-        aria-label={onPrevious === undefined ? undefined : 'Previous track'}
-        disabled={onPrevious === undefined || undefined}
-        className="hues-button hues-button--icon-round hues-player__previous"
-      >
-        <Icon name="previous" size={20} />
-      </button>
+      {onPrevious !== undefined && (
+        <button
+          type="button"
+          onClick={onPrevious}
+          aria-label="Previous track"
+          className="hues-button hues-button--icon-round hues-player__previous"
+        >
+          <Icon name="previous" size={20} />
+        </button>
+      )}
       <button
         type="button"
         onClick={onPlayPause}
