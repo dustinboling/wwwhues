@@ -116,10 +116,10 @@
         "$extensions": { "hues": { "source": "Header player row fit (Dustin 2026-12-03)" } }
       },
       "cluster-player-floor": {
-        "$value": "374px",
+        "$value": "446px",
         "$type": "dimension",
         "$description": "Header right-hand cluster floor while the full-transport player shows: floored player + account + gap, so nothing spills into the padding (winter 2026: the Plan pill and its 87px floor return in spring).",
-        "$extensions": { "hues": { "source": "Header player full transport (Dustin 2026-12-10); winter-2026 pill removal" } }
+        "$extensions": { "hues": { "source": "Header player less text, larger buttons (Dustin 2026-12-11); winter-2026 pill removal" } }
       },
       "brand-playing-floor": {
         "$value": "136px",

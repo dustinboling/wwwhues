@@ -278,19 +278,18 @@
 /* In-header player: the same anatomy in flow inside the site header's
  * right-hand cluster (the app renders this instead of the floating card at
  * the widths where the desktop header shows). True one-line compact row:
- * dot, titles (title + set side by side, single line each, ellipsis),
- * previous, play/pause, next, stop, the seek bar with elapsed/total
- * times, the mute round with the volume slider — all on one line,
- * vertically centered, fitting inside the header's existing content
- * height so the header never grows. The pill sizes to its content up to
- * the room the header spares: full title where it fits, and where the
- * header genuinely runs out of room the title yields first (ellipsis
- * down to the 2ch floor) — never a control. The set label shrinks
- * three times faster and hides at the nav-pill width (1280px) where
- * the nine-item pill leaves the player narrowest; the seek times hide
- * there too, and below 1024px, showing only where the header spares
- * them (the slider's value text still announces both times to assistive
- * technology at every width).
+ * dot, the song title alone (the set label and the seek times never
+ * display here — the slider's value text still announces both times to
+ * assistive technology at every width), previous, play/pause, next,
+ * stop, the seek slider riding alone, the mute round with the volume
+ * slider — all on one line, vertically centered, fitting inside the
+ * header's existing content height so the header never grows. The pill
+ * sizes to its content up to the room the header spares: full title
+ * where it fits, and where the header genuinely runs out of room the
+ * title yields first (ellipsis down to the 2ch floor) — never a
+ * control. The transport rounds fill the pill's content box exactly
+ * (their size token is the pill's own height term), so they grow with
+ * the pill and can never drift from the height rule.
  * Later in source than the corner-card block, so it wins
  * at equal specificity wherever both match. */
 .hues-player--header {
@@ -338,14 +337,13 @@
   line-height: var(--player-header-title-leading);
 }
 
+/* Title-only text (Dustin 2026-12-11): the set label stays in the DOM
+ * (the corner card still shows it) but never displays in the header
+ * player at any width — the freed room goes to the title and the
+ * longer seek slider. Hidden it leaves the flex layout entirely, so
+ * the chrome floor below never counts it. */
 .hues-player--header .hues-player__set {
-  flex: 0 3 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--player-header-set-size);
-  line-height: var(--player-header-set-leading);
+  display: none;
 }
 
 .hues-player--header .hues-player__toggle,
@@ -367,29 +365,13 @@
   height: var(--player-header-icon-size);
 }
 
-/* Seek times show only where the header spares them: from 1024px up
- * the times ride beside the slider, while below 1024px (Menu
- * pressure) the slider rides alone — and the 1280px rule below hides
- * them again at the nav-pill width (pill pressure), winning at equal
- * specificity by source order. Hidden spans leave the flex layout
- * entirely, so the chrome floor below never counts them. */
+/* Title-only text (Dustin 2026-12-11): the elapsed/total readouts
+ * stay in the DOM but never display in the header player at any
+ * width — the seek slider rides alone, its aria-valuetext announcing
+ * both times to assistive technology. Hidden spans leave the flex
+ * layout entirely, so the chrome floor below never counts them. */
 .hues-player--header .hues-player__time {
   display: none;
-}
-
-@media (min-width: 1024px) {
-  .hues-player--header .hues-player__time {
-    display: block;
-  }
-}
-
-@media (min-width: 1280px) {
-  .hues-player--header .hues-player__set {
-    display: none;
-  }
-  .hues-player--header .hues-player__time {
-    display: none;
-  }
 }
 
 /* Header stability while the in-header player shows (repair): the header
