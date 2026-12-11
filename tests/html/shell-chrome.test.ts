@@ -384,15 +384,17 @@ describe('desktop-chrome phone routes (P10c nursery precedent, P10e3)', () => {
   })
 })
 
-describe('m-chrome desktop routes (P10e4b items 2+4, P10e5b seasons)', () => {
-  // Production has no DESKTOP edition of /help, /arcade, or /season/*:
+describe('m-chrome desktop routes (P10e4b items 2+4)', () => {
+  // Production has no DESKTOP edition of /help or /arcade:
   // production's desktop presentation IS the /m page (Shell2 phone
   // chrome — fixed TopBar, tab bar, no footer) at full width. At and
   // above 768px staging shows the phone TopBar + tab bar instead of
   // the desktop header + footer; below 768px the shared phone shell
   // already matches. display:none keeps one banner and one labelled
   // navigation per breakpoint (no contentinfo — production's /m shell
-  // carries no footer on these pages).
+  // carries no footer on these pages). P10e5b put /season/* here too;
+  // Dustin's December tablet report retired that parity — the season
+  // details wear the unified shell with the hub's nofoot precedent.
   const ROUTES = ['/help', '/arcade']
 
   it('maps the no-desktop routes to the m chrome mode', () => {
@@ -400,8 +402,20 @@ describe('m-chrome desktop routes (P10e4b items 2+4, P10e5b seasons)', () => {
     for (const route of ROUTES) {
       expect(shell).toContain(`pathname === '${route}'`)
     }
-    expect(shell).toContain("pathname.startsWith('/season/')")
     expect(shell).toContain("return 'hues-shell--chrome-m hues-shell--chrome-nofoot'")
+  })
+
+  it('keeps the season details out of the m chrome mode', () => {
+    const shell = readSourceFile('renderer/shell.tsx')
+    // The season mapping lives in the chrome-nofoot branch (with the
+    // hub), after the chrome-m return — never beside /help + /arcade.
+    const mapping = shell.indexOf("pathname.startsWith('/season/')")
+    expect(mapping).toBeGreaterThanOrEqual(0)
+    const chromeM = shell.indexOf("return 'hues-shell--chrome-m hues-shell--chrome-nofoot'")
+    expect(mapping).toBeGreaterThan(chromeM)
+    const mode = shell.indexOf("return 'hues-shell--chrome-nofoot'", mapping)
+    expect(mode).toBeGreaterThan(mapping)
+    expect(shell.slice(mapping, mode)).not.toContain('chrome-m')
   })
 
   it('swaps the desktop pair for the phone pair at and above 768px', () => {

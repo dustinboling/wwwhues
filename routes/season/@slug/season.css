@@ -1,17 +1,15 @@
-/* Season detail composition (P8 phone, P10e5c single composition).
- * One responsive composition at every width: production has no
- * desktop season page — desktop visitors get the /m/season/[slug]
- * page at full width — so the /m order renders everywhere: hero band,
- * group card art with its when chip, flower cards stacked with
- * edge-to-edge paintings (Q6), the fall-only dahlias catalog card,
- * and the closing nav. Production literals are cited inline.
- *
- * Desktop height (P10e5c): the retired Slice B desktop variant laid
- * its flowers in a 3-column grid and ran ~1,100–1,270px shorter than
- * production's stacked list. Production's desktop rhythm IS the
- * single-column stack (mt-5 space-y-4 below) at full container width,
- * so the base rules below are the desktop presentation too — the
- * ≥768px block carries only the closing tail production prints. */
+/* Season detail composition (P8 phone, December tablet/desktop).
+ * One responsive composition at every width: below 768px the /m
+ * order renders byte-for-byte (hero band, group card art with its
+ * when chip, flower cards stacked with edge-to-edge paintings (Q6),
+ * the fall-only dahlias catalog card, and the closing nav) under
+ * the phone shell with no footer; at ≥768px the SAME composition
+ * opens into the tablet/desktop presentation under the unified
+ * shell (SiteHeader + desktop footer) — flower grid, taller group
+ * band, airier gutters. Production literals are cited inline.
+ * Dustin's December tablet report retired the P10e5b/P10e5c
+ * full-width /m parity: the base rules below are the phone
+ * presentation, and every ≥768px rule lives in the media blocks. */
 
 .seas-m {
   max-width: var(--container-outer-max);
@@ -21,12 +19,28 @@
   padding-bottom: 0;
 }
 
-/* Desktop closing (P10e5c): production's /m closing section is px-6
- * pt-12 pb-2 — the phone composition ends flush (passing, untouched),
- * so only the ≥768px presentation carries the 8px tail. */
+/* Tablet/desktop presentation: the desktop footer follows the
+ * sign-off now, so the composition ends with the shared page bottom
+ * (the .c-page precedent) instead of flush; the 8px closing tail
+ * stays above the sign-off. */
 @media (min-width: 768px) {
+  .seas-m {
+    padding-bottom: var(--layout-800);
+  }
+
   .seas-m__footer {
     padding-bottom: 0.5rem;
+  }
+
+  /* The hero band spans the container at wide widths: align its
+   * gutters with the group sections below and keep the lede to a
+   * readable line. Title, eyebrow, and dress untouched. */
+  .seas-m .hues-phone-hero {
+    padding-inline: 2rem;
+  }
+
+  .seas-m .hues-phone-hero__intro {
+    max-width: 44rem;
   }
 }
 
@@ -34,6 +48,12 @@
 
 .seas-m__group {
   padding: 2rem 1.25rem 0;
+}
+
+@media (min-width: 768px) {
+  .seas-m__group {
+    padding: 2.5rem 2rem 0;
+  }
 }
 
 .seas-m__card {
@@ -44,6 +64,21 @@
   border-radius: 28px;
   box-shadow: 0 14px 36px rgba(28, 42, 33, 0.08);
   border: 1px solid #e0d5b8;
+}
+
+/* The group band stops being a 190px ribbon at wide widths: taller
+ * bands suit the container while the painting still crops
+ * edge-to-edge (Q6 — the fill-cover art below is untouched). */
+@media (min-width: 768px) {
+  .seas-m__card {
+    height: 260px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .seas-m__card {
+    height: 320px;
+  }
 }
 
 .seas-m__card .hues-image {
@@ -89,6 +124,21 @@
   margin-top: 1.25rem;
   display: grid;
   gap: 1rem;
+}
+
+/* The grid opens with the viewport: one stretched column was the
+ * defect. Cards keep their dress — only the tracks change. */
+@media (min-width: 768px) {
+  .seas-m__flowers {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .seas-m__flowers {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* Flower cards: the painting fills the card's top edge-to-edge
@@ -216,6 +266,14 @@
 
 .seas-m__catalogwrap {
   padding: 2rem 1.25rem 0;
+}
+
+/* The fall-only catalog card spans the container below the grid,
+ * in the section gutters. */
+@media (min-width: 768px) {
+  .seas-m__catalogwrap {
+    padding: 2.5rem 2rem 0;
+  }
 }
 
 .seas-m__catalog {

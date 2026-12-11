@@ -363,8 +363,8 @@ const ROUTES: RouteContract[] = [
     twitterDescription: SPRING_META.twitterDescription,
     heroKey: SPRING.groups[0]?.artKey ?? null,
     contentKeys: SPRING_KEYS,
-    // P10e5c: one h1 — the single /m composition's hero band carries
-    // it at every width (production has no desktop season page).
+    // One h1 — the hero band carries it at every width; the
+    // tablet/desktop presentation reflows the same composition.
     h1Count: 1,
   },
   {
@@ -1554,28 +1554,32 @@ describe('prerendered /season/spring HTML — primary content', () => {
     expect(html).toContain('href="/season/summer"')
     expect(text).toContain('Next: Summer ›')
     expect(text).toContain('Hues Floral Park, A little world apart.')
-    // The page sign-off drops the period (P10e5b): production has no
-    // desktop season page, so d-season-* compare against the /m page,
-    // which prints the line without one.
+    // The page sign-off drops the period, as printed on /m — the
+    // season copy stays in the /m words at every width.
     expect(html).toContain('<p class="seas-m__signoff">Hues Floral Park, A little world apart</p>')
     const blocks = jsonLdBlocks(html) as GraphBlock[]
     expect(blocks.filter((block) => block['@type'] !== undefined && block['@graph'] === undefined)).toHaveLength(0)
   })
 
-  it('wears the m chrome mode — production has no desktop season pages', () => {
+  it('wears the unified shell with no phone footer (season-hub precedent)', () => {
     const { html } = page('season/spring')
-    expect(html).toContain('hues-shell--chrome-m')
+    // Dustin's December tablet report retired the chrome-m parity for
+    // the season routes: ≥768px gets the SiteHeader + desktop footer,
+    // while below 768px the phone presentation renders as before.
+    expect(html).not.toContain('hues-shell--chrome-m')
+    expect(html).toContain('hues-shell--chrome-nofoot')
   })
 
-  it('carries the single /m composition: hero band, stacked cards, sign-off', () => {
+  it('carries the one responsive composition: hero band, flower cards, sign-off', () => {
     const { html, text } = page('season/spring')
-    // One h1 at every width (P10e5c): the hero band carries the page
-    // h1 — the desktop title variant is retired.
+    // One h1 at every width: the hero band carries the page h1 — the
+    // tablet/desktop presentation reflows this same composition.
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).not.toContain('<h1 id="season-title"')
     expect(text).toContain('Spring at Hues')
-    // All 19 spring flowers render as stacked cards (edge-to-edge
-    // paintings, Q6); the desktop grid variant is retired.
+    // All 19 spring flowers render as cards with edge-to-edge
+    // paintings (Q6) — stacked below 768px, a grid above (the reflow
+    // is CSS; there is no separate desktop variant).
     expect(html.match(/seas-m__flower"/g)).toHaveLength(19)
     expect(html).not.toContain('seas-d')
     expect(html).not.toContain('seasons-signoff')

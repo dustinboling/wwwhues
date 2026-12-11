@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// P8 seasons compositions (P10e5c: details collapsed to one): the hub
-// renders the /m order on the phone (hero band, /m status + glance +
-// working-on) while its desktop keeps the Slice B composition; the
-// season details render the single /m composition at both widths
-// (production has no desktop season page — desktop visitors get the
-// stacked /m list at full width). DOM assertions only (no
-// screenshots): the active variant is pinned visible and in order by
-// geometry, the inactive one pinned hidden.
+// P8 seasons compositions (December tablet/desktop for the details):
+// the hub renders the /m order on the phone (hero band, /m status +
+// glance + working-on) while its desktop keeps the Slice B
+// composition; the season details render ONE responsive composition
+// at every width — the /m order stacked below 768px, the same
+// content in a grid under the unified shell at ≥768px (Dustin's
+// December tablet report retired the full-width /m parity). DOM
+// assertions only (no screenshots): the active variant is pinned
+// visible and in order by geometry, the inactive one pinned hidden.
 
 async function stabilize(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -23,6 +24,42 @@ async function topOf(page: Page, selector: string): Promise<number> {
   const box = await page.locator(selector).first().boundingBox()
   expect(box).not.toBeNull()
   return box?.y ?? -1
+}
+
+// The unified shell at ≥768px: SiteHeader (never the TopBar/tab
+// bar), desktop footer (never the phone footer), with the header
+// player, account, and nav present.
+async function expectWideShell(page: Page): Promise<void> {
+  await expect(page.locator('.hues-site-header')).toBeVisible()
+  await expect(page.locator('.hues-topbar')).toBeHidden()
+  await expect(page.locator('.hues-tabbar')).toBeHidden()
+  await expect(page.locator('.hues-site-footer--desktop')).toBeVisible()
+  await expect(page.locator('.hues-site-footer--phone')).toBeHidden()
+  const header = page.locator('.hues-site-header')
+  await expect(header.locator('.hues-account-button')).toBeVisible()
+  await expect(header.locator('.hues-account-button')).toHaveAttribute('href', '/account')
+  // Idle (nothing plays in these tests): the note button holds the
+  // header player slot.
+  await expect(header.locator('.hues-player-idle')).toBeVisible()
+}
+
+// Resolved grid track counts for every flower grid on the page.
+async function gridTrackCounts(page: Page): Promise<number[]> {
+  return page.evaluate((): number[] =>
+    [...document.querySelectorAll('.seas-m__flowers')].map(
+      (grid) =>
+        getComputedStyle(grid).gridTemplateColumns.split(' ').filter((track) => track.length > 0)
+          .length,
+    ),
+  )
+}
+
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  const overflow = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }))
+  expect(overflow.scroll).toBeLessThanOrEqual(overflow.client + 1)
 }
 
 test.describe('season hub composition', () => {
@@ -180,16 +217,18 @@ test.describe('season detail composition', () => {
     await expect(phone.locator('.seas-m__flower')).toHaveCount(14)
   })
 
-  test('desktop renders the same /m composition at full width', async ({ page }, testInfo) => {
+  test('desktop wears the unified shell with a 3-column grid', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
     await page.goto('/season/spring')
     await stabilize(page)
-    // Single composition (P10e5c): production has no desktop season
-    // page, so desktop renders the stacked /m list — the desktop grid
-    // variant is retired.
+    await expectWideShell(page)
+    // No separate desktop variant: the one composition reflows.
     await expect(page.locator('.seas-d')).toHaveCount(0)
     const composition = page.locator('.seas-m')
     await expect(composition).toBeVisible()
+
+    // Same content, same order, same words: hero h1, three group
+    // bands, all 19 flowers, closing nav + sign-off.
     const hero = composition.locator('.hues-phone-hero')
     await expect(hero.getByRole('heading', { level: 1 })).toContainText('Spring at Hues')
     await expect(composition.locator('.seas-m__card')).toHaveCount(3)
@@ -199,6 +238,42 @@ test.describe('season detail composition', () => {
       'Hues Floral Park, A little world apart',
     )
 
+    // 3 columns at ≥1024px, in every group grid.
+    expect(await gridTrackCounts(page)).toEqual([3, 3, 3])
+    // Geometry proves the columns are real: the first group's four
+    // cards sit three-across, the fourth starting the next row.
+    const tops: number[] = []
+    for (let i = 0; i < 4; i += 1) {
+      const box = await composition
+        .locator('.seas-m__flowers')
+        .first()
+        .locator('.seas-m__flower')
+        .nth(i)
+        .boundingBox()
+      expect(box).not.toBeNull()
+      tops.push(box?.y ?? -1)
+    }
+    expect(Math.abs((tops[1] ?? -1) - (tops[0] ?? -2))).toBeLessThanOrEqual(2)
+    expect(Math.abs((tops[2] ?? -1) - (tops[0] ?? -2))).toBeLessThanOrEqual(2)
+    expect(tops[3] ?? -1).toBeGreaterThan((tops[0] ?? -1) + 50)
+
+    // The group band is no ribbon: 320px at ≥1024px (computed CSS
+    // height — the card's 1px ring sits outside it, no global
+    // border-box). Paintings still crop edge-to-edge (Q6).
+    await expect(composition.locator('.seas-m__card').first()).toHaveCSS('height', '320px')
+    const fits = await page.evaluate((): string[] =>
+      [...document.querySelectorAll('.seas-m__card img, .seas-m__flowerart img')]
+        .slice(0, 4)
+        .map((img) => getComputedStyle(img).objectFit),
+    )
+    expect(fits).toEqual(['cover', 'cover', 'cover', 'cover'])
+
+    // The 1280 header shows the nav pill (the Menu popover serves
+    // 768–1279px); nothing spills horizontally.
+    await expect(page.locator('.hues-site-header__pill')).toBeVisible()
+    await expect(page.locator('.hues-site-header__menu')).toBeHidden()
+    await expectNoHorizontalOverflow(page)
+
     // Geometric order: hero → first group → closing.
     expect(await topOf(page, '.seas-m .hues-phone-hero')).toBeLessThan(
       await topOf(page, '.seas-m .seas-m__group'),
@@ -206,5 +281,113 @@ test.describe('season detail composition', () => {
     expect(await topOf(page, '.seas-m .seas-m__group')).toBeLessThan(
       await topOf(page, '.seas-m .seas-m__footer'),
     )
+  })
+
+  test('tablet portrait renders 2 columns under the SiteHeader', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the tablet plate runs on desktop only')
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto('/season/spring')
+    await stabilize(page)
+    await expectWideShell(page)
+    const composition = page.locator('.seas-m')
+    await expect(composition.locator('.seas-m__flower')).toHaveCount(19)
+
+    // 2 columns at 768–1023px, in every group grid; the first
+    // group's four cards sit two-across in two rows.
+    expect(await gridTrackCounts(page)).toEqual([2, 2, 2])
+    const tops: number[] = []
+    for (let i = 0; i < 4; i += 1) {
+      const box = await composition
+        .locator('.seas-m__flowers')
+        .first()
+        .locator('.seas-m__flower')
+        .nth(i)
+        .boundingBox()
+      expect(box).not.toBeNull()
+      tops.push(box?.y ?? -1)
+    }
+    expect(Math.abs((tops[1] ?? -1) - (tops[0] ?? -2))).toBeLessThanOrEqual(2)
+    expect(tops[2] ?? -1).toBeGreaterThan((tops[0] ?? -1) + 50)
+    expect(Math.abs((tops[3] ?? -1) - (tops[2] ?? -2))).toBeLessThanOrEqual(2)
+
+    // Taller band, Menu nav below 1280px, no horizontal spill.
+    await expect(composition.locator('.seas-m__card').first()).toHaveCSS('height', '260px')
+    await expect(page.locator('.hues-site-header__menu-button')).toBeVisible()
+    await expect(page.locator('.hues-site-header__pill')).toBeHidden()
+    await expectNoHorizontalOverflow(page)
+  })
+
+  test('tablet landscape renders 3 columns with a working Menu', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the tablet plate runs on desktop only')
+    await page.setViewportSize({ width: 1180, height: 820 })
+    await page.goto('/season/spring')
+    await stabilize(page)
+    await expectWideShell(page)
+    const composition = page.locator('.seas-m')
+    await expect(composition.locator('.seas-m__flower')).toHaveCount(19)
+
+    // 1180px is past the 1024px grid step: 3 columns, tall band.
+    expect(await gridTrackCounts(page)).toEqual([3, 3, 3])
+    await expect(composition.locator('.seas-m__card').first()).toHaveCSS('height', '320px')
+    await expectNoHorizontalOverflow(page)
+
+    // The Menu popover opens and its links navigate (last: this
+    // leaves the season page).
+    const menu = page.locator('.hues-site-header__menu-button')
+    await expect(menu).toBeVisible()
+    await menu.click()
+    const panel = page.locator('.hues-site-header__panel')
+    await expect(panel).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'Gather' })).toBeVisible()
+    await panel.getByRole('link', { name: 'Gather' }).click()
+    await page.waitForURL('**/gather')
+  })
+
+  test('every season shares the desktop composition', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
+    // The three detail pages (spring's 19 flowers in 3 groups,
+    // summer's 7 in 1, fall's 14 in 2): one shared composition, so
+    // the shell, the 3-column grid, and the overflow pin hold on all.
+    const SEASONS = [
+      { slug: 'spring', flowers: 19, grids: [3, 3, 3] },
+      { slug: 'summer', flowers: 7, grids: [3] },
+      { slug: 'fall', flowers: 14, grids: [3, 3] },
+    ] as const
+    for (const season of SEASONS) {
+      await page.goto(`/season/${season.slug}`)
+      await stabilize(page)
+      await expectWideShell(page)
+      await expect(page.locator('.seas-m__flower')).toHaveCount(season.flowers)
+      expect(await gridTrackCounts(page)).toEqual([...season.grids])
+      await expectNoHorizontalOverflow(page)
+    }
+  })
+
+  test('fall desktop carries the full-width catalog card', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
+    await page.goto('/season/fall')
+    await stabilize(page)
+    const catalog = page.locator('.seas-m__catalog')
+    await expect(catalog).toBeVisible()
+    await expect(catalog).toContainText('Every dahlia variety, A to Z ›')
+    await expect(catalog).toHaveAttribute('href', '/dahlias')
+    // The card spans the container in the section gutters: its width
+    // matches the flower grids above, not a grid column.
+    const catalogBox = await catalog.boundingBox()
+    const gridBox = await page.locator('.seas-m__flowers').first().boundingBox()
+    expect(catalogBox).not.toBeNull()
+    expect(gridBox).not.toBeNull()
+    expect(Math.abs((catalogBox?.width ?? -1) - (gridBox?.width ?? -2))).toBeLessThanOrEqual(2)
+    await expectNoHorizontalOverflow(page)
+  })
+
+  test('winter has no detail page — unknown slugs 404', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'desktop composition only')
+    // Only spring, summer, and fall exist in the seasons source; an
+    // unknown slug serves the true 404 page (the in-place NotFound
+    // covers client-side navigation).
+    const response = await page.goto('/season/winter')
+    expect(response?.status()).toBe(404)
+    await expect(page.locator('.hues-notfound')).toBeVisible()
   })
 })
