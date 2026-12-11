@@ -89,7 +89,7 @@ export function MiniPlayer({ track, playing = false, onPrevious, onPlayPause, on
   // until then it renders disabled at zero (never NaN into the DOM).
   const seekDuration = seek === undefined || !Number.isFinite(seek.duration) || seek.duration <= 0 ? 0 : seek.duration;
   const seekMax = Math.max(1, Math.round(seekDuration));
-  const seekValue = seek === undefined ? 0 : Math.min(seekMax, Math.max(0, Math.round(seek.currentTime)));
+  const seekValue = seek === undefined || !Number.isFinite(seek.currentTime) ? 0 : Math.min(seekMax, Math.max(0, Math.round(seek.currentTime)));
   const onSeekChange = seek === undefined ? undefined : (event: ChangeEvent<HTMLInputElement>): void => {
     seek.onSeek(Number(event.target.value));
   };
