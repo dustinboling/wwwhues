@@ -63,7 +63,7 @@ function useFirstHomeVisit(): boolean {
 
 // The Sound of Hues card (Dustin 2026-12-07): a control surface on the
 // one shared shell player (renderer/player.ts) — the same playback state
-// and single audio element the Music page and the header player use.
+// and crossfading decks the Music page and the header player use.
 // Never its own queue, never its own element, never fixed or overlay:
 // once playing, the audible surface on other pages is the header player
 // (desktop) / header chip (mobile); this card is one packet in the home

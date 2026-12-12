@@ -264,8 +264,8 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   // Hour-boundary sync for the live-data regions (Nadia §5 table):
   // mount + visibility return come from the query defaults.
   useHourBoundarySync()
-  // The shell player engine (Nadia §4.4): one audio element living in
-  // the shell, so playback survives client-side navigation. /music is
+  // The shell player engine (Nadia §4.4): two crossfading decks living
+  // in the shell, so playback survives client-side navigation. /music is
   // the player's full view, so the playing bar stays away there — but
   // the idle note button shows everywhere (Dustin 2026-12-07: the
   // player lives in the header at all times), /music included.
@@ -273,7 +273,7 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   const song = currentTrack(player)
   // Full-transport feeds for the in-header MiniPlayer (Dustin
   // 2026-12-10): live seek position plus the volume preference, from
-  // the one shared element — the Music page's Progress reads the same
+  // the primary deck — the Music page's Progress reads the same
   // hooks, so every surface stays in sync.
   const { currentTime, duration } = useAudioProgress(song !== null)
   const playerVolume = usePlayerVolume()

@@ -4,12 +4,12 @@ import { MUSIC_SETS, musicSetByKey, type MusicTrack } from '../content/music'
 /**
  * The Sound of Hues — the shell's one audio engine (Nadia §4.4).
  *
- * Ported from src/components/MusicPlayer.tsx: one module-level <audio>
- * element plus a tiny external store. The element and its state live
- * OUTSIDE the React tree, so client-side navigation (which swaps route
- * components but keeps the shell alive) never interrupts playback.
- * Player state is shell state, never route state: /music is a view
- * onto this engine, and the MiniPlayer is its shell bar.
+ * Ported from src/components/MusicPlayer.tsx: module-level audio
+ * elements plus a tiny external store. The elements and their state
+ * live OUTSIDE the React tree, so client-side navigation (which swaps
+ * route components but keeps the shell alive) never interrupts
+ * playback. Player state is shell state, never route state: /music is
+ * a view onto this engine, and the MiniPlayer is its shell bar.
  *
  * Carried over: sets as queues, auto-advance within a set (wrapping),
  * per-song play, Media Session integration. New with the shell:
@@ -19,8 +19,19 @@ import { MUSIC_SETS, musicSetByKey, type MusicTrack } from '../content/music'
  *
  * Volume and mute (Dustin 2026-12-10: the header player carries the
  * full transport, superseding old-site parity): a volume value plus a
- * mute toggle applied to the one shared audio element, persisted under
- * its own storage key so stopping playback never wipes the preference.
+ * mute toggle applied to both decks, persisted under its own storage
+ * key so stopping playback never wipes the preference.
+ *
+ * Crossfade (Dustin 2026-12-11): two decks alternate tracks. The
+ * outgoing deck fades from the visitor's volume to silence while the
+ * incoming deck fades from silence to the visitor's volume over the
+ * same window. Automatic advance starts the fade when the playing
+ * track reaches its last CROSSFADE_SECONDS (the incoming track is
+ * preloaded ahead of that mark); manual skips fade immediately. The
+ * visitor's volume/mute is the ceiling at every moment of a fade.
+ * Crossfade state is runtime-only — persistence still records just
+ * the set key + index, so a reload never restores a half-finished
+ * fade.
  */
 
 export type PlayerTrack = MusicTrack
@@ -48,9 +59,71 @@ const IDLE: PlayerState = {
 
 const STORAGE_KEY = 'hues.player'
 
+/** The two-deck crossfade length (Dustin 2026-12-11: 5 seconds). */
+export const CROSSFADE_SECONDS = 5
+
+const CROSSFADE_MS = CROSSFADE_SECONDS * 1000
+
+/**
+ * How far ahead of the fade mark the incoming track starts loading:
+ * preload begins when the playing track's remaining time drops to
+ * CROSSFADE_SECONDS + PRELOAD_LEAD_SECONDS, so the next song is
+ * buffered before its fade starts.
+ */
+const PRELOAD_LEAD_SECONDS = 5
+const PRELOAD_AT_SECONDS = CROSSFADE_SECONDS + PRELOAD_LEAD_SECONDS
+
+/** Fade-volume refresh cadence; also the shortest fade honored. */
+const FADE_TICK_MS = 100
+
+/** HTMLMediaElement.HAVE_CURRENT_DATA — enough audio to start a fade. */
+const READY_TO_FADE = 2
+
 let state: PlayerState = IDLE
-let audio: HTMLAudioElement | null = null
+
+/** The two decks; deck `primary` carries the displayed track. */
+let decks: [HTMLAudioElement | null, HTMLAudioElement | null] = [null, null]
+let primary = 0
+
+interface FadeState {
+  /** The deck fading out (always the non-primary deck). */
+  outDeck: number
+  /** The displayed index the fade started from (unwind target). */
+  outIndex: number
+  durationMs: number
+  elapsedMs: number
+  startedAt: number
+  /** Last applied 0..1 progress (volume re-targeting reads this). */
+  progress: number
+  paused: boolean
+}
+
+let fade: FadeState | null = null
+let fadeTimer: ReturnType<typeof setInterval> | null = null
+
+interface PreloadState {
+  /** The playing index the preload was armed for. */
+  forIndex: number
+  ready: boolean
+  failed: boolean
+}
+
+let preload: PreloadState | null = null
+
+/**
+ * The displayed index whose fade just completed. Only used to catch
+ * the narrow post-fade hole: the outgoing deck ended naturally mid
+ * fade (completing the transition) and the incoming track then turns
+ * out broken — that error advances once instead of stranding a
+ * silent primary. Cleared by any audible playback, seek, or load.
+ */
+let completedFadeIndex: number | null = null
+
 const listeners = new Set<() => void>()
+
+type AudioFactory = () => HTMLAudioElement
+
+let audioFactory: AudioFactory = () => new Audio()
 
 // Volume preference: module-level beside playback state (never inside
 // it — stopping playback resets playback state to idle but must keep
@@ -136,69 +209,425 @@ export function stepIndex(index: number, delta: number, length: number): number 
   return (index + delta + length) % length
 }
 
-function step(delta: number): void {
-  if (audio === null || state.queue.length === 0) return
-  loadAndPlay(stepIndex(state.index, delta, state.queue.length))
+/**
+ * Manual skip: crossfade immediately when the skip interrupts audible
+ * playback, otherwise switch to the target and play it (a skip while
+ * paused is an instant switch, never a fade out of silence).
+ */
+function manualStep(delta: number): void {
+  if (state.queue.length === 0) return
+  const target = stepIndex(state.index, delta, state.queue.length)
+  if (target < 0) return
+  ensureDecks()
+  const el = decks[primary]
+  if (el !== null && !el.paused) {
+    const remaining = remainingTime(el)
+    const fadeSeconds = remaining === null ? CROSSFADE_SECONDS : Math.min(CROSSFADE_SECONDS, remaining)
+    if (fadeSeconds <= 0) {
+      hardLoad(target)
+      return
+    }
+    beginFadeTo(target, fadeSeconds, false)
+    return
+  }
+  hardLoad(target)
 }
 
 /** The next song in the set, wrapping — the MiniPlayer's next control. */
 export function nextTrack(): void {
-  step(1)
+  manualStep(1)
 }
 
 /** The previous song in the set, wrapping — the header transport and Media Session. */
 export function previousTrack(): void {
-  step(-1)
+  manualStep(-1)
 }
 
-function loadAndPlay(index: number): void {
-  const el = getAudio()
+/**
+ * The classic single-deck load: tear down any fade, stop the idle
+ * deck, and play the target on the primary deck at full ceiling.
+ * Serves the `ended` fallback, skips while paused, and fresh starts.
+ */
+function hardLoad(index: number): void {
+  if (state.queue.length === 0) return
   const song = state.queue[index]
   if (song === undefined) return
+  ensureDecks()
+  cancelFade()
+  preload = null
+  completedFadeIndex = null
+  stopDeck(1 - primary)
+  const el = decks[primary]
+  if (el === null) return
   setState({ index })
-  if (el.src !== new URL(song.src, window.location.origin).href) {
+  if (!sameSrc(el, song.src)) {
     el.src = song.src
   }
   el.currentTime = 0
+  applyDeckVolume(el, 1)
   void el.play().catch(() => {})
 }
 
-function getAudio(): HTMLAudioElement {
-  if (audio !== null) return audio
-  const el = new Audio()
+/** Remaining playback time in seconds, or null when unknowable. */
+function remainingTime(el: HTMLAudioElement): number | null {
+  const duration = el.duration
+  if (!Number.isFinite(duration) || duration <= 0) return null
+  if (!Number.isFinite(el.currentTime) || el.currentTime < 0) return null
+  return Math.max(0, duration - el.currentTime)
+}
+
+function clearFadeTimer(): void {
+  if (fadeTimer !== null) {
+    clearInterval(fadeTimer)
+    fadeTimer = null
+  }
+}
+
+function startFadeTimer(): void {
+  clearFadeTimer()
+  fadeTimer = setInterval(fadeTick, FADE_TICK_MS)
+}
+
+function fadeTick(): void {
+  if (fade === null || fade.paused) return
+  const elapsed = fade.elapsedMs + (Date.now() - fade.startedAt)
+  const progress = Math.min(1, elapsed / fade.durationMs)
+  fade.progress = progress
+  applyFadeVolumes(progress)
+  if (progress >= 1) finishFade()
+}
+
+/**
+ * Start the crossfade into `targetIndex` over `fadeSeconds`
+ * (pre-clamped by the caller to what the outgoing material
+ * supports). The incoming deck becomes primary and the displayed
+ * track switches the moment the fade begins; progress and seeking
+ * follow it from then on.
+ */
+function beginFadeTo(targetIndex: number, fadeSeconds: number, startPaused: boolean): void {
+  const song = state.queue[targetIndex]
+  if (song === undefined) return
+  ensureDecks()
+  const out = primary
+  const incoming = 1 - primary
+  const inEl = decks[incoming]
+  if (inEl === null) return
+  if (fade !== null) {
+    // A previous fade is underway (rapid double skip): its outgoing
+    // deck is this fade's incoming deck — stop it for a clean load.
+    clearFadeTimer()
+    stopDeck(incoming)
+    fade = null
+    inEl.src = song.src
+  } else if (!sameSrc(inEl, song.src)) {
+    stopDeck(incoming)
+    inEl.src = song.src
+  }
+  // When the incoming deck already carries the target (the auto path's
+  // preload), its buffered audio is left untouched.
+  inEl.preload = 'auto'
+  const durationMs = Math.max(FADE_TICK_MS, Math.min(CROSSFADE_MS, fadeSeconds * 1000))
+  primary = incoming
+  preload = null
+  completedFadeIndex = null
+  fade = {
+    outDeck: out,
+    outIndex: state.index,
+    durationMs,
+    elapsedMs: 0,
+    startedAt: Date.now(),
+    progress: 0,
+    paused: startPaused,
+  }
+  setState({ index: targetIndex })
+  applyFadeVolumes(0)
+  if (startPaused) return
+  const started = fade
+  void inEl.play().catch(() => {
+    // The incoming deck refused to start: unwind rather than strand
+    // a silent primary — but only while this fade is still the live
+    // one (a later transition owns any newer rejection).
+    if (fade === started) unwindFade()
+  })
+  startFadeTimer()
+}
+
+/** Complete the live fade: the incoming deck owns full ceiling. */
+function finishFade(): void {
+  if (fade === null) return
+  clearFadeTimer()
+  const out = fade.outDeck
+  fade = null
+  preload = null
+  stopDeck(out)
+  const el = decks[primary]
+  if (el !== null) applyDeckVolume(el, 1)
+  completedFadeIndex = state.index
+}
+
+/**
+ * Abandon the live fade and restore the outgoing deck: it becomes
+ * primary again at full ceiling with the displayed index reverted.
+ * The incoming deck (broken or refused) stops. Never leaves two
+ * decks audible and never leaves a silent primary.
+ */
+function unwindFade(): void {
+  if (fade === null) return
+  clearFadeTimer()
+  const incoming = primary
+  const out = fade.outDeck
+  const outIndex = fade.outIndex
+  fade = null
+  preload = null
+  completedFadeIndex = null
+  // Swap primary BEFORE stopping the incoming deck so its pause
+  // event reads as non-primary and never touches playing state.
+  primary = out
+  stopDeck(incoming)
+  const outEl = decks[out]
+  if (outEl !== null) applyDeckVolume(outEl, 1)
+  if (state.index !== outIndex) setState({ index: outIndex })
+}
+
+/** Cancel the live fade for a hard path (load/stop/fresh start). */
+function cancelFade(): void {
+  if (fade === null) return
+  clearFadeTimer()
+  // The outgoing deck is non-primary, so its pause event is ignored.
+  stopDeck(fade.outDeck)
+  fade = null
+}
+
+function pauseFade(): void {
+  if (fade === null || fade.paused) return
+  fade.elapsedMs += Date.now() - fade.startedAt
+  fade.paused = true
+  clearFadeTimer()
+  const outEl = decks[fade.outDeck]
+  const inEl = decks[primary]
+  if (outEl !== null) outEl.pause()
+  // The primary pause event flips playing to false.
+  if (inEl !== null) inEl.pause()
+}
+
+function resumeFade(): void {
+  if (fade === null || !fade.paused) return
+  fade.startedAt = Date.now()
+  fade.paused = false
+  const resumed = fade
+  const outEl = decks[fade.outDeck]
+  const inEl = decks[primary]
+  if (outEl !== null) void outEl.play().catch(() => {})
+  if (inEl !== null) {
+    void inEl.play().catch(() => {
+      if (fade === resumed) unwindFade()
+    })
+  }
+  startFadeTimer()
+}
+
+/**
+ * Level-driven end-of-track check: preload the incoming track once
+ * the playing track's remaining time drops to the preload mark, and
+ * start the crossfade once it drops to the fade mark with a ready
+ * incoming deck. Runs on every primary timeupdate/metadata event and
+ * after every seek, so seeking back out of the last seconds simply
+ * re-arms the trigger and seeking into them starts the fade. Unknown
+ * durations never trigger — `ended` steps those tracks as before.
+ */
+function checkAutoAdvance(): void {
+  if (fade !== null || state.queue.length === 0) return
+  const el = decks[primary]
+  if (el === null) return
+  const remaining = remainingTime(el)
+  if (remaining === null) return
+  const index = state.index
+  if (preload === null || preload.forIndex !== index) {
+    preload = null
+    if (remaining <= PRELOAD_AT_SECONDS) startPreload(index)
+  }
+  if (
+    remaining <= CROSSFADE_SECONDS &&
+    remaining > 0 &&
+    preload !== null &&
+    preload.forIndex === index &&
+    preload.ready &&
+    !preload.failed
+  ) {
+    beginFadeTo(stepIndex(index, 1, state.queue.length), Math.min(CROSSFADE_SECONDS, remaining), el.paused)
+  }
+}
+
+/** Arm the idle deck with the next track (never the playing one). */
+function startPreload(index: number): void {
+  const next = stepIndex(index, 1, state.queue.length)
+  if (next < 0) return
+  const song = state.queue[next]
+  if (song === undefined) return
+  ensureDecks()
+  const incoming = 1 - primary
+  const inEl = decks[incoming]
+  if (inEl === null) return
+  preload = { forIndex: index, ready: false, failed: false }
+  if (!sameSrc(inEl, song.src)) {
+    stopDeck(incoming)
+    inEl.src = song.src
+  }
+  inEl.preload = 'auto'
+  if (inEl.readyState >= READY_TO_FADE) preload.ready = true
+}
+
+function onDeckPlay(deck: number): void {
+  if (deck !== primary) return
+  completedFadeIndex = null
+  setState({ playing: true })
+}
+
+function onDeckPause(deck: number): void {
+  if (deck !== primary) return
+  setState({ playing: false })
+}
+
+function onDeckEnded(deck: number): void {
+  if (deck !== primary) {
+    // The outgoing deck finished under its own fade: complete the
+    // transition instead of cutting the incoming deck short.
+    if (fade !== null && deck === fade.outDeck) finishFade()
+    return
+  }
+  // The primary deck ended — today's step, hardened: it also
+  // finalizes any live fade (an incoming track shorter than its own
+  // fade-in) before advancing past it.
+  if (state.queue.length === 0) return
+  hardLoad(stepIndex(state.index, 1, state.queue.length))
+}
+
+function onDeckTimeUpdate(deck: number): void {
+  if (deck === primary) checkAutoAdvance()
+}
+
+function onDeckMetadata(deck: number): void {
+  if (deck === primary) checkAutoAdvance()
+}
+
+function onDeckCanPlay(deck: number): void {
+  if (deck === primary) return
+  if (preload !== null && preload.forIndex === state.index && fade === null) {
+    preload.ready = true
+    checkAutoAdvance()
+  }
+}
+
+function onDeckError(deck: number): void {
+  if (deck !== primary) {
+    if (fade !== null && deck === fade.outDeck) {
+      // The outgoing deck died mid-fade: complete the transition —
+      // the incoming deck is already audible.
+      finishFade()
+      return
+    }
+    if (preload !== null && preload.forIndex === state.index) {
+      // The incoming track failed to load: never cut the outgoing
+      // song short — `ended` steps past it as before.
+      preload.failed = true
+      stopDeck(deck)
+    }
+    return
+  }
+  if (fade !== null) {
+    // The incoming deck failed mid-fade: restore the outgoing song.
+    unwindFade()
+    return
+  }
+  const el = decks[primary]
+  if (el !== null && completedFadeIndex === state.index && el.currentTime === 0) {
+    // Post-fade hole: the outgoing deck ended naturally mid-fade
+    // (completing the transition) and the incoming track is broken.
+    // Advance once rather than strand a silent primary.
+    completedFadeIndex = null
+    if (state.queue.length > 0) hardLoad(stepIndex(state.index, 1, state.queue.length))
+  }
+}
+
+function stopDeck(index: number): void {
+  const el = decks[index]
+  if (el === null) return
+  el.pause()
+  el.removeAttribute('src')
+  try {
+    el.load()
+  } catch {
+    /* clearing a deck never breaks playback */
+  }
+}
+
+function ensureDecks(): void {
+  if (decks[0] === null) decks[0] = createDeck(0)
+  if (decks[1] === null) decks[1] = createDeck(1)
+}
+
+function createDeck(index: 0 | 1): HTMLAudioElement {
+  const el = audioFactory()
   // Metadata only until the visitor presses play (Perf #14 byte
   // policy): the track lists never download audio speculatively.
+  // (The preload deck upgrades itself to 'auto' at the preload mark.)
   el.preload = 'metadata'
   el.style.display = 'none'
   restoreVolume()
-  applyVolume(el)
-  document.body.appendChild(el)
-  el.addEventListener('ended', () => step(1))
-  el.addEventListener('play', () => setState({ playing: true }))
-  el.addEventListener('pause', () => setState({ playing: false }))
-  audio = el
-
-  if ('mediaSession' in navigator) {
+  applyDeckVolume(el, 1)
+  if (typeof document !== 'undefined' && document.body != null) {
     try {
-      navigator.mediaSession.setActionHandler('play', () => togglePlay())
-      navigator.mediaSession.setActionHandler('pause', () => togglePlay())
-      navigator.mediaSession.setActionHandler('previoustrack', () => step(-1))
-      navigator.mediaSession.setActionHandler('nexttrack', () => step(1))
+      document.body.appendChild(el)
     } catch {
-      /* handlers are best-effort */
+      /* the decks play attached or detached — never break playback */
     }
   }
+  el.addEventListener('ended', () => onDeckEnded(index))
+  el.addEventListener('play', () => onDeckPlay(index))
+  el.addEventListener('pause', () => onDeckPause(index))
+  el.addEventListener('timeupdate', () => onDeckTimeUpdate(index))
+  el.addEventListener('loadedmetadata', () => onDeckMetadata(index))
+  el.addEventListener('durationchange', () => onDeckMetadata(index))
+  el.addEventListener('canplay', () => onDeckCanPlay(index))
+  el.addEventListener('error', () => onDeckError(index))
+  if (index === 0) setupMediaSession()
+
   return el
 }
 
-/** The shared element if it exists yet (never creates it). */
+function setupMediaSession(): void {
+  if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+    return
+  }
+  try {
+    navigator.mediaSession.setActionHandler('play', () => togglePlay())
+    navigator.mediaSession.setActionHandler('pause', () => togglePlay())
+    navigator.mediaSession.setActionHandler('previoustrack', () => manualStep(-1))
+    navigator.mediaSession.setActionHandler('nexttrack', () => manualStep(1))
+  } catch {
+    /* handlers are best-effort */
+  }
+}
+
+/** Element `src` comparison (absolute URLs in browsers, raw in tests). */
+function sameSrc(el: HTMLAudioElement, src: string): boolean {
+  if (typeof window === 'undefined') return el.src === src
+  try {
+    return el.src === new URL(src, window.location.origin).href
+  } catch {
+    return el.src === src
+  }
+}
+
+/** The primary (displayed track's) deck, if the engine exists yet. */
 export function peekAudio(): HTMLAudioElement | null {
-  return audio
+  return decks[primary]
 }
 
 /**
  * Start (or toggle) a song within its set. The set becomes the queue:
- * on ended, the next song in the set plays, wrapping at the end.
+ * past the fade mark, the next song in the set crossfades in,
+ * wrapping at the end.
  */
 export function playQueue(
   groupKey: string,
@@ -206,20 +635,29 @@ export function playQueue(
   songs: PlayerTrack[],
   index: number,
 ): void {
-  const el = getAudio()
+  ensureDecks()
   const sameSong = state.groupKey === groupKey && state.index === index
   if (sameSong && state.queue.length > 0) {
     togglePlay()
     return
   }
+  const song = songs[index]
+  if (song === undefined) return
+  cancelFade()
+  preload = null
+  completedFadeIndex = null
+  stopDeck(1 - primary)
   state = { ...state, groupKey, groupLabel, queue: songs, index }
   persist()
   emit()
   syncMediaSession()
-  const song = songs[index]
-  if (song === undefined) return
-  el.src = song.src
+  const el = decks[primary]
+  if (el === null) return
+  if (!sameSrc(el, song.src)) {
+    el.src = song.src
+  }
   el.currentTime = 0
+  applyDeckVolume(el, 1)
   void el.play().catch(() => {})
 }
 
@@ -240,8 +678,18 @@ export function togglePlay(): void {
   if (state.queue.length === 0) return
   const song = currentTrack(state)
   if (song === null) return
-  const el = getAudio()
-  if (el.src !== new URL(song.src, window.location.origin).href) {
+  ensureDecks()
+  if (fade !== null) {
+    if (fade.paused) {
+      resumeFade()
+    } else {
+      pauseFade()
+    }
+    return
+  }
+  const el = decks[primary]
+  if (el === null) return
+  if (!sameSrc(el, song.src)) {
     el.src = song.src
   }
   if (el.paused) {
@@ -253,10 +701,20 @@ export function togglePlay(): void {
 
 /** Stop playback entirely and put the player away. */
 export function stopPlayer(): void {
-  if (audio !== null) {
-    audio.pause()
-    audio.removeAttribute('src')
-    audio.load()
+  clearFadeTimer()
+  fade = null
+  preload = null
+  completedFadeIndex = null
+  for (const deck of decks) {
+    if (deck !== null) {
+      deck.pause()
+      deck.removeAttribute('src')
+      try {
+        deck.load()
+      } catch {
+        /* stopping never throws */
+      }
+    }
   }
   state = IDLE
   persist()
@@ -264,10 +722,19 @@ export function stopPlayer(): void {
   syncMediaSession()
 }
 
+/**
+ * Seek the displayed track. During a crossfade the seek cancels the
+ * fade cleanly — the incoming track is already primary, so it keeps
+ * full ceiling while the outgoing deck stops — and every seek
+ * re-arms the end-of-track trigger through the standard check.
+ */
 export function seekTo(seconds: number): void {
-  if (audio !== null && Number.isFinite(seconds)) {
-    audio.currentTime = Math.max(0, seconds)
-  }
+  const el = decks[primary]
+  if (el === null || !Number.isFinite(seconds)) return
+  if (fade !== null) finishFade()
+  completedFadeIndex = null
+  el.currentTime = Math.max(0, seconds)
+  checkAutoAdvance()
 }
 
 /** Live playback position for the current song's progress display. */
@@ -275,22 +742,24 @@ export function useAudioProgress(active: boolean): { currentTime: number; durati
   const [, force] = useReducer((count: number) => count + 1, 0)
   const index = state.index
   const groupKey = state.groupKey
+  // The primary deck swaps mid-fade (and alternates across tracks),
+  // so the effect keys on the element itself — not just the index.
+  const el = peekAudio()
   useEffect(() => {
     if (!active) return
-    const el = peekAudio()
-    if (el === null) return
+    const target = peekAudio()
+    if (target === null) return
     const update = (): void => force()
     update()
-    el.addEventListener('timeupdate', update)
-    el.addEventListener('loadedmetadata', update)
-    el.addEventListener('durationchange', update)
+    target.addEventListener('timeupdate', update)
+    target.addEventListener('loadedmetadata', update)
+    target.addEventListener('durationchange', update)
     return () => {
-      el.removeEventListener('timeupdate', update)
-      el.removeEventListener('loadedmetadata', update)
-      el.removeEventListener('durationchange', update)
+      target.removeEventListener('timeupdate', update)
+      target.removeEventListener('loadedmetadata', update)
+      target.removeEventListener('durationchange', update)
     }
-  }, [active, index, groupKey])
-  const el = peekAudio()
+  }, [active, index, groupKey, el])
   return {
     currentTime: el?.currentTime ?? 0,
     duration: el?.duration ?? 0,
@@ -323,30 +792,56 @@ export function usePlayerVolume(): PlayerVolume {
   return useSyncExternalStore(subscribe, getVolumeSnapshot, getServerVolumeSnapshot)
 }
 
-function applyVolume(el: HTMLAudioElement): void {
-  el.volume = volume
+/** The visitor's ceiling: silence when muted, the slider value otherwise. */
+function volumeCeiling(): number {
+  return muted ? 0 : volume
+}
+
+function applyDeckVolume(el: HTMLAudioElement, gain: number): void {
+  el.volume = clampVolume(volumeCeiling() * gain)
   el.muted = muted
 }
 
+/** Fade gains at progress 0..1: outgoing (1-p), incoming p. */
+function applyFadeVolumes(progress: number): void {
+  if (fade === null) return
+  const outEl = decks[fade.outDeck]
+  const inEl = decks[primary]
+  if (outEl !== null) applyDeckVolume(outEl, 1 - progress)
+  if (inEl !== null) applyDeckVolume(inEl, progress)
+}
+
+/** Re-target both decks at the current ceiling (mid-fade aware). */
+function applyAllVolumes(): void {
+  if (fade !== null) {
+    applyFadeVolumes(fade.progress)
+    return
+  }
+  for (const deck of decks) {
+    if (deck !== null) applyDeckVolume(deck, 1)
+  }
+}
+
 /**
- * Set the shared element's volume (0..1, clamped). Raising the volume
+ * Set the decks' volume (0..1, clamped). Raising the volume
  * above zero unmutes — the standard native-app behavior — so the
- * slider alone can always bring the sound back.
+ * slider alone can always bring the sound back. Mid-fade, both
+ * decks re-target around the new ceiling at the current progress.
  */
 export function setVolume(value: number): void {
   volume = clampVolume(value)
   if (volume > 0) muted = false
   syncVolumeSnapshot()
-  if (audio !== null) applyVolume(audio)
+  applyAllVolumes()
   persistVolume()
   emit()
 }
 
-/** Flip the shared element's mute flag, keeping the volume value. */
+/** Flip the decks' mute flag, keeping the volume value. */
 export function toggleMute(): void {
   muted = !muted
   syncVolumeSnapshot()
-  if (audio !== null) applyVolume(audio)
+  applyAllVolumes()
   persistVolume()
   emit()
 }
@@ -382,7 +877,7 @@ function persistVolume(): void {
 
 /**
  * Read the persisted volume preference once, lazily — the first time
- * the shared element exists (module import never touches storage, so
+ * a deck exists (module import never touches storage, so
  * the prerender stays pure). A corrupt entry keeps full volume.
  */
 function restoreVolume(): void {
@@ -454,7 +949,9 @@ function persist(): void {
 /**
  * Restore an interrupted session paused at its song — called once from
  * the shell on mount (client-only). Never auto-plays; a corrupt or
- * stale entry restores to idle.
+ * stale entry restores to idle. Fade state is runtime-only, so a
+ * reload mid-fade restores the incoming track paused at its start —
+ * never a half-finished fade.
  */
 export function restorePlayback(): void {
   if (state.groupKey !== null) return
@@ -479,8 +976,45 @@ export function restorePlayback(): void {
     index: restored.index,
     playing: false,
   }
-  const el = getAudio()
+  ensureDecks()
+  const el = decks[primary]
+  if (el === null) return
   el.src = song.src
+  applyDeckVolume(el, 1)
   emit()
   syncMediaSession()
+}
+
+// ---------------------------------------------------------------------------
+// Test seams (unit tests only — never called from app code).
+// ---------------------------------------------------------------------------
+
+/** Swap the deck factory for fakes (null restores `new Audio()`). */
+export function __setAudioFactoryForTests(factory: AudioFactory | null): void {
+  audioFactory = factory ?? (() => new Audio())
+}
+
+/** Clear decks, timers, fade/preload state, and preferences. */
+export function __resetPlayerForTests(): void {
+  clearFadeTimer()
+  fade = null
+  preload = null
+  completedFadeIndex = null
+  decks = [null, null]
+  primary = 0
+  state = IDLE
+  volume = FULL_VOLUME
+  muted = false
+  volumeRestored = false
+  syncVolumeSnapshot()
+}
+
+/** Read the live store snapshot without React. */
+export function __getStateForTests(): PlayerState {
+  return state
+}
+
+/** Whether a crossfade is currently underway. */
+export function __isFadingForTests(): boolean {
+  return fade !== null
 }
