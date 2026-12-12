@@ -575,7 +575,10 @@ function createDeck(index: 0 | 1): HTMLAudioElement {
   el.style.display = 'none'
   restoreVolume()
   applyDeckVolume(el, 1)
-  if (typeof document !== 'undefined' && document.body != null) {
+  // Only deck 0 lives in the DOM: the document keeps the single shared
+  // `<audio>` the home Sound card asserts, while deck 1 crossfades
+  // detached — both decks play identically attached or detached.
+  if (index === 0 && typeof document !== 'undefined' && document.body != null) {
     try {
       document.body.appendChild(el)
     } catch {
