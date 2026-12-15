@@ -98,11 +98,17 @@ test.describe('sprinkled review quotes', () => {
 
   test('home keeps its quote low: below the hero, status, sound, and sunset band', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto('/')
     await stabilize(page)
     const quoteTop = await topOf(page, '.review-quote')
-    expect(await topOf(page, '.home-hero')).toBeLessThan(quoteTop)
+    // The opening is per-breakpoint: desktop renders the H1 hero block,
+    // phone the masthead opening (the hero is display:none below 768px,
+    // so it has no box there) — the quote sits below whichever opening
+    // this width renders.
+    expect(await topOf(page, testInfo.project.name === 'mobile' ? '.home-masthead' : '.home-hero')).toBeLessThan(
+      quoteTop,
+    )
     expect(await topOf(page, '.home-status')).toBeLessThan(quoteTop)
     expect(await topOf(page, '.home-sound')).toBeLessThan(quoteTop)
     expect(await topOf(page, '.home-bandframe')).toBeLessThan(quoteTop)
