@@ -1,0 +1,48 @@
+/* Shared Google-review quote card (Dustin 2026-12-15): the quiet
+ * handmade dress — the kit's stitched-edge packet card, a centered
+ * Newsreader italic excerpt, five small flat-gold stars, and a small
+ * faint attribution line. Type and color name token roles only; rem
+ * steps in for the supporting-element measure. Self-sufficient in
+ * every slot (page gutters included), so the five placements share
+ * this one element unchanged. */
+
+.review-quote {
+  margin-block: var(--space-400);
+  margin-inline: var(--space-200);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .review-quote {
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+}
+
+.review-quote__stars {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-050);
+  color: var(--color-accent);
+}
+
+.review-quote__quote {
+  margin: var(--space-150) 0 0;
+  font-family: var(--text-body-serif-face);
+  font-size: var(--text-body-serif-size);
+  line-height: var(--text-body-serif-leading);
+  font-style: italic;
+  color: var(--color-text);
+}
+
+.review-quote__quote p {
+  margin: 0;
+}
+
+.review-quote__by {
+  margin: var(--space-100) 0 0;
+  font-family: var(--text-caption-face);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+  color: var(--color-text-faint);
+}

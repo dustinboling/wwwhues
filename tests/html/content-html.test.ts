@@ -29,6 +29,7 @@ import {
   REMEMBRANCE_DESCRIPTION,
   REMEMBRANCE_PARAGRAPHS,
 } from '../../content/remembrance'
+import { REVIEW_QUOTES, reviewAttribution } from '../../content/reviews'
 import {
   SEASONS,
   SEASONS_PHONE_HERO,
@@ -1782,5 +1783,77 @@ describe('prerendered /team HTML — primary content', () => {
     expect(html).toContain(
       '<span aria-hidden="true" class="team-medallion team-medallion--web-data">R</span>',
     )
+  })
+})
+
+// Sprinkled Google reviews (Dustin 2026-12-15): each placed content
+// page carries exactly one quote — its own verbatim excerpt plus the
+// attribution — in the one shared element, beside the content it
+// speaks to. (Home's quote is pinned in home-html.test.ts.)
+describe('prerendered review quotes — one per placed page', () => {
+  const PLACED = [
+    { dir: 'dahlias', page: 'dahlias' },
+    { dir: 'how-u-cut-works', page: 'how-u-cut-works' },
+    { dir: 'floral-park', page: 'floral-park' },
+    { dir: 'music', page: 'music' },
+  ] as const
+
+  const occurrences = (text: string, sub: string): number => text.split(sub).length - 1
+
+  it('renders each page’s own quote and attribution exactly once, and no other page’s quote', () => {
+    for (const { dir, page: key } of PLACED) {
+      const { html, text } = page(dir)
+      const { quote, reviewer } = REVIEW_QUOTES[key]
+      expect(text, `${dir} carries its verbatim quote`).toContain(quote)
+      expect(occurrences(text, quote), `${dir} renders its quote once`).toBe(1)
+      const attribution = reviewAttribution(reviewer)
+      expect(text, `${dir} carries its attribution`).toContain(attribution)
+      expect(occurrences(text, attribution), `${dir} renders its attribution once`).toBe(1)
+      // Exactly one shared quote element on the page.
+      expect(html.match(/<figure class="hues-packet-card review-quote">/g)).toHaveLength(1)
+      expect(occurrences(html, 'Rated 5 out of 5 stars')).toBe(1)
+      // No sibling quote leaks onto the page.
+      for (const other of PLACED) {
+        if (other.page === key) continue
+        expect(
+          text,
+          `${dir} must not carry the ${other.page} quote`,
+        ).not.toContain(REVIEW_QUOTES[other.page].quote)
+      }
+    }
+  })
+
+  it('sits the dahlias quote below both breakpoint variants’ variety material', () => {
+    const { html } = page('dahlias')
+    const quote = html.indexOf('<figure class="hues-packet-card review-quote">')
+    expect(quote).toBeGreaterThanOrEqual(0)
+    // A single instance outside the phone/desktop variants — after both
+    // tellings, so exactly one quote renders at either width.
+    expect(html.indexOf('dahl-m__signoff')).toBeLessThan(quote)
+    expect(html.indexOf('dahlias-signoff')).toBeLessThan(quote)
+  })
+
+  it('sits the u-cut quote at the close of both variants’ how-it-works flow', () => {
+    const { html } = page('how-u-cut-works')
+    const quote = html.indexOf('<figure class="hues-packet-card review-quote">')
+    expect(quote).toBeGreaterThanOrEqual(0)
+    expect(html.indexOf('ucut-m__signoff')).toBeLessThan(quote)
+    expect(html.indexOf('c-signoff')).toBeLessThan(quote)
+  })
+
+  it('sits the floral-park quote between the visitors and the closed notice', () => {
+    const { html } = page('floral-park')
+    const quote = html.indexOf('<figure class="hues-packet-card review-quote">')
+    expect(quote).toBeGreaterThanOrEqual(0)
+    expect(html.indexOf('id="for-whom"')).toBeLessThan(quote)
+    expect(quote).toBeLessThan(html.indexOf('id="park-closed"'))
+  })
+
+  it('sits the music quote between the song sets and Stay Tuned', () => {
+    const { html } = page('music')
+    const quote = html.indexOf('<figure class="hues-packet-card review-quote">')
+    expect(quote).toBeGreaterThanOrEqual(0)
+    expect(html.indexOf('music-sets')).toBeLessThan(quote)
+    expect(quote).toBeLessThan(html.indexOf('id="stay-tuned"'))
   })
 })

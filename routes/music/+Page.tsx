@@ -17,6 +17,7 @@ import {
   useAudioProgress,
   usePlayerState,
 } from '../../renderer/player'
+import { ReviewQuote } from '../../renderer/review-quote'
 import '../../renderer/content.css'
 import './music.css'
 
@@ -189,6 +190,12 @@ export default function Page(): JSX.Element {
               ))}
             </div>
           </section>
+
+          {/* Guest voice (Dustin 2026-12-15): the one shared review
+              quote, beside the listening content it speaks to — between
+              the song sets and Stay Tuned. One instance, shared by both
+              breakpoints. */}
+          <ReviewQuote page="music" />
 
           <section className="c-section music-staytuned" aria-labelledby="stay-tuned">
             <Eyebrow>{MUSIC_STAY_TUNED.eyebrow}</Eyebrow>

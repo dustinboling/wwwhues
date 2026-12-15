@@ -88,6 +88,16 @@ describe('Icon', () => {
       'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z',
     );
   });
+
+  it('carries the star glyph: a closed five-point outline in the 20px live area', () => {
+    // Guest-review stars (Dustin 2026-12-15): same 24-grid stroke
+    // style as the existing glyphs — content inside 2..22, symmetric
+    // about the x=12 center, closed with Z.
+    const { container } = render(<Icon name="star" size={16} />);
+    expect(container.querySelector('path')?.getAttribute('d')).toBe(
+      'M12 4.5 13.8 9.6 19.1 9.7 14.9 12.9 16.4 18.1 12 15 7.6 18.1 9.2 12.9 4.9 9.7 10.2 9.6Z',
+    );
+  });
 });
 
 describe('Image (§1d contract)', () => {

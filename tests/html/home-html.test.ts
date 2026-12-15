@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bodyOf, headOf, oneLine, readBuiltFile } from './html-helpers'
 import { DAHLIA_STRIP, HOME_SOUND } from '../../content/home'
+import { REVIEW_QUOTES, reviewAttribution } from '../../content/reviews'
 
 // JS-disabled content test (Bea's gate condition): the prerendered HTML
 // must carry the route's complete primary content, metadata, and JSON-LD
@@ -121,6 +122,36 @@ describe('prerendered home HTML', () => {
     }
     expect(text).toContain('March – May')
     expect(text).toContain('The full season')
+  })
+
+  it('carries the one review quote low on the page, below the sound card', () => {
+    // Guest voice (Dustin 2026-12-15): the shared element, once, beside
+    // the sunset band it speaks to — never in or above the hero.
+    const { quote, reviewer } = REVIEW_QUOTES.home
+    const attribution = reviewAttribution(reviewer)
+    expect(text).toContain(quote)
+    expect(text.split(quote).length - 1).toBe(1)
+    expect(text).toContain(attribution)
+    expect(text.split(attribution).length - 1).toBe(1)
+    expect(html.match(/<figure class="hues-packet-card review-quote">/g)).toHaveLength(1)
+    const hero = html.indexOf('home-hero')
+    const status = html.indexOf('home-status hues-packet-card')
+    const sound = html.indexOf('home-sound hues-packet-card')
+    const band = html.indexOf('home-bandframe')
+    const quoteAt = html.indexOf('<figure class="hues-packet-card review-quote">')
+    const dusty = html.indexOf('home-dusty')
+    for (const marker of [hero, status, sound, band, quoteAt, dusty]) {
+      expect(marker).toBeGreaterThanOrEqual(0)
+    }
+    expect(hero).toBeLessThan(quoteAt)
+    expect(status).toBeLessThan(quoteAt)
+    expect(sound).toBeLessThan(quoteAt)
+    expect(band).toBeLessThan(quoteAt)
+    expect(quoteAt).toBeLessThan(dusty)
+    // No sibling quote leaks onto the page.
+    for (const key of ['dahlias', 'how-u-cut-works', 'floral-park', 'music'] as const) {
+      expect(text, `sibling quote leaked: ${key}`).not.toContain(REVIEW_QUOTES[key].quote)
+    }
   })
 
   it('carries the dahlia strip, dusk band, and Meet Dusty', () => {

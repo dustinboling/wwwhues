@@ -12,6 +12,7 @@ import {
   SpotArt,
 } from '@hues/ui'
 import { HuesScriptLogo } from '../../renderer/logo'
+import { ReviewQuote } from '../../renderer/review-quote'
 import { parkTodayLabel } from '../../content/park-date'
 import {
   ARCADE_BANNER,
@@ -453,6 +454,12 @@ export default function Page(): JSX.Element {
           }
         />
       </div>
+
+      {/* Guest voice (Dustin 2026-12-15): the one shared review
+          quote, low on the page beside the sunset band it speaks to —
+          below the status and Sound of Hues content, never near the
+          hero. One instance, shared by both breakpoints. */}
+      <ReviewQuote page="home" />
 
       <section className="home-dusty" aria-label="Meet Dusty">
         <div className="home-dusty__media">
