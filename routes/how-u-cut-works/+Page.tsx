@@ -2,6 +2,7 @@ import type { JSX } from 'react'
 import { Image, Link, PhoneHero } from '@hues/ui'
 import { parkTodayLabel } from '../../content/park-date'
 import { MAPS_URL, PARK_SIGNOFF } from '../../content/site'
+import { ReviewQuote } from '../../renderer/review-quote'
 import {
   UCUT_CLOSING_LINKS,
   UCUT_DAHLIA_GUIDE,
@@ -394,6 +395,12 @@ export default function Page(): JSX.Element {
           <p className="c-signoff">{PARK_SIGNOFF}</p>
         </div>
       </div>
+
+      {/* Guest voice (Dustin 2026-12-15): the one shared review quote —
+          the bucket voice at the close of the how-it-works flow, a
+          single instance outside the phone/desktop variants, so exactly
+          one quote renders per page. */}
+      <ReviewQuote page="how-u-cut-works" />
     </div>
   )
 }

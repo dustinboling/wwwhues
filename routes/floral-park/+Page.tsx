@@ -11,6 +11,7 @@ import {
   FLORAL_PARK_VISIT_INTRO,
   FLORAL_PARK_WHY_FLOWERS,
 } from '../../content/floral-park'
+import { ReviewQuote } from '../../renderer/review-quote'
 import '../../renderer/content.css'
 
 function Eyebrow({ children }: { children: string }): JSX.Element {
@@ -141,6 +142,11 @@ export default function Page(): JSX.Element {
           </p>
         ))}
       </section>
+
+      {/* Guest voice (Dustin 2026-12-15): the one shared review
+          quote, beside the visitors it speaks for — between the
+          for-whom movement and the closed notice. */}
+      <ReviewQuote page="floral-park" />
 
       <section className="c-section" aria-labelledby="park-closed">
         <h2 id="park-closed" className="c-section__title">

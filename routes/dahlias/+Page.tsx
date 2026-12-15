@@ -11,6 +11,7 @@ import {
   useAnnouncer,
 } from '@hues/ui'
 import { PARK_SIGNOFF } from '../../content/site'
+import { ReviewQuote } from '../../renderer/review-quote'
 import {
   DAHLIAS,
   DAHLIAS_FILTER,
@@ -465,6 +466,12 @@ export default function Page(): JSX.Element {
           <p className="dahlias-signoff">{PARK_SIGNOFF}</p>
         </section>
       </div>
+
+      {/* Guest voice (Dustin 2026-12-15): the one shared review quote,
+          closing the variety material both breakpoints share — a single
+          instance outside the phone/desktop variants, so exactly one
+          quote renders per page. */}
+      <ReviewQuote page="dahlias" />
     </div>
   )
 }

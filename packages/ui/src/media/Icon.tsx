@@ -29,7 +29,8 @@ export type IconName =
   | 'home'
   | 'calendar'
   | 'pin'
-  | 'menu';
+  | 'menu'
+  | 'star';
 
 /**
  * Formalized interface glyph set (Mina §1.8): 24px grid, stroke-based, round
@@ -68,6 +69,7 @@ const PATHS: Record<IconName, string> = {
   calendar: 'M5 6.5h14V19.5H5V6.5Zm0 4.5h14M9 4v3.5M15 4v3.5',
   pin: 'M12 20s6.5-6 6.5-10.5A6.5 6.5 0 0 0 5.5 9.5C5.5 14 12 20 12 20Zm0-7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   menu: 'M5 7.5h14M5 12h14M5 16.5h14',
+  star: 'M12 4.5 13.8 9.6 19.1 9.7 14.9 12.9 16.4 18.1 12 15 7.6 18.1 9.2 12.9 4.9 9.7 10.2 9.6Z',
 };
 
 export interface IconProps {
