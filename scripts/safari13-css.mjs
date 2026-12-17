@@ -265,6 +265,8 @@ export function parseColor(token, varMap, seen = new Set()) {
   }
   if (fn === 'rgb' || fn === 'rgba' || fn === 'hsl' || fn === 'hsla') return parseRgbOrHsl(fn, inner);
   if (fn === 'oklch' || fn === 'oklab') return parseOklab(fn, inner);
+  // Nested mixes (Tailwind shadow color): the static string nests finitely.
+  if (fn === 'color-mix') return computeColorMix(inner, varMap);
   return null;
 }
 
@@ -282,16 +284,57 @@ export function formatColor([r, g, b, a]) {
 
 /**
  * Parse one `color-mix()` argument (`<color> [<percentage>]`) into
- * { color, weight } with weight null when omitted.
+ * { color, weightToken } with weightToken null when omitted. Handles the
+ * minified no-space forms Tailwind emits (`var(--c)10%`,
+ * `color-mix(...)var(--tw-alpha)`) as well as plain percentages and
+ * percentage-valued vars.
  */
 function parseMixArg(arg) {
-  const parts = splitSpaces(arg);
-  if (parts.length === 0) return null;
-  const last = parts[parts.length - 1];
-  if (parts.length > 1 && last.endsWith('%')) {
-    return { color: parts.slice(0, -1).join(' '), weight: Number(last.slice(0, -1)) / 100 };
+  const text = arg.trim();
+  if (text === '') return null;
+  const squash = /^(.*\))\s*([\d.]+%|var\(--[^)]+\))$/.exec(text);
+  if (squash) return { color: squash[1], weightToken: squash[2] };
+  const parts = splitSpaces(text);
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    if (last.endsWith('%') || last.startsWith('var(')) {
+      return { color: parts.slice(0, -1).join(' '), weightToken: last };
+    }
   }
-  return { color: arg, weight: null };
+  return { color: text, weightToken: null };
+}
+
+/**
+ * Resolve a `var(--name[, fallback])` token to its raw string value
+ * (following chains with a depth cap and cycle guard). Returns null when
+ * unresolvable. Used for percentage-valued weights, not colors.
+ */
+function resolveVarRaw(token, varMap, seen = new Set()) {
+  const match = /^var\((.*)\)$/.exec(token.trim());
+  if (!match) return token;
+  if (seen.size > 10) return null;
+  const { name, fallback } = parseVarInner(match[1]);
+  if (seen.has(name)) return null;
+  if (Object.hasOwn(varMap, name)) {
+    seen.add(name);
+    const resolved = resolveVarRaw(varMap[name], varMap, seen);
+    seen.delete(name);
+    if (resolved !== null) return resolved;
+  }
+  return fallback === undefined ? null : resolveVarRaw(fallback, varMap, seen);
+}
+
+/** Resolve a mix weight token (percentage or percentage-valued var) to 0-1. */
+function resolveWeight(token, varMap) {
+  if (token === null) return null;
+  if (token.endsWith('%')) {
+    const value = Number(token.slice(0, -1)) / 100;
+    return Number.isNaN(value) ? null : value;
+  }
+  const raw = resolveVarRaw(token, varMap);
+  if (raw === null || !raw.trim().endsWith('%')) return null;
+  const value = Number(raw.trim().slice(0, -1)) / 100;
+  return Number.isNaN(value) ? null : value;
 }
 
 /**
@@ -309,7 +352,10 @@ export function computeColorMix(inner, varMap) {
   const first = parseMixArg(parts[1]);
   const second = parseMixArg(parts[2]);
   if (!first || !second) return null;
-  let [w1, w2] = [first.weight, second.weight];
+  const r1 = resolveWeight(first.weightToken, varMap);
+  const r2 = resolveWeight(second.weightToken, varMap);
+  if ((first.weightToken !== null && r1 === null) || (second.weightToken !== null && r2 === null)) return null;
+  let [w1, w2] = [r1, r2];
   if (w1 === null && w2 === null) [w1, w2] = [0.5, 0.5];
   else if (w1 === null) w1 = 1 - w2;
   else if (w2 === null) w2 = 1 - w1;
@@ -331,7 +377,7 @@ export function computeColorMix(inner, varMap) {
   }
   // Premultiplied lerp; weights summing below 1 leave a transparent
   // remainder, which the premultiplied form expresses as alpha < 1.
-  const alpha = c1[3] * w1 + c2[3] * w2;
+  const alpha = Number((c1[3] * w1 + c2[3] * w2).toFixed(6));
   if (alpha <= 0) return [0, 0, 0, 0];
   return [
     clamp255((c1[0] * c1[3] * w1 + c2[0] * c2[3] * w2) / alpha),
@@ -562,32 +608,42 @@ function precededBy(decl, pairs) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Transform one stylesheet. `varMap` maps custom-property names (with the
- * leading `--`) to raw values, gathered across ALL shipped stylesheets.
- * @param {string} cssText
- * @param {{ varMap?: Object<string, string>, source?: string }} [opts]
- * @returns {{ css: string, warnings: string[] }}
+ * Gap-bearing selectors that intentionally get no generated margin
+ * fallback, so the transform stays silent for them:
+ * - The four BEM flex overrides carry co-located hand fallbacks instead
+ *   (see the `@supports not (inset: 0)` blocks beside their rules, pinned
+ *   by tests/html/safari13-compat.test.ts).
+ * - The two working-on grid overrides restyle grid gaps (display:grid
+ *   from the `.c-grid` base, which shares no suffix text); grid gap works
+ *   in Safari 13, so there is nothing to fall back to.
  */
-export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
-  const warnings = [];
-  const warn = (message) => warnings.push(`${source}: ${message}`);
-  const root = postcss.parse(cssText);
+const HANDLED_GAP_SELECTORS = new Set([
+  '.hues-player--header',
+  '.hues-card-rail--tight',
+  '.hues-rail-end--center',
+  '.hues-rail-end--stack',
+  '.working-on .c-grid--2',
+  '.working-on .c-grid--3',
+]);
 
-  // Idempotency: drop previously generated blocks before regenerating
-  // (collected first, removed after the walk).
-  const stale = [];
-  root.walkAtRules('supports', (atRule) => {
-    if (atRule.params.trim() === SUPPORTS_GATE && atRule.first?.type === 'comment' && atRule.first.text === MARKER) {
-      stale.push(atRule);
-    }
-  });
-  for (const atRule of stale) atRule.remove();
+/**
+ * Tailwind gap utilities (`.gap-4`, `.gap-x-3`, `.lg\:gap-8`): single-class
+ * selectors with no layout context, so flex direction is unknowable and no
+ * margin fallback can be generated. They exist only in the admin asset;
+ * the transform counts them into one summary warning instead of warning
+ * per utility. (Accepted: the admin dashboard keeps working in Safari 13
+ * with collapsed flex spacing; every public layout gets real fallbacks.)
+ */
+const GAP_UTILITY_PATTERN = /^\.(?:[a-z0-9]+\\:)*gap(?:-[xy])?(?:-|$|\\:)/;
 
-  // Pass 1: learn display/flex-direction per (context, selector) so gap
-  // overrides (whose display lives in another rule or asset) resolve.
-  // Later declarations win within a context, mirroring the cascade.
-  const displayByContext = new Map(); // chainKey -> Map(selector -> { display, dir })
-  const displayGlobal = new Map(); // selector -> { display, dir }
+/**
+ * Learn display/flex-direction per (context, selector) from a parsed
+ * stylesheet. Later declarations win within a context, mirroring the
+ * cascade. Returns { byContext, global }.
+ */
+export function collectDisplayMaps(root) {
+  const byContext = new Map();
+  const global = new Map();
   const record = (map, selector, patch) => {
     for (const sel of splitSelectors(selector)) {
       map.set(sel, { ...(map.get(sel) ?? {}), ...patch });
@@ -605,10 +661,40 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
     if (display !== null) patch.display = display;
     if (dir !== null) patch.dir = dir;
     const key = chainKey(ancestorChain(rule));
-    if (!displayByContext.has(key)) displayByContext.set(key, new Map());
-    record(displayByContext.get(key), rule.selector, patch);
-    record(displayGlobal, rule.selector, patch);
+    if (!byContext.has(key)) byContext.set(key, new Map());
+    record(byContext.get(key), rule.selector, patch);
+    record(global, rule.selector, patch);
   });
+  return { byContext, global };
+}
+
+/**
+ * Transform one stylesheet. `varMap` maps custom-property names (with the
+ * leading `--`) to raw values, gathered across ALL shipped stylesheets;
+ * `sharedDisplay` is the merged cross-asset selector display map (see
+ * collectDisplayMaps), consulted after the file's own map.
+ * @param {string} cssText
+ * @param {{ varMap?: Object<string, string>, source?: string, sharedDisplay?: Map<string, { display?: string, dir?: string }> }} [opts]
+ * @returns {{ css: string, warnings: string[] }}
+ */
+export function transformCss(cssText, { varMap = {}, source = '<css>', sharedDisplay = new Map() } = {}) {
+  const warnings = [];
+  const warn = (message) => warnings.push(`${source}: ${message}`);
+  const root = postcss.parse(cssText);
+
+  // Idempotency: drop previously generated blocks before regenerating
+  // (collected first, removed after the walk).
+  const stale = [];
+  root.walkAtRules('supports', (atRule) => {
+    if (atRule.params.trim() === SUPPORTS_GATE && atRule.first?.type === 'comment' && atRule.first.text === MARKER) {
+      stale.push(atRule);
+    }
+  });
+  for (const atRule of stale) atRule.remove();
+
+  // Pass 1: learn display/flex-direction per (context, selector) so gap
+  // overrides (whose display lives in another rule or asset) resolve.
+  const { byContext: displayByContext, global: displayGlobal } = collectDisplayMaps(root);
 
   // Pass 2: declaration rewrites + gap candidate collection. The decl
   // list is snapshotted first: cloneBefore during a live walk would
@@ -619,7 +705,9 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
   for (const decl of decls) {
     const prop = decl.prop.toLowerCase();
     const rule = decl.parent;
-    if (rule?.type !== 'rule') return;
+    // Declarations directly under at-rules (@font-face descriptors, page
+    // margins) carry no layout/color fallbacks of interest — skip them.
+    if (rule?.type !== 'rule') continue;
 
     // 1+2. Logical shorthand -> physical longhands first, original kept.
     const expand = LOGICAL_EXPANSIONS[prop];
@@ -652,8 +740,20 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
     }
 
     // 4. Modern color functions -> computed comma-syntax duplicate first.
+    // The rule's own custom properties (Tailwind per-utility vars like
+    // --tw-shadow-alpha) shadow the global map for this declaration.
     if (decl.value.includes('(')) {
-      const { value, unresolved } = fallbackColorValue(decl.value, varMap);
+      let localMap = varMap;
+      const ownVars = {};
+      let hasOwn = false;
+      rule.walkDecls((own) => {
+        if (own.prop.startsWith('--')) {
+          ownVars[own.prop] = own.value;
+          hasOwn = true;
+        }
+      });
+      if (hasOwn) localMap = { ...varMap, ...ownVars };
+      const { value, unresolved } = fallbackColorValue(decl.value, localMap);
       if (value !== null) {
         if (unresolved.length > 0) {
           warn(`unresolved color in ${prop}: ${unresolved.join(' | ')} (${describeRule(rule, source)})`);
@@ -671,6 +771,7 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
 
   // Pass 3: flex-gap margin rules, grouped by ancestor chain.
   const groups = new Map(); // chainKey -> { chain, rules: AtRule[] }
+  let gapUtilSkips = 0;
   for (const { rule, prop, value, important } of gapCandidates) {
     const trimmed = value.trim().toLowerCase();
     if (trimmed === 'normal') continue;
@@ -690,20 +791,27 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
       // Exact match first; else the subject (last compound selector):
       // `.shell:has(.player) .pill ul` is laid out by `.pill ul`'s rule.
       // Emission still uses the full selector, preserving the cascade.
-      let known = contextMap.get(sel) ?? displayGlobal.get(sel);
+      const lookup = (key) => contextMap.get(key) ?? displayGlobal.get(key) ?? sharedDisplay.get(key);
+      let known = lookup(sel);
       if (!known) {
         // Try progressively longer trailing compounds: the subject of
         // `.shell:has(.player) .pill ul` may be keyed as `.pill ul`.
         const compounds = splitSpaces(sel).filter((part) => part !== '>' && part !== '+' && part !== '~');
         for (let i = compounds.length - 1; i >= 0 && !known; i -= 1) {
           const suffix = compounds.slice(i).join(' ');
-          if (suffix !== sel) known = contextMap.get(suffix) ?? displayGlobal.get(suffix);
+          if (suffix !== sel) known = lookup(suffix);
         }
       }
       if (display === null) display = known?.display ?? null;
       if (dir === null) dir = known?.dir ?? 'row';
       if (display === null || (!display.includes('flex') && !display.includes('grid'))) {
-        warn(`gap without known flex/grid display, no margin fallback: ${prop}: ${value} (${source} :: ${sel})`);
+        if (GAP_UTILITY_PATTERN.test(sel)) {
+          gapUtilSkips += 1;
+          continue;
+        }
+        if (!HANDLED_GAP_SELECTORS.has(sel)) {
+          warn(`gap without known flex/grid display, no margin fallback: ${prop}: ${value} (${source} :: ${sel})`);
+        }
         continue;
       }
       if (display.includes('grid') && !display.includes('flex')) continue; // grid gap works in Safari 13
@@ -745,6 +853,42 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
     if (!groups.has(key)) groups.set(key, { chain: ancestorChain(rule), rules: [] });
     groups.get(key).rules.push(...perSelector.values());
   }
+  if (gapUtilSkips > 0) {
+    warn(
+      `${gapUtilSkips} tailwind gap utilities without layout context ` +
+        `(direction unknowable, no margin fallback; admin only, accepted)`,
+    );
+  }
+
+  // Pass 4: `@property` initial-values as plain `:root` values (item 6).
+  // Safari 13 drops `@property`, so registered-but-unset variables would
+  // resolve empty there; the same initial as a :root value keeps every
+  // use resolving identically. Modern engines see the same value from
+  // both, so rendering is unchanged. Self-stabilizing: a re-run finds
+  // the generated values declared and emits nothing.
+  const registered = new Map();
+  root.walkAtRules('property', (atRule) => {
+    const name = atRule.params.trim().split(/\s/, 1)[0];
+    if (name === undefined || !name.startsWith('--')) return;
+    atRule.walkDecls('initial-value', (decl) => {
+      if (!registered.has(name)) registered.set(name, decl.value);
+    });
+  });
+  if (registered.size > 0) {
+    const declared = new Set();
+    root.walkRules((rule) => {
+      if (!splitSelectors(rule.selector).includes(':root')) return;
+      rule.walkDecls((decl) => {
+        if (decl.prop.startsWith('--')) declared.add(decl.prop);
+      });
+    });
+    const missing = [...registered].filter(([name]) => !declared.has(name));
+    if (missing.length > 0) {
+      const fallbackRoot = postcss.rule({ selector: ':root' });
+      for (const [name, initial] of missing) fallbackRoot.append(postcss.decl({ prop: name, value: initial }));
+      root.append(fallbackRoot);
+    }
+  }
 
   if (groups.size > 0) {
     const supports = postcss.atRule({ name: 'supports', params: SUPPORTS_GATE });
@@ -765,14 +909,15 @@ export function transformCss(cssText, { varMap = {}, source = '<css>' } = {}) {
 }
 
 /**
- * Collect raw custom-property values from :root / [data-theme] rules in a
- * parsed stylesheet into `varMap` (first definition wins: base tokens beat
- * theme overrides for fallback purposes — always a real token color).
+ * Collect raw custom-property values from :root / [data-theme] rules (plus
+ * bare-`*` rules, which is where Tailwind keeps its --tw-* defaults like
+ * --tw-shadow-alpha) into `varMap`. First definition wins: base tokens beat
+ * theme overrides for fallback purposes — always a real token color.
  */
 export function collectVars(root, varMap) {
   root.walkRules((rule) => {
     const selectors = splitSelectors(rule.selector);
-    if (!selectors.some((sel) => sel === ':root' || sel.startsWith('[data-theme'))) return;
+    if (!selectors.some((sel) => sel === ':root' || sel === '*' || sel.startsWith('[data-theme'))) return;
     rule.walkDecls((decl) => {
       if (decl.prop.startsWith('--') && !Object.hasOwn(varMap, decl.prop)) {
         varMap[decl.prop] = decl.value;
@@ -788,14 +933,22 @@ function runCli() {
     console.error('safari13-css: no dist/client CSS found — run `vike build` first.');
     process.exit(1);
   }
-  // Global var map first (gap overrides and var() refs cross assets).
+  // Global maps first (var() refs and gap-override display cross assets).
   const varMap = {};
+  const sharedDisplay = new Map();
   const parsed = files.map((file) => ({ file, root: postcss.parse(readFileSync(file, 'utf8')) }));
-  for (const { root: parsedRoot } of parsed) collectVars(parsedRoot, varMap);
+  for (const { root: parsedRoot } of parsed) {
+    collectVars(parsedRoot, varMap);
+    // First asset wins per selector: shared/base sheets sort before
+    // route sheets, so base display beats later overrides here.
+    for (const [selector, info] of collectDisplayMaps(parsedRoot).global) {
+      if (!sharedDisplay.has(selector)) sharedDisplay.set(selector, info);
+    }
+  }
   let totalWarnings = 0;
   for (const { file, root: parsedRoot } of parsed) {
     const source = file.replace(`${root}/`, '');
-    const { css, warnings } = transformCss(parsedRoot.toString(), { varMap, source });
+    const { css, warnings } = transformCss(parsedRoot.toString(), { varMap, source, sharedDisplay });
     for (const warning of warnings) console.log(`safari13-css warning: ${warning}`);
     totalWarnings += warnings.length;
     writeFileSync(file, css);

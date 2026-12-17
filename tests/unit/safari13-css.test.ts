@@ -68,6 +68,21 @@ describe('computeColorMix', () => {
     expect(computeColorMix('in srgb, red, green, blue', {})).toBeNull()
     expect(computeColorMix('in foo, red, blue', {})).toBeNull()
   })
+
+  it('unsquashes minified var() weights (no space before the percent)', () => {
+    const varMap = { '--color-lime-900': '#3f6212' }
+    expect(computeColorMix('in oklab, var(--color-lime-900)60%, transparent', varMap)).toEqual([63, 98, 18, 0.6])
+  })
+
+  it('resolves nested mixes with var weights', () => {
+    const varMap = { '--color-black': '#000000', '--tw-shadow-alpha': '20%' }
+    expect(
+      computeColorMix(
+        'in oklab, color-mix(in oklab, var(--color-black)20%, transparent)var(--tw-shadow-alpha), transparent',
+        varMap,
+      ),
+    ).toEqual([0, 0, 0, 0.04])
+  })
 })
 
 describe('fallbackColorValue', () => {
@@ -174,6 +189,33 @@ describe('transformCss', () => {
     expect(css).toContain('@supports not (inset: 0)')
     expect(css).toContain('@media (min-width:768px)')
     expect(css).toContain('.r > * + *{margin-left:8px}')
+  })
+
+  it("sees the rule's own custom properties when resolving colors", () => {
+    const { css, warnings } = transformCss(
+      '.s{--tw-shadow-alpha:20%;--tw-shadow-color:color-mix(in oklab, var(--color-black)var(--tw-shadow-alpha), transparent)}',
+      { varMap: { '--color-black': '#000000' } },
+    )
+    expect(warnings).toEqual([])
+    expect(css).toContain('--tw-shadow-color:rgba(0, 0, 0, 0.2)')
+  })
+
+  it('mirrors @property initials as plain :root values', () => {
+    const { css, warnings } = transformCss('@property --tw-x{syntax:"*";inherits:false;initial-value:0}:root{--other:1px}', {})
+    expect(warnings).toEqual([])
+    expect(css).toContain(':root{--tw-x:0}')
+  })
+
+  it('consults the shared cross-asset display map for gap overrides', () => {
+    const sharedDisplay = new Map([['.sheet-row', { display: 'flex', dir: 'row' }]])
+    const { css, warnings } = transformCss('.more .sheet-row{gap:14px}', { sharedDisplay })
+    expect(warnings).toEqual([])
+    expect(css).toContain('.more .sheet-row > * + *{margin-left:14px}')
+  })
+
+  it('stays silent for the four hand-fallback gap overrides', () => {
+    const { warnings } = transformCss('.hues-player--header{gap:4px}', {})
+    expect(warnings).toEqual([])
   })
 
   it('is idempotent', () => {
