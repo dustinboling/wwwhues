@@ -213,8 +213,7 @@ jobs:
           set -o pipefail
           mkdir -p "${{ runner.temp }}/bench"
           muse exec \
-            --model muse-spark-1.3 \
-            --contributor-mode off \
+            --model muse-ember-1.1 \
             --prompt-file "$TASK_FILE" \
             --approval-mode never \
             --max-model-steps "$MAX_MODEL_STEPS" \
@@ -283,8 +282,7 @@ jobs:
             } > "$BENCH/fix-prompt.md"
             set -o pipefail
             muse exec \
-              --model muse-spark-1.3 \
-              --contributor-mode off \
+              --model muse-ember-1.1 \
               --prompt-file "$BENCH/fix-prompt.md" \
               --approval-mode never \
               --max-model-steps "$MAX_MODEL_STEPS" \
