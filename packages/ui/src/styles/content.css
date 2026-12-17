@@ -496,6 +496,17 @@
   gap: var(--rail-gap-tight);
 }
 
+/* Safari 13.1 (no flex gap): the tight rail's gap override has no display
+ * of its own, so the post-build transform cannot generate its margin
+ * fallback (it warns); this hand fallback carries doubled specificity so
+ * it wins over the generated base-rail fallback at any bundle order.
+ * Modern engines skip the gated block. */
+@supports not (inset: 0) {
+  .hues-card-rail.hues-card-rail--tight > * + * {
+    margin-left: var(--rail-gap-tight);
+  }
+}
+
 /* Rail end cards: the deep-green typographic stop. The anchor selector
  * outranks .hues-link at any bundle order (the P3 button precedent). */
 
@@ -538,6 +549,18 @@ a.hues-rail-end {
   border-radius: var(--rail-end-radius-stack);
   box-shadow: var(--plate-tile-shadow);
   padding: var(--space-200);
+}
+
+/* Safari 13.1 (no flex gap): both rail-end variants stack in a column but
+ * their display:flex lives on the `a.hues-rail-end` base, so the post-build
+ * transform cannot generate their margin fallbacks (it warns). The column
+ * direction comes from the variants' own rules above. Modern engines skip
+ * the gated block. */
+@supports not (inset: 0) {
+  a.hues-rail-end.hues-rail-end--center > * + *,
+  a.hues-rail-end.hues-rail-end--stack > * + * {
+    margin-top: var(--space-100);
+  }
 }
 
 .hues-rail-end__kicker {

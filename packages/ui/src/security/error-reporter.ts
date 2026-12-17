@@ -13,12 +13,16 @@ export interface ErrorReport {
 }
 
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const PHONE_PATTERN = /(?<!\d)(?:\+?\d[\s\-().]*){7,}(?!\d)/g;
+// Lookbehind-free on purpose: RegExp lookbehind needs Safari 16.4, and this
+// module ships to the client (Safari 13.1 target). The leading (^|[^\d])
+// preserves the char the lookbehind used to assert; (?!\d) lookahead is
+// universally supported.
+const PHONE_PATTERN = /(^|[^\d])(?:\+?\d[\s\-().]*){7,}(?!\d)/g;
 const SENSITIVE_KEY = /email|e-mail|phone|mobile|tel\b|address|name|password|secret|token|ssn/i;
 const REDACTED = '[redacted]';
 
 function scrubText(text: string): string {
-  return text.replace(EMAIL_PATTERN, REDACTED).replace(PHONE_PATTERN, REDACTED);
+  return text.replace(EMAIL_PATTERN, REDACTED).replace(PHONE_PATTERN, `$1${REDACTED}`);
 }
 
 function scrubValue(value: unknown): string {
