@@ -320,6 +320,17 @@
   align-items: center;
 }
 
+/* Safari 13.1 (no flex gap): the header player's gap override has no
+ * display of its own, so the post-build transform cannot generate its
+ * margin fallback (it warns); this hand fallback carries doubled
+ * specificity so it wins over the generated base-player fallback at any
+ * bundle order. Modern engines skip the gated block. */
+@supports not (inset: 0) {
+  .hues-player.hues-player--header > * + * {
+    margin-left: var(--space-050);
+  }
+}
+
 .hues-player--header .hues-player__titles {
   display: flex;
   align-items: center;
@@ -885,6 +896,16 @@
   object-fit: cover;
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
+}
+
+/* Safari 13.1 (no aspect-ratio): the covers carry an explicit width, so an
+ * equal explicit height keeps them square; object-fit still crops the art.
+ * Modern engines skip the gated block, keeping aspect-ratio. */
+@supports not (aspect-ratio: 1 / 1) {
+  .hues-player-chip__cover,
+  .hues-player-idle__cover {
+    height: calc(var(--player-control-size) * 2);
+  }
 }
 
 .hues-player-idle__panel-titles {

@@ -129,6 +129,9 @@ describe('error reporter', () => {
       count: '3',
       note: 'call [redacted]',
     });
+    // Start-anchored numbers scrub too (the lookbehind-free pattern keeps a
+    // (^|[^\d]) prefix for Safari 13.1).
+    expect(scrubExtra({ note: '555-0100' })).toEqual({ note: '[redacted]' });
     const report = toErrorReport(new Error('signup failed for a@b.com'), { mobile: '555-0100' });
     expect(report.message).not.toContain('a@b.com');
     expect(report.extra).toEqual({ mobile: '[redacted]' });

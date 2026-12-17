@@ -58,6 +58,13 @@ export default defineConfig({
   // must stay off: it would copy the Next.js site's whole public
   // tree into the SPA build.
   publicDir: 'public-spa',
+  build: {
+    // Safari 13.1 syntax target (Dustin 2026-12-16): esbuild downlevels
+    // newer syntax (logical assignment, etc.) while keeping 13.1-native
+    // `?.`/`??`. Runtime APIs are audited separately (see the
+    // safari13-compat content test); CSS compat is scripts/safari13-css.
+    target: 'safari13.1',
+  },
   resolve: {
     // Single React copy: @hues/* arrive via file: links with their own
     // node_modules; dedupe keeps hooks on the root React.

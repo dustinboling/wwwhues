@@ -907,6 +907,17 @@ a.home-sound__track:hover {
   aspect-ratio: 4 / 5;
 }
 
+/* Safari 13.1 (no aspect-ratio): the tile art is square while the frame is
+ * 4/5, so content sizing alone would shorten every tile. The art wrapper
+ * pads the missing quarter below the image instead (padding % resolves
+ * against the frame's content width, which the image fills exactly), holding
+ * the 4/5 box with the art top-aligned as in modern engines. */
+@supports not (aspect-ratio: 1 / 1) {
+  .home-dtile-d .hues-plate-frame__art {
+    padding-bottom: 25%;
+  }
+}
+
 .home-dahlia-d__copy {
   margin: 16px 0 0;
   max-width: var(--container-inner-max-compact);
