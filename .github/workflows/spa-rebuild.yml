@@ -8,8 +8,14 @@ name: SPA snapshot rebuild
 # CLOUDFLARE_API_TOKEN secret exists (one token for all projects).
 # Deploys the GENERATED config (dist/server/wrangler.json), matching
 # the manual production deploy path exactly.
+#
+# Push-to-main trigger added 2026-12-17 (Dustin's standing rule: every
+# project auto-deploys production from GitHub main on merge). The
+# 6-hourly schedule remains for prerendered-snapshot freshness.
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
