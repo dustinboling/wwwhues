@@ -29,7 +29,6 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
 import { ButterflyLayer } from './butterflies'
-import { useDuskMode } from './dusk'
 import { HuesScriptLogo } from './logo'
 import { MenuBadge } from './menu-badge'
 import { huesQueryClient, useHourBoundarySync } from './queries'
@@ -247,9 +246,6 @@ export function SiteShell({ children }: { children: ReactNode }): JSX.Element {
 }
 
 function ShellInner({ children }: { children: ReactNode }): JSX.Element {
-  // Dusk mode (Dustin, 2026-12-23): golden-hour palette + header
-  // string lights in the visitor's evening hours (renderer/dusk.ts).
-  useDuskMode()
   const { urlPathname } = usePageContext()
   const [moreOpen, setMoreOpen] = useState(false)
   // Seasons butterfly burst (production src/app/m/TabBar.tsx): each disc
