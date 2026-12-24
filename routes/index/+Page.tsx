@@ -13,7 +13,6 @@ import {
 } from '@hues/ui'
 import { HuesScriptLogo } from '../../renderer/logo'
 import { ReviewQuote } from '../../renderer/review-quote'
-import { Motes } from '../../renderer/motes'
 import { parkTodayLabel } from '../../content/park-date'
 import {
   ARCADE_BANNER,
@@ -180,16 +179,13 @@ export default function Page(): JSX.Element {
       </section>
 
       <figure className={`home-procession${rise(2)}`}>
-        <div className="home-motes-wrap">
-          <Image
-            src={PROCESSION.artKey}
-            alt={PROCESSION.artAlt}
-            kind="plate"
-            slot="plate"
-            ratio="3/2"
-          />
-          <Motes />
-        </div>
+        <Image
+          src={PROCESSION.artKey}
+          alt={PROCESSION.artAlt}
+          kind="plate"
+          slot="plate"
+          ratio="3/2"
+        />
         <figcaption className="home-procession__caption">{PROCESSION.caption}</figcaption>
       </figure>
 
@@ -216,17 +212,14 @@ export default function Page(): JSX.Element {
           </Link>
         </div>
         <PlateFrame size="plate" overlay={HERO.artCaption} className="home-hero__plate">
-          <div className="home-motes-wrap">
-            <Image
-              src={HERO.artKey}
-              alt={HERO.artAlt}
-              kind="plate"
-              slot="hero"
-              ratio="16/9"
-              priority
-            />
-            <Motes />
-          </div>
+          <Image
+            src={HERO.artKey}
+            alt={HERO.artAlt}
+            kind="plate"
+            slot="hero"
+            ratio="16/9"
+            priority
+          />
         </PlateFrame>
       </section>
 
