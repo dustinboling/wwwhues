@@ -1,0 +1,29 @@
+/*
+  Golden motes overlay (Dustin, 2026-12-23): a still layer by itself —
+  the specks are WAAPI-driven spans (renderer/motes.tsx), so this file
+  only frames the layer and paints each speck. Longhands throughout,
+  per the Safari 13.1 sweep.
+*/
+
+.hues-motes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.hues-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 241, 190, 0.95) 0%,
+    rgba(233, 201, 121, 0.5) 55%,
+    rgba(233, 201, 121, 0) 72%
+  );
+  opacity: 0;
+}
