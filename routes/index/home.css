@@ -122,6 +122,15 @@
   border-radius: var(--radius-lg);
 }
 
+/* Golden motes host (Dustin, 2026-12-23): a positioning wrapper
+ * around the opening paintings (the Procession figure and the hero
+ * plate) so the motes layer (renderer/motes.tsx) drifts over the art
+ * and nowhere else. Plain block — the paintings' layout is unchanged. */
+.home-motes-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+}
+
 .home-procession__caption {
   padding: 0.625rem var(--space-100) 0.375rem;
   text-align: center;
