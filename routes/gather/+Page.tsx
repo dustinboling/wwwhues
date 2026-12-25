@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
-import { Image, Link, PacketCard, StaleLabel } from '@hues/ui'
+import {
+  Link,
+  PacketCard,
+  StaleLabel,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { useQueryClient } from '@tanstack/react-query'
 import { parkTodayLabel } from '../../content/park-date'
 import { formatEventDate, formatPrice, type PlayEvent, type PlaySnapshot } from '../../content/play'

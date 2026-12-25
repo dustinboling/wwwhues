@@ -3,13 +3,13 @@ import type { JSX } from 'react'
 import {
   Button,
   EmptyState,
-  Image,
   Link,
   PhoneHero,
   SegmentedControl,
   TextField,
   useAnnouncer,
 } from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { PARK_SIGNOFF } from '../../content/site'
 import { ReviewQuote } from '../../renderer/review-quote'
 import {

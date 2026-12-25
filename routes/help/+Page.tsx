@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
-import { Image, Link, PacketCard } from '@hues/ui'
+import {
+  Link,
+  PacketCard,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { HELP_HERO, HELP_SPONSOR_CARD, HELP_VOLUNTEER_CARD } from '../../content/help'
 import { PARK_SIGNOFF } from '../../content/site'
 import '../../renderer/content.css'

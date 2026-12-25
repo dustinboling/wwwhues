@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { Image } from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import {
   REMEMBRANCE_ART_ALT,
   REMEMBRANCE_ART_KEY,

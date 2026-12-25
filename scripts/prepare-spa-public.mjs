@@ -56,14 +56,22 @@ for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'ico
   copyFileSync(join(root, 'public', 'm-icons', icon), join(out, 'm-icons', icon))
 }
 
-// After Dusk prototype illustrations (Dustin, 2026-12-23): the painted
+// After Dusk illustrations and icons (Dustin, 2026-12-23): the painted
 // night set lives in public/after-dusk/ until the final set moves to
-// the media bucket; the SPA serves them same-origin meanwhile.
+// the media bucket; the SPA serves them same-origin meanwhile. Copied
+// recursively: the four scene paintings at the top, every swapped
+// illustration under art/, and the sapphire icon set under icons/.
 mkdirSync(join(out, 'after-dusk'), { recursive: true })
-for (const file of readdirSync(join(root, 'public', 'after-dusk'))) {
-  if (file.endsWith('.webp')) {
-    copyFileSync(join(root, 'public', 'after-dusk', file), join(out, 'after-dusk', file))
+const copyAfterDusk = (fromDir, toDir) => {
+  mkdirSync(toDir, { recursive: true })
+  for (const entry of readdirSync(fromDir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      copyAfterDusk(join(fromDir, entry.name), join(toDir, entry.name))
+    } else if (entry.name.endsWith('.webp') || entry.name.endsWith('.png')) {
+      copyFileSync(join(fromDir, entry.name), join(toDir, entry.name))
+    }
   }
 }
+copyAfterDusk(join(root, 'public', 'after-dusk'), join(out, 'after-dusk'))
 
 console.log('prepare-spa-public: wrote public-spa/ (_headers, ga-bootstrap.js, sw-m.js, m-icons/)')

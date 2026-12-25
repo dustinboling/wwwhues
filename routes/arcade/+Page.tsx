@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import type { JSX } from 'react'
-import { Image, Link, SpotArt } from '@hues/ui'
+import {
+  Link,
+} from '@hues/ui'
+import { Image, SpotArt } from '../../renderer/dusk-image'
 import {
   ARCADE_GAMES,
   ARCADE_GAMES_HEAD,

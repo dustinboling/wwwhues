@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
 import {
-  Image,
   Link,
   PacketCard,
-  SpotArt,
   StaleLabel,
   createIdempotencyKey,
   enqueueMutation,
   pendingMutations,
   replayQueuedMutations,
 } from '@hues/ui'
+import { Image, SpotArt } from '../../renderer/dusk-image'
 import { useQueryClient } from '@tanstack/react-query'
 import { parkTodayLabel } from '../../content/park-date'
 import {

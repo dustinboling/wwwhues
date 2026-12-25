@@ -1,5 +1,8 @@
 import type { JSX } from 'react'
-import { Image, Link } from '@hues/ui'
+import {
+  Link,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import {
   ABOUT_HEADING,
   ABOUT_ONWARD,

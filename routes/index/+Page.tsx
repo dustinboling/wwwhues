@@ -3,14 +3,13 @@ import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import {
   CardRail,
   Icon,
-  Image,
   Link,
   PacketCard,
   PhotoBand,
   PlateFrame,
   RailEndCard,
-  SpotArt,
 } from '@hues/ui'
+import { Image, SpotArt } from '../../renderer/dusk-image'
 import { HuesScriptLogo } from '../../renderer/logo'
 import { ReviewQuote } from '../../renderer/review-quote'
 import { useAfterDusk } from '../../renderer/after-dusk'

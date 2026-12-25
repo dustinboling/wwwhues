@@ -1,5 +1,10 @@
 import type { JSX } from 'react'
-import { ContentCard, Image, Link, PhoneHero, SpotArt } from '@hues/ui'
+import {
+  ContentCard,
+  Link,
+  PhoneHero,
+} from '@hues/ui'
+import { Image, SpotArt } from '../../renderer/dusk-image'
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../../content/site'
 import {
   VISIT_FACTS,
