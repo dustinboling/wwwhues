@@ -18,7 +18,7 @@
 //                       byte-identical; the Elena pipeline re-cuts them).
 //   apple-touch-icon.png  iOS home-screen icon (iOS ignores manifest icons).
 
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -54,6 +54,16 @@ writeFileSync(join(out, 'sw-m.js'), `${LEGACY_KILL_SWITCH_SOURCE}`)
 
 for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) {
   copyFileSync(join(root, 'public', 'm-icons', icon), join(out, 'm-icons', icon))
+}
+
+// After Dusk prototype illustrations (Dustin, 2026-12-23): the painted
+// night set lives in public/after-dusk/ until the final set moves to
+// the media bucket; the SPA serves them same-origin meanwhile.
+mkdirSync(join(out, 'after-dusk'), { recursive: true })
+for (const file of readdirSync(join(root, 'public', 'after-dusk'))) {
+  if (file.endsWith('.webp')) {
+    copyFileSync(join(root, 'public', 'after-dusk', file), join(out, 'after-dusk', file))
+  }
 }
 
 console.log('prepare-spa-public: wrote public-spa/ (_headers, ga-bootstrap.js, sw-m.js, m-icons/)')

@@ -29,6 +29,9 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
 import { ButterflyLayer } from './butterflies'
+import { useAfterDusk } from './after-dusk'
+import { FireflyBurst } from './fireflies'
+import './after-dusk.css'
 import { HuesScriptLogo } from './logo'
 import { MenuBadge } from './menu-badge'
 import { huesQueryClient, useHourBoundarySync } from './queries'
@@ -256,6 +259,11 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   const [offlineSince, setOfflineSince] = useState<number | null>(null)
   const art = tabArt()
   const { state: accountState } = useAccount()
+  // After Dusk (Dustin, 2026-12-23): after dark the shell wears the
+  // sapphire reskin (renderer/after-dusk.css, keyed off the attribute
+  // this hook sets on <html>) and the Seasons press releases fireflies
+  // instead of butterflies.
+  const afterDusk = useAfterDusk()
   // The account row's note: production shows "Signed in as {first
   // name}" when there's a session, nothing otherwise. Production
   // fetches on open; the shell's session query already holds identity.
@@ -607,7 +615,11 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
           {/* The burst layer rides with the notices, next to the sheet —
               production mounts it beside the More sheet too (z-45, under
               the sheet's z-50). Null until the first Seasons press. */}
-          <ButterflyLayer burstKey={burstKey} />
+          {afterDusk ? (
+            <FireflyBurst burstKey={burstKey} />
+          ) : (
+            <ButterflyLayer burstKey={burstKey} />
+          )}
         </>
       }
     >

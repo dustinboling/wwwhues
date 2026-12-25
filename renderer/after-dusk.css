@@ -1,0 +1,235 @@
+/*
+  After Dusk (Dustin, 2026-12-23): the sapphire night reskin.
+  Palette sampled from the approved Sapphire Dusk mockup: page ground
+  #00275e, cards a step lighter, deep navy #001c49, moonlight-cream
+  text, powder-blue secondary, lamplight gold for the logo, links and
+  buttons. The script logo's colour changes; the script never does.
+  No string lights outside the illustrations — the only lights in the
+  chrome are the fireflies inside the artwork frames.
+  Fallback-first values throughout (no color-mix, no inset shorthand),
+  per the Safari 13.1 compatibility rule.
+*/
+
+/* The semantic tokens live on the shell's [data-theme='park'] element,
+   so the dusk values are set there too — html-level values would lose
+   to the theme's own for everything inside the shell. */
+html[data-after-dusk='true'] [data-theme='park'] {
+  --color-bg: #00275e;
+  --color-surface: #06306e;
+  --color-bg-recessed: #001c49;
+  --color-surface-warm: #0a3a7d;
+  --color-surface-player: #06306e;
+  --color-text: #f7f1de;
+  --color-text-strong: #fffdf4;
+  --color-text-muted: #c7d7f5;
+  --color-text-faint: #9fb6dd;
+  --color-accent: #d9b45c;
+  --color-accent-strong: #e8cf8f;
+  --color-accent-ink: #e8cf8f;
+  --color-link: #e8cf8f;
+  --color-link-hover: #fff3c4;
+  --color-line: #315a9c;
+  --color-line-strong: #7d9cc9;
+  --color-on-deep: #f7f1de;
+  --color-on-deep-soft: #e8cf8f;
+  --header-topbar-rest-bg: #00275e;
+  --header-topbar-scrolled-bg: #001c49;
+  --header-bar-bg: #00275e;
+  --tabbar-label-active: #fffdf4;
+  --tabbar-label-inactive: #9fb6dd;
+}
+
+html[data-after-dusk='true'] body {
+  background-color: #00275e;
+  color: #f7f1de;
+}
+
+/* The branded script, in lamplight gold after dusk. */
+html[data-after-dusk='true'] .hues-topbar__logo,
+html[data-after-dusk='true'] .hues-site-header__brand,
+html[data-after-dusk='true'] .home-masthead__logo {
+  color: #d9b45c;
+}
+
+html[data-after-dusk='true'] .hues-site-header__lockup-overline {
+  color: #e8cf8f;
+}
+
+html[data-after-dusk='true'] .hues-site-header__lockup-tagline {
+  color: #c7d7f5;
+}
+
+/* Cards and packets ride a step lighter than the ground. */
+html[data-after-dusk='true'] .hues-packet-card,
+html[data-after-dusk='true'] .hues-content-card {
+  background-color: #06306e;
+  border-color: #315a9c;
+  color: #f7f1de;
+}
+
+/* Primary buttons go lamplight gold with deep-navy text. */
+html[data-after-dusk='true'] .hues-button--primary {
+  background-color: #d9b45c;
+  color: #14264f;
+  border-color: #d9b45c;
+}
+
+html[data-after-dusk='true'] .hues-button--primary:hover {
+  background-color: #e8cf8f;
+  color: #14264f;
+}
+
+/* Tab bar and footers settle into the deep navy. */
+html[data-after-dusk='true'] .hues-tabbar {
+  background-color: #001c49;
+  border-color: #315a9c;
+}
+
+html[data-after-dusk='true'] .hues-site-footer__card {
+  background-color: #001c49;
+  color: #f7f1de;
+}
+
+html[data-after-dusk='true'] .hues-sheet {
+  background-color: #06306e;
+  color: #f7f1de;
+}
+
+/* --- Illustration frames with fireflies inside the art --- */
+
+.after-dusk-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.after-dusk-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.after-dusk-frame--procession {
+  aspect-ratio: 3 / 2;
+}
+
+.after-dusk-frame--hero {
+  aspect-ratio: 16 / 9;
+}
+
+.after-dusk-fireflies {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.after-dusk-firefly {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #ffe89a;
+  background: radial-gradient(circle, #fff6c8 0%, #ffd968 38%, rgba(255, 217, 104, 0) 72%);
+  opacity: 0;
+  animation-name: after-dusk-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.after-dusk-firefly--soft {
+  opacity: 0;
+  filter: blur(1px);
+}
+
+@keyframes after-dusk-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.55;
+    transform: translate(6px, -10px);
+  }
+  75% {
+    opacity: 0.9;
+  }
+}
+
+/* --- The Seasons-press firefly flight (page level, burst only) --- */
+
+.after-dusk-burst-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.after-dusk-floater {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #ffe89a;
+  background: radial-gradient(circle, #fff6c8 0%, #ffd968 40%, rgba(255, 217, 104, 0) 72%);
+  box-shadow: 0 0 12px 3px rgba(255, 214, 110, 0.55);
+  opacity: 0;
+}
+
+/* --- The After Dusk gallery on the homepage --- */
+
+.after-dusk-gallery {
+  margin-top: var(--space-500);
+}
+
+.after-dusk-gallery__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-300);
+  margin-top: var(--space-300);
+}
+
+@media (min-width: 768px) {
+  .after-dusk-gallery__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.after-dusk-gallery__item {
+  margin: 0;
+}
+
+.after-dusk-gallery__item .after-dusk-frame {
+  aspect-ratio: 3 / 4;
+}
+
+.after-dusk-gallery__caption {
+  padding: 0.625rem var(--space-100) 0.375rem;
+  text-align: center;
+  font-family: var(--text-body-sm-face);
+  font-size: 0.65625rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #e8cf8f;
+}
+
+.after-dusk-gallery__note {
+  margin-top: var(--space-300);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .after-dusk-firefly {
+    animation: none;
+    opacity: 0.5;
+  }
+}
