@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
-import { Image, Link, PhoneHero } from '@hues/ui'
+import {
+  Link,
+  PhoneHero,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { parkTodayLabel } from '../../content/park-date'
 import { MAPS_URL, PARK_SIGNOFF } from '../../content/site'
 import { ReviewQuote } from '../../renderer/review-quote'

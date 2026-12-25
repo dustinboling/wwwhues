@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
-import { GoldRule, Image, Link } from '@hues/ui'
+import {
+  GoldRule,
+  Link,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import {
   FLORAL_PARK_BUILT_BY_HAND,
   FLORAL_PARK_FACTS,

@@ -1,5 +1,9 @@
 import type { JSX, MouseEvent } from 'react'
-import { Icon, Image, PhoneHero } from '@hues/ui'
+import {
+  Icon,
+  PhoneHero,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { PARK_SIGNOFF } from '../../content/site'
 import {
   MUSIC_HERO,

@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
-import { Image, Link, PhoneHero } from '@hues/ui'
+import {
+  Link,
+  PhoneHero,
+} from '@hues/ui'
+import { Image } from '../../../renderer/dusk-image'
 import { usePageContext } from 'vike-react/usePageContext'
 import { NotFound } from '../../../content/NotFound'
 import {

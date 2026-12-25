@@ -1,5 +1,8 @@
 import type { JSX } from 'react'
-import { Image, Link } from '@hues/ui'
+import {
+  Link,
+} from '@hues/ui'
+import { Image } from '../../renderer/dusk-image'
 import { PARK_SIGNOFF } from '../../content/site'
 import {
   WORKING_ON_ART_ALT,

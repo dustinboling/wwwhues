@@ -5,7 +5,6 @@ import {
   HUES_TABS,
   Icon,
   IdlePlayerButton,
-  Image,
   Link,
   MiniPlayer,
   OfflineBanner,
@@ -23,6 +22,7 @@ import {
   transformUrl,
   useAnnouncer,
 } from '@hues/ui'
+import { Image } from './dusk-image'
 import type { TabDefinition } from '@hues/ui'
 import { tokens } from '@hues/tokens/tokens'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -30,6 +30,7 @@ import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
 import { ButterflyLayer } from './butterflies'
 import { useAfterDusk } from './after-dusk'
+import { AFTER_DUSK_ART } from './after-dusk-art'
 import { FireflyBurst } from './fireflies'
 import './after-dusk.css'
 import { HuesScriptLogo } from './logo'
@@ -224,17 +225,22 @@ function useDesktopWidth(): boolean {
   return wide
 }
 
-function tabArt(): { tabs: TabDefinition[]; discArt: string; plateArt: string } {
+function tabArt(afterDusk: boolean): { tabs: TabDefinition[]; discArt: string; plateArt: string } {
+  // After dusk the tab bar wears its night dress: the same plate, disc
+  // and medallions re-rendered on sapphire (AFTER_DUSK_ART), geometry
+  // untouched.
+  const artFor = (key: string, width: 320 | 768): string =>
+    afterDusk && AFTER_DUSK_ART[key] !== undefined ? AFTER_DUSK_ART[key] : transformUrl({ key, width })
   return {
     tabs: HUES_TABS.map((tab) => ({
       ...tab,
-      medallion: transformUrl({
-        key: tab.id === 'seasons' ? SHELL_ART.seasonsDisc : (SHELL_ART.tabs[tab.id] ?? SHELL_ART.tabPlate),
-        width: 320,
-      }),
+      medallion: artFor(
+        tab.id === 'seasons' ? SHELL_ART.seasonsDisc : (SHELL_ART.tabs[tab.id] ?? SHELL_ART.tabPlate),
+        320,
+      ),
     })),
-    discArt: transformUrl({ key: SHELL_ART.seasonsDisc, width: 320 }),
-    plateArt: transformUrl({ key: SHELL_ART.tabPlate, width: 768 }),
+    discArt: artFor(SHELL_ART.seasonsDisc, 320),
+    plateArt: artFor(SHELL_ART.tabPlate, 768),
   }
 }
 
@@ -257,13 +263,13 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
   const [burstKey, setBurstKey] = useState(0)
   const [swApply, setSwApply] = useState<(() => void) | null>(null)
   const [offlineSince, setOfflineSince] = useState<number | null>(null)
-  const art = tabArt()
   const { state: accountState } = useAccount()
   // After Dusk (Dustin, 2026-12-23): after dark the shell wears the
   // sapphire reskin (renderer/after-dusk.css, keyed off the attribute
   // this hook sets on <html>) and the Seasons press releases fireflies
   // instead of butterflies.
   const afterDusk = useAfterDusk()
+  const art = tabArt(afterDusk)
   // The account row's note: production shows "Signed in as {first
   // name}" when there's a session, nothing otherwise. Production
   // fetches on open; the shell's session query already holds identity.

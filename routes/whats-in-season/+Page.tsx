@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
-import { Image, Link, PhoneHero, SpotArt } from '@hues/ui'
+import {
+  Link,
+  PhoneHero,
+} from '@hues/ui'
+import { Image, SpotArt } from '../../renderer/dusk-image'
 import { parkTodayLabel } from '../../content/park-date'
 import {
   CONTACT_PHONE_DISPLAY,

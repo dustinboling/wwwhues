@@ -13,6 +13,10 @@
 /* The semantic tokens live on the shell's [data-theme='park'] element,
    so the dusk values are set there too — html-level values would lose
    to the theme's own for everything inside the shell. */
+html[data-after-dusk='true'] {
+  --after-dusk-theme: #00275e;
+}
+
 html[data-after-dusk='true'] [data-theme='park'] {
   --color-bg: #00275e;
   --color-surface: #06306e;
@@ -95,6 +99,132 @@ html[data-after-dusk='true'] .hues-sheet {
   color: #f7f1de;
 }
 
+/* Deep surfaces that borrow --color-text-strong for their ground
+   (in daylight it is the deep green): at dusk the token itself goes
+   light for headings, so these grounds are named deep navy directly. */
+html[data-after-dusk='true'] .hues-phone-hero,
+html[data-after-dusk='true'] a.hues-rail-end,
+html[data-after-dusk='true'] .hues-step-numeral,
+html[data-after-dusk='true'] .hues-site-footer__card,
+html[data-after-dusk='true'] .hues-pagination__current {
+  background-color: #001c49;
+}
+
+/* Route-level chips and badges that paint their own cream ground in
+   the route CSS pair it with strong or inherited text, which goes
+   light at dusk; they take the deep ground with powder text instead.
+   (Paper form fields keep their paper — bg and ink travel together
+   there, so they stay readable as paper on the navy.) */
+html[data-after-dusk='true'] .seash-m__badge,
+html[data-after-dusk='true'] .ucut-m__badge,
+html[data-after-dusk='true'] .vol-chip,
+html[data-after-dusk='true'] .seas-m__tag {
+  background-color: #001c49;
+  border-color: #315a9c;
+  color: #c7d7f5;
+}
+
+html[data-after-dusk='true'] .ucut-m__dot {
+  background-color: #d9b45c;
+}
+
+/* Route text painted in daylight ink on what becomes a navy card. */
+html[data-after-dusk='true'] .ucut-m__statustext {
+  color: #c7d7f5;
+}
+
+html[data-after-dusk='true'] .gather .c-form__label {
+  color: #9fb6dd;
+}
+
+/* The sponsor and volunteer route CSS paint their packet text in
+   daylight ink throughout; at dusk the same classes take the night
+   text colours. */
+html[data-after-dusk='true'] .spon-title,
+html[data-after-dusk='true'] .spon-itemtitle,
+html[data-after-dusk='true'] .vol-hero-title,
+html[data-after-dusk='true'] .vol-boardtitle,
+html[data-after-dusk='true'] .vol-task-title,
+html[data-after-dusk='true'] .vol-picklegend {
+  color: #f7f1de;
+}
+
+html[data-after-dusk='true'] .spon-intro,
+html[data-after-dusk='true'] .spon-itembody,
+html[data-after-dusk='true'] .spon-soonbody,
+html[data-after-dusk='true'] .spon-m .c-form__label,
+html[data-after-dusk='true'] .spon-m .c-form__hint,
+html[data-after-dusk='true'] .vol-hero-intro,
+html[data-after-dusk='true'] .vol-boardblurb,
+html[data-after-dusk='true'] .vol-task-desc {
+  color: #c7d7f5;
+}
+
+/* The gather route CSS does the same daylight-ink painting. */
+html[data-after-dusk='true'] .gather-title,
+html[data-after-dusk='true'] .gather-next,
+html[data-after-dusk='true'] .gather-emptytitle,
+html[data-after-dusk='true'] .gather .c-event__title,
+html[data-after-dusk='true'] .gather .c-form__confirm,
+html[data-after-dusk='true'] .gather .c-form__message--ok {
+  color: #f7f1de;
+}
+
+html[data-after-dusk='true'] .gather-intro,
+html[data-after-dusk='true'] .gather-emptybody,
+html[data-after-dusk='true'] .gather .c-event__when,
+html[data-after-dusk='true'] .gather .c-event__project,
+html[data-after-dusk='true'] .gather .c-event__facts,
+html[data-after-dusk='true'] .gather .c-event__paid {
+  color: #c7d7f5;
+}
+
+html[data-after-dusk='true'] .gather-doortitle {
+  color: #f7f1de;
+}
+
+html[data-after-dusk='true'] .gather-doorbody {
+  color: #c7d7f5;
+}
+
+html[data-after-dusk='true'] .gather-doorcta {
+  color: #e8cf8f;
+}
+
+/* Visit and dahlias body text painted in daylight ink. */
+html[data-after-dusk='true'] .visit-m__facttext,
+html[data-after-dusk='true'] .dahl-m__intro,
+html[data-after-dusk='true'] .dahl-m__noname {
+  color: #c7d7f5;
+}
+
+html[data-after-dusk='true'] .visit-m__cue,
+html[data-after-dusk='true'] .dahl-m__colltitle,
+html[data-after-dusk='true'] .dahl-m__name {
+  color: #f7f1de;
+}
+
+/* About: the hero band paints its own deep green; it goes deep navy,
+   and the story paragraphs take the powder text. */
+html[data-after-dusk='true'] .about-m__hero {
+  background-color: #001c49;
+}
+
+html[data-after-dusk='true'] .about-m__para,
+html[data-after-dusk='true'] .about-m__thanks {
+  color: #c7d7f5;
+}
+
+/* Help: the hero packet's title and intro. (Its paper cards below
+   keep their paper and ink — those pairs travel together.) */
+html[data-after-dusk='true'] .help-title {
+  color: #f7f1de;
+}
+
+html[data-after-dusk='true'] .help-intro {
+  color: #c7d7f5;
+}
+
 /* --- Illustration frames with fireflies inside the art --- */
 
 .after-dusk-frame {
@@ -109,6 +239,17 @@ html[data-after-dusk='true'] .hues-sheet {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.after-dusk-frame--natural img {
+  height: auto;
+}
+
+.after-dusk-spot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
 }
 
 .after-dusk-frame--procession {
