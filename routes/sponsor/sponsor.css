@@ -62,14 +62,14 @@
   font-size: 30px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-intro {
   margin: 0.375rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .spon-heroart {
@@ -78,7 +78,7 @@
   margin-top: 1rem;
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .spon-heroart .hues-image__img {
@@ -103,14 +103,14 @@
   font-family: var(--text-display-face);
   font-size: 22px;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-itembody {
   margin: 0.375rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 /* Spots-left pill: production pink, 6.07:1, AA-safe as printed. */
@@ -126,7 +126,7 @@
 
 .spon-m .c-spotsbar {
   border-color: rgba(35, 54, 43, 0.25);
-  background-color: #f7f1de;
+  background-color: var(--color-bg);
 }
 
 .spon-m .c-spotsbar__fill {
@@ -163,7 +163,7 @@
   font-size: 0.875rem;
   /* Solid ink, not production's /85 fade: the fade is 3.31:1 on the
    * packet and fails AA for this always-rendered note. */
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .spon-pavertop {
@@ -191,17 +191,17 @@
 
 .spon-m .c-form__label {
   font-size: 0.875rem;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .spon-m .c-form__input {
   margin-top: 0.25rem;
   border-color: #cbbd93;
   border-radius: 12px;
-  background-color: #fffdf4;
+  background-color: var(--color-surface);
   padding: 0.75rem 0.875rem;
   font-size: 16px;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-m .c-form__input::placeholder {
@@ -209,7 +209,7 @@
 }
 
 .spon-m .c-form__input:focus {
-  border-color: #927128;
+  border-color: var(--color-accent-ink);
   outline: none;
   box-shadow: 0 0 0 2px rgba(176, 141, 55, 0.4);
 }
@@ -218,7 +218,7 @@
   font-size: 0.875rem;
   /* Solid ink, not production's /85 fade (3.31:1, fails AA): the paver
    * interest note renders in the prerender. */
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .spon-m .c-form__message {
@@ -228,7 +228,7 @@
 
 .spon-m .c-form__message--ok {
   background-color: #eef3e4;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-m .c-form__message--error {
@@ -245,11 +245,11 @@
   min-height: 3rem;
   border-color: #cbbd93;
   border-radius: 12px;
-  background-color: #fffdf4;
+  background-color: var(--color-surface);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-m .c-form__radio input[type="radio"] {
@@ -262,9 +262,9 @@
 }
 
 .spon-m .c-form__radio:has(input:checked) {
-  background-color: #23362b;
-  border-color: #23362b;
-  color: #f7f1de;
+  background-color: var(--color-inverse-surface);
+  border-color: var(--color-inverse-surface);
+  color: var(--color-on-deep);
 }
 
 .spon-m .c-form__radio:has(input:focus-visible) {
@@ -298,10 +298,10 @@
 .spon-m .c-note--highlight {
   border: none;
   border-radius: 12px;
-  background-color: #fdf6d8;
+  background-color: var(--color-surface-warm);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .spon-signoff {
@@ -310,7 +310,7 @@
   font-family: var(--text-display-face);
   font-size: 17px;
   font-style: italic;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 /* Desktop parity (P10e4c): production's desktop Sponsor is the same
@@ -379,7 +379,7 @@
     margin-top: 1rem;
     overflow: hidden;
     border-radius: 18px;
-    border: 1px solid #e0d5b8;
+    border: 1px solid var(--color-line);
   }
 
   /* Cards: 22px names at production's inherited leading, the badge

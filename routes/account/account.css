@@ -85,8 +85,8 @@
  * d-packet half of production's pair. */
 @media (max-width: 767px) {
   .account .account-panel {
-    background: #fff;
-    border-color: #e4dabf;
+    background: var(--color-surface);
+    border-color: var(--color-line);
     border-radius: 28px;
     box-shadow: 0 10px 30px rgba(35, 54, 43, 0.08);
     outline: none;

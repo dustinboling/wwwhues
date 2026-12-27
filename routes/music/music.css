@@ -23,7 +23,7 @@
   width: var(--space-100);
   height: var(--space-100);
   border-radius: var(--radius-full);
-  background: var(--color-text-strong);
+  background: var(--color-inverse-surface);
 }
 
 .music-sound__tagline {
@@ -101,9 +101,9 @@
 }
 
 .music-row__play[data-current] {
-  background: var(--color-text-strong);
-  border-color: var(--color-text-strong);
-  color: var(--color-bg);
+  background: var(--color-inverse-surface);
+  border-color: var(--color-inverse-surface);
+  color: var(--color-on-deep);
 }
 
 .music-row__names {
@@ -150,7 +150,7 @@
 .music-progress__fill {
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--color-text-strong);
+  background: var(--color-inverse-surface);
 }
 
 .music-progress__times {
@@ -225,7 +225,7 @@
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .music-signoff-m__park {

@@ -4,6 +4,17 @@
  * 768/1023/1024/1280). rem/ch steps in for the few measures with no
  * role token (container width, prose rhythm). */
 
+/* App-level semantic tokens the lifted @hues/tokens set does not carry.
+   A theme must be able to restyle every surface from tokens alone:
+   route CSS names roles (surface, text, inverse), never daylight hex,
+   so After Dusk is a token swap rather than a pile of overrides.
+   --color-inverse-surface is the deep band/panel ground (daylight deep
+   green, After Dusk deep navy); text on it is --color-on-deep. */
+:root {
+  color-scheme: light;
+  --color-inverse-surface: #23362b;
+}
+
 body {
   margin: 0;
   background-color: var(--color-bg);
@@ -232,7 +243,7 @@ a.hues-account-button {
   max-width: 36rem;
   font-size: 1rem;
   line-height: 2;
-  color: #3d4f42;
+  color: var(--color-text-muted);
 }
 
 .hues-notfound__actions {
@@ -254,9 +265,9 @@ a.hues-account-button {
 
 .hues-notfound-m__card {
   border-radius: 28px;
-  background: #23362b;
+  background: var(--color-inverse-surface);
   padding: 1.5rem;
-  color: #f7f1de;
+  color: var(--color-on-deep);
   text-align: center;
 }
 
@@ -266,7 +277,7 @@ a.hues-account-button {
   font-weight: var(--weight-bold);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #e8cf8f;
+  color: var(--color-on-deep-soft);
 }
 
 .hues-notfound-m__title {
@@ -275,7 +286,7 @@ a.hues-account-button {
   font-size: 26px;
   line-height: 1.25;
   font-weight: 560;
-  color: #f7f1de;
+  color: var(--color-on-deep);
 }
 
 .hues-notfound-m__body {
@@ -303,8 +314,8 @@ a.hues-account-button {
 }
 
 .hues-notfound-m__home {
-  background: #f7f1de;
-  color: #23362b;
+  background: var(--color-bg);
+  color: var(--color-text-strong);
 }
 
 .hues-notfound-m__visit {
@@ -396,14 +407,14 @@ a.hues-account-button {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  color: #f7f1de;
+  color: var(--color-on-deep);
   box-shadow:
     inset 0 0 0 2px rgba(247, 241, 222, 0.22),
     0 0 0 1px #b08d37;
 }
 
 .hues-menu-badge--account {
-  background-color: #23362b;
+  background-color: var(--color-inverse-surface);
 }
 
 .hues-menu-badge--dahlias {
@@ -451,8 +462,8 @@ a.hues-account-button {
   width: 44px;
   height: 44px;
   padding: 0;
-  background-color: #fffdf4;
-  color: #23362b;
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
   border: 0;
   border-radius: 9999px;
   box-shadow:
@@ -474,7 +485,7 @@ a.hues-account-button {
 }
 
 .hues-sheet__round-icon--check {
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 /* Brand marks paint in the round's ink. Scoped to the social anchors:

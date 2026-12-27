@@ -53,8 +53,8 @@
   left: var(--space-200);
   padding: var(--space-100) var(--space-200);
   border-radius: var(--radius-full);
-  background: var(--color-text-strong);
-  color: var(--color-bg);
+  background: var(--color-inverse-surface);
+  color: var(--color-on-deep);
   font-family: var(--text-overline-face);
   font-size: var(--text-caption-size);
   letter-spacing: var(--text-overline-tracking);
@@ -114,7 +114,7 @@
   height: 6px;
   margin-top: 9px;
   border-radius: var(--radius-full);
-  background: var(--color-text-strong);
+  background: var(--color-inverse-surface);
 }
 
 .seasons-work {

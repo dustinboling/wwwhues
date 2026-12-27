@@ -31,7 +31,7 @@
  * the 2.8:1 failure the shared badge ruling already rejected. */
 .arcade .c-game--featured .c-badge {
   background: #f5c542;
-  color: #23362b;
+  color: var(--color-inverse-surface);
   box-shadow: none;
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -41,9 +41,9 @@
 
 .arcade .c-game__vs {
   background: #f5c542;
-  color: #23362b;
+  color: var(--color-inverse-surface);
   box-shadow:
-    0 0 0 2px #f7f1de,
+    0 0 0 2px var(--color-on-deep),
     3px 3px 0 0 rgba(0, 0, 0, 0.35);
 }
 

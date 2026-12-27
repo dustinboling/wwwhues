@@ -725,7 +725,7 @@
   display: inline-block;
   margin: var(--space-100) 0 0;
   background: var(--color-on-deep);
-  color: var(--color-text-strong);
+  color: var(--color-inverse-surface);
   border-radius: var(--radius-full);
   padding: var(--space-050) var(--space-150);
   font-size: var(--text-body-sm-size);
@@ -882,7 +882,7 @@
   height: 3rem;
   border-radius: var(--radius-full);
   background: var(--color-on-deep);
-  color: var(--color-text-strong);
+  color: var(--color-inverse-surface);
   font-weight: var(--weight-bold);
   transform: rotate(12deg);
 }

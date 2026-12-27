@@ -60,14 +60,14 @@
   font-size: 30px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-hero-intro {
   margin: 0.5rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .vol-heroart {
@@ -75,7 +75,7 @@
   margin-top: 1rem;
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .vol-heroart .hues-image__img {
@@ -94,12 +94,12 @@
 
 .vol-chip {
   border-radius: var(--radius-full);
-  background-color: #f7f1de;
+  background-color: var(--color-bg);
   padding: 0.375rem 0.75rem;
   font-size: 12.5px;
   font-weight: var(--weight-semibold);
-  color: #43534a;
-  border: 1px solid #e0d5b8;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-line);
 }
 
 /* Board head: eyebrow, title with the count pill, blurb, honesty note. */
@@ -122,25 +122,25 @@
   font-size: 26px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-count {
   flex: none;
   margin: 0;
   border-radius: var(--radius-full);
-  background-color: #23362b;
+  background-color: var(--color-inverse-surface);
   padding: 0.375rem 0.75rem;
   font-size: 12px;
   font-weight: var(--weight-bold);
-  color: #f7f1de;
+  color: var(--color-on-deep);
 }
 
 .vol-boardblurb {
   margin: 0.5rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 /* P10e4: the snapshot-provenance note is build provenance, not page
@@ -179,14 +179,14 @@
   font-size: 24px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-task-desc {
   margin: 0.5rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .vol-task .vol-chips {
@@ -203,7 +203,7 @@
   padding: 0;
   font-size: 0.875rem;
   font-weight: var(--weight-bold);
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-slotlist {
@@ -219,7 +219,7 @@
   background-color: var(--color-surface);
   padding: 0.75rem 1rem;
   text-align: left;
-  color: #2e4438;
+  color: var(--color-text);
   box-shadow: 0 4px 14px rgba(46, 68, 56, 0.06);
   transition: transform 120ms ease-out;
   cursor: pointer;
@@ -230,16 +230,16 @@
 }
 
 .vol-slot--selected {
-  border-color: #23362b;
-  background-color: #23362b;
-  color: #f7f1de;
+  border-color: var(--color-inverse-surface);
+  background-color: var(--color-inverse-surface);
+  color: var(--color-on-deep);
   box-shadow:
     0 10px 24px rgba(35, 54, 43, 0.2),
     0 0 0 2px rgba(176, 141, 55, 0.5);
 }
 
 .vol-slot--full {
-  border-color: #e0d5b8;
+  border-color: var(--color-line);
   background-color: rgba(247, 241, 222, 0.7);
   color: #8a967f;
   box-shadow: none;
@@ -270,7 +270,7 @@
 .vol-form {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid #e0d5b8;
+  border-top: 1px solid var(--color-line);
   display: grid;
   gap: 1rem;
 }
@@ -280,14 +280,14 @@
   font-family: var(--text-display-face);
   font-size: 19px;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-form-intro {
   margin: -0.5rem 0 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .vol-flabel {
@@ -295,7 +295,7 @@
   margin-bottom: 0.375rem;
   font-size: 0.875rem;
   font-weight: var(--weight-bold);
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-foptional {
@@ -310,7 +310,7 @@
   background-color: var(--color-surface);
   padding: 0.75rem 1rem;
   font-size: 16px;
-  color: #23362b;
+  color: var(--color-text-strong);
   box-shadow: inset 0 1px 3px rgba(46, 68, 56, 0.05);
 }
 
@@ -319,7 +319,7 @@
 }
 
 .vol-finput:focus {
-  border-color: #927128;
+  border-color: var(--color-accent-ink);
   outline: none;
   box-shadow: 0 0 0 2px rgba(176, 141, 55, 0.3);
 }
@@ -331,12 +331,12 @@ textarea.vol-finput {
 .vol-form-error {
   margin: 0;
   border-radius: 1rem;
-  background-color: #fff1f2;
+  background-color: var(--color-state-error-tint);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: var(--weight-semibold);
-  color: #9f1239;
-  border: 1px solid #fecdd3;
+  color: var(--color-state-error);
+  border: 1px solid var(--color-state-error);
 }
 
 .vol-submit {
@@ -360,7 +360,7 @@ textarea.vol-finput {
   font-size: 23px;
   line-height: 1.35;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-status-body,
@@ -368,7 +368,7 @@ textarea.vol-finput {
   margin: 0.5rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .vol-status .vol-submit,
@@ -386,14 +386,14 @@ textarea.vol-finput {
   font-size: 26px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-done-slot {
   margin: 0.75rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .vol-done-body {
@@ -401,7 +401,7 @@ textarea.vol-finput {
   max-width: 290px;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 /* Questions card and sign-off. */
@@ -416,14 +416,14 @@ textarea.vol-finput {
   font-family: var(--text-display-face);
   font-size: 22px;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .vol-questions-body {
   margin: 0.375rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .vol-questions .vol-submit {
@@ -436,7 +436,7 @@ textarea.vol-finput {
   font-family: var(--text-display-face);
   font-size: 17px;
   font-style: italic;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 /* Phone parity (P10e1): production's /m/volunteer carries no snapshot

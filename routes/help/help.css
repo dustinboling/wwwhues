@@ -31,7 +31,7 @@
   line-height: 1.25;
   font-weight: 560;
   /* Production text-[#2e4438]. */
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .help-intro {
@@ -39,7 +39,7 @@
   font-size: 15px;
   line-height: 1.625;
   /* Production text-[#55644f]. */
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .help-heroart {
@@ -48,7 +48,7 @@
   margin-top: 1rem;
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .help-heroart .hues-image__img {
@@ -79,12 +79,12 @@ a.help-card {
 }
 
 .help-card--sponsor {
-  background-color: #fdf6d8;
+  background-color: var(--color-surface-warm);
   border: 1px solid rgba(176, 141, 55, 0.5);
 }
 
 .help-card--volunteer {
-  background-color: #edf2e2;
+  background-color: var(--color-state-success-tint);
   border: 1px solid rgba(92, 115, 80, 0.4);
 }
 
@@ -103,7 +103,7 @@ a.help-card {
 }
 
 .help-carderyebrow--green {
-  color: #5c7350;
+  color: var(--color-accent-leaf);
 }
 
 .help-cardtitle {
@@ -112,32 +112,32 @@ a.help-card {
   font-size: 24px;
   line-height: 1.25;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .help-cardbody {
   margin: 0.375rem 0 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #55644f;
+  color: var(--color-text-muted);
 }
 
 .help-cardcta {
   margin: 0.625rem 0 0;
   font-size: 13px;
   font-weight: var(--weight-bold);
-  color: #2e4438;
+  color: var(--color-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
 .help-cardcta--gold {
-  text-decoration-color: #b08d37;
+  text-decoration-color: var(--color-accent);
 }
 
 .help-cardcta--green {
-  text-decoration-color: #5c7350;
+  text-decoration-color: var(--color-accent-leaf);
 }
 
 .help-signoff {
@@ -146,7 +146,7 @@ a.help-card {
   font-family: var(--text-display-face);
   font-size: 17px;
   font-style: italic;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 /* Phone parity (P10e1): production's /m/help ends at the sign-off —
