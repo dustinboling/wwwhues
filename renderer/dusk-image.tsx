@@ -28,10 +28,25 @@ export function Image(props: ImageProps): JSX.Element {
   if (duskSrc === undefined) {
     return <UiImage {...props} />
   }
-  const { alt, decorative = false, priority = false, ratio, className, imageClassName } = props
+  const {
+    alt,
+    decorative = false,
+    priority = false,
+    ratio,
+    kind = 'photo',
+    focalPoint = '50% 50%',
+    className,
+    imageClassName,
+  } = props
+  // The dusk frame carries the stock component's own classes, so every
+  // route rule that sizes .hues-image (fixed-height art slots, plate
+  // contain vs photo cover) sizes the night version identically.
+  // Without them the frame took the painting's natural height and
+  // spilled over the text below fixed slots (home arcade banner,
+  // photographed by Dustin 2026-12-26).
   return (
     <span
-      className={`after-dusk-frame${ratio === undefined ? ' after-dusk-frame--natural' : ''}${className !== undefined ? ` ${className}` : ''}`}
+      className={`hues-image hues-image--${kind} after-dusk-frame${className !== undefined ? ` ${className}` : ''}`}
       style={ratio === undefined ? undefined : { aspectRatio: ratio }}
     >
       <img
@@ -41,7 +56,8 @@ export function Image(props: ImageProps): JSX.Element {
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
-        className={imageClassName}
+        style={{ objectPosition: focalPoint }}
+        className={`hues-image__img${imageClassName !== undefined ? ` ${imageClassName}` : ''}`}
       />
       <FireflyField seed={seedFromKey(props.src)} count={14} />
     </span>
