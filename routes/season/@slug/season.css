@@ -63,7 +63,7 @@
   overflow: hidden;
   border-radius: 28px;
   box-shadow: 0 14px 36px rgba(28, 42, 33, 0.08);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 /* The group band stops being a 190px ribbon at wide widths: taller
@@ -149,7 +149,7 @@
   border-radius: 28px;
   background-color: var(--color-surface);
   box-shadow: 0 14px 36px rgba(28, 42, 33, 0.08);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .seas-m__flowerart {
@@ -184,8 +184,8 @@
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-full);
-  background-color: #f7f1de;
-  border: 1px solid #e0d5b8;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-line);
   padding: 0.25rem 0.625rem;
   font-size: 11px;
   font-weight: var(--weight-bold);
@@ -204,7 +204,7 @@
   font-size: 0.875rem;
   line-height: 1.625;
   /* Production text-[#43534a]. */
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* The swatch fallback, as production renders flowers without a
@@ -215,7 +215,7 @@
   background-color: var(--color-surface);
   padding: 1.25rem;
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .seas-m__plainhead {
@@ -235,7 +235,7 @@
   height: 1rem;
   margin-top: 0.125rem;
   border-radius: var(--radius-full);
-  box-shadow: inset 0 0 0 2px #e0d5b8;
+  box-shadow: inset 0 0 0 2px var(--color-line);
 }
 
 .seas-m__plainname {
@@ -259,7 +259,7 @@
   padding-left: 1.75rem;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Fall-only catalog card: deep-green whole-card link. */
@@ -279,7 +279,7 @@
 .seas-m__catalog {
   display: block;
   border-radius: 28px;
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
   padding: 1.5rem;
   color: #fff;
   text-decoration: none;
@@ -298,7 +298,7 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   /* Production text-[#e8cf8f] on the deep band. */
-  color: #e8cf8f;
+  color: var(--color-on-deep-soft);
 }
 
 .seas-m__catalogtitle {

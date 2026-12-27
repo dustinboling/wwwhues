@@ -28,7 +28,7 @@
  * clears 65px, so the band carries the remaining 47px. */
 
 .about-m__hero {
-  background-color: #23362b;
+  background-color: var(--color-inverse-surface);
   color: #fff;
   padding: 3rem 1.5rem 2.5rem;
 }
@@ -39,7 +39,7 @@
   font-weight: var(--weight-bold);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #e8cf8f;
+  color: var(--color-on-deep-soft);
 }
 
 .about-m__title {
@@ -82,7 +82,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Beds band with the overlay quote, then thanks and the pill. */
@@ -126,7 +126,7 @@
   margin: 1.5rem 0 0;
   font-size: 15px;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .about-m__signoff {
@@ -161,7 +161,7 @@
 .about-m__foot {
   padding: 3rem 1.5rem 0.5rem;
   text-align: center;
-  color: #23362b;
+  color: var(--color-text-strong);
 }
 
 .about-m__rabbit {

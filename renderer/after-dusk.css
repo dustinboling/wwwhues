@@ -10,37 +10,189 @@
   per the Safari 13.1 compatibility rule.
 */
 
-/* The semantic tokens live on the shell's [data-theme='park'] element,
-   so the dusk values are set there too — html-level values would lose
-   to the theme's own for everything inside the shell. */
+/* Theme architecture (best practice, learned the hard way 2026-12-26):
+   a theme is a complete token swap at the ROOT, never a set of
+   per-page patches. The lifted @hues/tokens component tokens
+   (--card-surface, --player-fill, --button-*, --chip-*, ...) are
+   defined on :root and resolve their var() references there, so
+   overriding semantic tokens only on the shell's [data-theme] element
+   leaves every component token holding its daylight value — cream
+   cards and a cream player pill under cream night text, exactly what
+   Dustin photographed. So After Dusk redefines, on <html> itself:
+   every semantic token AND every colour-bearing component token.
+   The same semantic set is repeated on [data-theme='park'] because
+   that element carries its own daylight semantic definitions, which
+   would otherwise win over the inherited root values inside the shell.
+   Route CSS names roles, not daylight hex (see renderer/app.css), so
+   this block is the whole reskin; the class rules below remain only
+   for lifted-package surfaces that paint a role token as a ground. */
 html[data-after-dusk='true'] {
+  color-scheme: dark;
   --after-dusk-theme: #00275e;
+  --pwa-theme-color: #00275e;
+
+  /* Semantic roles */
+  --color-bg: #00275e;
+  --color-surface: #06306e;
+  --color-bg-recessed: #001c49;
+  --color-surface-warm: #0a3a7d;
+  --color-surface-player: #06306e;
+  --color-inverse-surface: #001c49;
+  --color-text: #f7f1de;
+  --color-text-strong: #fffdf4;
+  --color-text-muted: #c7d7f5;
+  --color-text-faint: #a9c0e8;
+  --color-accent: #d9b45c;
+  --color-accent-strong: #e8cf8f;
+  --color-accent-ink: #e8cf8f;
+  --color-link: #e8cf8f;
+  --color-link-hover: #fff3c4;
+  --color-focus-ring-light: #e8cf8f;
+  --color-focus-offset-light: #001c49;
+  --color-focus-ring-deep: #d9b45c;
+  --color-focus-offset-deep: #00275e;
+  --color-on-accent: #14264f;
+  --color-on-deep: #f7f1de;
+  --color-on-deep-soft: #e8cf8f;
+  --color-accent-leaf: #8fd0a8;
+  --color-destructive: #f0a08e;
+  --color-line: #315a9c;
+  --color-line-strong: #7d9cc9;
+  --color-border-field: #7d9cc9;
+  --color-state-success: #8fd0a8;
+  --color-state-success-tint: #0d3a2e;
+  --color-state-warning: #e8cf8f;
+  --color-state-warning-tint: #3d3410;
+  --color-state-error: #f0a08e;
+  --color-state-error-tint: #4a2320;
+  --color-state-info: #a9c0e8;
+  --color-state-info-tint: #12315e;
+  --color-selection: rgba(217, 180, 92, 0.4);
+  --color-accent-seasonal: #d9b45c;
+
+  /* Elevation reads as depth against navy, not green-grey haze */
+  --elevation-shadow-color: #000d24;
+  --elevation-card: 0 12px 32px rgba(0, 10, 36, 0.45);
+  --elevation-header: 0 6px 24px rgba(0, 10, 36, 0.4);
+  --elevation-player: 0 16px 40px rgba(0, 8, 30, 0.55);
+  --elevation-sheet: 0 -12px 40px rgba(0, 8, 30, 0.6);
+  --elevation-dialog: 0 16px 36px rgba(0, 10, 36, 0.5);
+
+  /* Component tokens — every colour-bearing one, re-pointed at the
+     night roles above. This is the part whose absence broke v1. */
+  --tabbar-label-active: #fffdf4;
+  --tabbar-label-inactive: #a9c0e8;
+  --tabbar-disc-glow: drop-shadow(0 0 9px rgba(217, 180, 92, 0.65));
+  --tabbar-panel-line: rgba(125, 156, 201, 0.45);
+  --button-primary-bg: #d9b45c;
+  --button-primary-text: #14264f;
+  --button-primary-ring: rgba(217, 180, 92, 0.6);
+  --button-primary-hover-bg: #e8cf8f;
+  --button-primary-pressed-bg: #c39a3e;
+  --button-primary-pressed-text: #14264f;
+  --button-secondary-bg: #06306e;
+  --button-secondary-text: #fffdf4;
+  --button-secondary-ring: #315a9c;
+  --button-secondary-hover-ring: #d9b45c;
+  --button-secondary-pressed-bg: #00275e;
+  --button-secondary-pressed-text: #c7d7f5;
+  --button-quiet-text: #e8cf8f;
+  --button-destructive-text: #f0a08e;
+  --button-destructive-fill-text: #2a0f0a;
+  --button-icon-round-ring: rgba(217, 180, 92, 0.7);
+  --field-fill: #06306e;
+  --field-border: #7d9cc9;
+  --field-check-fill: #d9b45c;
+  --field-check-glyph: #14264f;
+  --field-error-border: #f0a08e;
+  --player-fill: #06306e;
+  --player-ring: #315a9c;
+  --sheet-fill: #06306e;
+  --sheet-top-border-color: #d9b45c;
+  --sheet-backdrop: rgba(0, 16, 44, 0.65);
+  --sheet-row-divider: rgba(217, 180, 92, 0.35);
+  --card-surface: #06306e;
+  --card-border-color: #315a9c;
+  --card-stitch: 1.5px dashed rgba(232, 207, 143, 0.45);
+  --card-wash: rgba(217, 180, 92, 0.12);
+  --chip-selected-bg: #d9b45c;
+  --chip-selected-text: #14264f;
+  --chip-rest-bg: #06306e;
+  --chip-rest-ring: #315a9c;
+  --chip-new-pill-bg: #d9b45c;
+  --chip-new-pill-text: #14264f;
+  --dialog-backdrop: rgba(0, 16, 44, 0.65);
+  --notice-pill-bg: #06306e;
+  --notice-pill-ring: #d9b45c;
+  --notice-banner-fill: #0d3a2e;
+  --table-divider: #315a9c;
+  --table-hover-wash: #06306e;
+  --table-selected-wash: rgba(217, 180, 92, 0.12);
+  --form-error-text: #f0a08e;
+  --skeleton-block-fill: #06306e;
+  --image-plate-pad: #00275e;
+  --segmented-track-ring: #315a9c;
+  --segmented-selected-bg: #d9b45c;
+  --segmented-selected-text: #14264f;
+  --header-topbar-rest-bg: #00275e;
+  --header-topbar-scrolled-bg: #001c49;
+  --header-bar-bg: #00275e;
+  --header-lockup-tagline-ink: #c7d7f5;
+  --footer-card-shadow: 0 24px 48px rgba(0, 8, 30, 0.55);
+  --plate-tile-shadow: 0 10px 26px rgba(0, 10, 36, 0.45);
+  --plate-tile-ring: rgba(217, 180, 92, 0.4);
+  --plate-frame-shadow: 0 16px 40px rgba(0, 10, 36, 0.5);
+  --plate-frame-ring: rgba(217, 180, 92, 0.5);
+  --plate-chip-bg: rgba(0, 28, 73, 0.9);
+  --photoband-overlay-dusk: linear-gradient(to top, rgba(0, 20, 52, 0.85) 0%, transparent 50%, rgba(0, 20, 52, 0.2) 100%);
+  --photoband-overlay-deep: linear-gradient(to top, #001c49 0%, transparent 50%, transparent 100%);
+  --hero-overlay-visit: linear-gradient(to top, #001c49 0%, transparent 50%, rgba(0, 28, 73, 0.4) 100%);
+  --hero-overlay-dahlia: linear-gradient(to top, #001c49 0%, rgba(0, 28, 73, 0.1) 50%, rgba(0, 28, 73, 0.4) 100%);
 }
 
+/* The shell element carries its own daylight semantic definitions;
+   repeat the night semantic roles there so they win inside the shell.
+   Component tokens need no repeat — they resolve at the root above
+   and inherit their night values down. */
 html[data-after-dusk='true'] [data-theme='park'] {
   --color-bg: #00275e;
   --color-surface: #06306e;
   --color-bg-recessed: #001c49;
   --color-surface-warm: #0a3a7d;
   --color-surface-player: #06306e;
+  --color-inverse-surface: #001c49;
   --color-text: #f7f1de;
   --color-text-strong: #fffdf4;
   --color-text-muted: #c7d7f5;
-  --color-text-faint: #9fb6dd;
+  --color-text-faint: #a9c0e8;
   --color-accent: #d9b45c;
   --color-accent-strong: #e8cf8f;
   --color-accent-ink: #e8cf8f;
   --color-link: #e8cf8f;
   --color-link-hover: #fff3c4;
-  --color-line: #315a9c;
-  --color-line-strong: #7d9cc9;
+  --color-focus-ring-light: #e8cf8f;
+  --color-focus-offset-light: #001c49;
+  --color-focus-ring-deep: #d9b45c;
+  --color-focus-offset-deep: #00275e;
+  --color-on-accent: #14264f;
   --color-on-deep: #f7f1de;
   --color-on-deep-soft: #e8cf8f;
-  --header-topbar-rest-bg: #00275e;
-  --header-topbar-scrolled-bg: #001c49;
-  --header-bar-bg: #00275e;
-  --tabbar-label-active: #fffdf4;
-  --tabbar-label-inactive: #9fb6dd;
+  --color-accent-leaf: #8fd0a8;
+  --color-destructive: #f0a08e;
+  --color-line: #315a9c;
+  --color-line-strong: #7d9cc9;
+  --color-border-field: #7d9cc9;
+  --color-state-success: #8fd0a8;
+  --color-state-success-tint: #0d3a2e;
+  --color-state-warning: #e8cf8f;
+  --color-state-warning-tint: #3d3410;
+  --color-state-error: #f0a08e;
+  --color-state-error-tint: #4a2320;
+  --color-state-info: #a9c0e8;
+  --color-state-info-tint: #12315e;
+  --color-selection: rgba(217, 180, 92, 0.4);
+  --color-accent-seasonal: #d9b45c;
+  --pwa-theme-color: #00275e;
 }
 
 html[data-after-dusk='true'] body {

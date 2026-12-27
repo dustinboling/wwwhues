@@ -252,14 +252,14 @@
 .dahlias-game {
   padding: var(--space-400);
   border-radius: var(--radius-xl);
-  background: var(--color-text-strong);
-  color: var(--color-bg);
+  background: var(--color-inverse-surface);
+  color: var(--color-on-deep);
 }
 
 .dahlias-game .c-eyebrow,
 .dahlias-game .c-section__title,
 .dahlias-game .c-lede {
-  color: var(--color-bg);
+  color: var(--color-on-deep);
 }
 
 .dahlias-signoff {
@@ -317,7 +317,7 @@
   background-color: var(--color-surface);
   padding: 1.25rem 0.5rem;
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .dahl-m__big {
@@ -342,7 +342,7 @@
   font-size: 15px;
   line-height: 1.625;
   /* Production text-[#43534a]. */
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Collection: display title, count line, filters, letter nav. */
@@ -357,7 +357,7 @@
   font-size: 24px;
   font-weight: 560;
   /* Production text-[#2e4438]. */
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .dahl-m__count {
@@ -394,7 +394,7 @@
   height: 2.25rem;
   border-radius: var(--radius-full);
   background-color: var(--color-surface);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
   font-size: 0.875rem;
   font-weight: var(--weight-bold);
   color: var(--color-text-strong);
@@ -430,7 +430,7 @@
 .dahl-m__rule {
   flex: 1;
   height: 1px;
-  background: #e0d5b8;
+  background: var(--color-line);
 }
 
 /* Tiles: always two-up on the phone, as production. The photo fills
@@ -450,7 +450,7 @@
   border-radius: 18px;
   background-color: var(--color-surface);
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .dahl-m__photo {
@@ -464,7 +464,7 @@
   font-size: 15px;
   line-height: 1.375;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 /* Compact dashed name plates for cultivars still awaiting
@@ -504,7 +504,7 @@
   font-size: 15px;
   line-height: 1.375;
   font-weight: 560;
-  color: #2e4438;
+  color: var(--color-text);
 }
 
 .dahl-m__nophoto {
@@ -535,10 +535,10 @@
 
 .dahl-m__game {
   border-radius: 28px;
-  background-color: var(--color-text-strong);
-  border: 1px solid var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
+  border: 1px solid var(--color-inverse-surface);
   padding: 1.5rem;
-  color: #f7f1de;
+  color: var(--color-on-deep);
   box-shadow: 0 18px 44px rgba(35, 54, 43, 0.35);
 }
 

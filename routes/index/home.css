@@ -268,7 +268,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  color: #927128;
+  color: var(--color-accent-ink);
 }
 
 /* The framed golden-hour plate (P5 PlateFrame): the stitched mat, inner
@@ -469,9 +469,9 @@ a.home-sound__track:hover {
   width: var(--shell-target-min);
   height: var(--shell-target-min);
   border-radius: var(--radius-full);
-  border: var(--shell-topbar-border) solid var(--color-text-strong);
-  background-color: var(--color-text-strong);
-  color: var(--color-bg);
+  border: var(--shell-topbar-border) solid var(--color-inverse-surface);
+  background-color: var(--color-inverse-surface);
+  color: var(--color-on-deep);
   cursor: pointer;
 }
 
@@ -754,7 +754,7 @@ a.home-sound__track:hover {
   left: 12px;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  background-color: color-mix(in srgb, var(--color-text-strong) 75%, transparent);
+  background-color: color-mix(in srgb, var(--color-inverse-surface) 75%, transparent);
   backdrop-filter: blur(4px);
   color: var(--color-on-deep);
   font-family: var(--text-caption-face);
@@ -823,7 +823,7 @@ a.home-sound__track:hover {
   border-radius: var(--rail-end-radius-stack);
   box-shadow: var(--plate-tile-shadow);
   padding: var(--space-200);
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
   color: var(--color-on-deep);
 }
 
@@ -833,7 +833,7 @@ a.home-sound__track:hover {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   line-height: 1.7;
-  color: #e8cf8f;
+  color: var(--color-on-deep-soft);
 }
 
 .home-railend-stack__body {
@@ -952,7 +952,7 @@ a.home-sound__track:hover {
     overflow: hidden;
     border-radius: 2rem;
     border: var(--shell-topbar-border) solid
-      color-mix(in srgb, var(--color-text-strong) 20%, transparent);
+      color-mix(in srgb, var(--color-inverse-surface) 20%, transparent);
     box-shadow: 0 18px 44px rgba(35, 54, 43, 0.25);
   }
 }
@@ -993,7 +993,7 @@ a.home-sound__track:hover {
   margin-top: 3rem;
   overflow: hidden;
   border-radius: var(--packet-radius-lg);
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
   color: var(--color-on-deep);
 }
 
@@ -1025,7 +1025,7 @@ a.home-sound__track:hover {
 
 .home-dusty__portrait .hues-image {
   border-radius: var(--radius-full);
-  box-shadow: 0 0 0 4px var(--color-text-strong);
+  box-shadow: 0 0 0 4px var(--color-inverse-surface);
 }
 
 .home-dusty__body {
@@ -1073,7 +1073,7 @@ a.home-sound__track:hover {
   padding: 10px 20px;
   border-radius: var(--button-radius);
   background-color: var(--color-on-deep);
-  color: var(--color-text-strong);
+  color: var(--color-inverse-surface);
   font-size: 0.875rem;
   font-weight: var(--weight-semibold);
   text-decoration: none;
@@ -1356,7 +1356,7 @@ a.home-sound__track:hover {
   margin-top: 12px;
   padding: 16px 20px;
   border-radius: var(--packet-radius-sm);
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
   color: var(--color-on-deep);
   border: var(--shell-topbar-border) solid var(--plate-frame-ring);
   box-shadow: 0 12px 28px rgba(35, 54, 43, 0.18);
@@ -1382,7 +1382,7 @@ a.home-sound__track:hover {
 
 .home-volbar__arrow {
   font-size: 20px;
-  color: #e8cf8f;
+  color: var(--color-on-deep-soft);
 }
 
 /* The Music of Hues: one responsive stitched packet link with the pill. */
@@ -1429,7 +1429,7 @@ a.home-sound__track:hover {
   margin-top: 14px;
   padding: 6px 16px;
   border-radius: var(--button-radius);
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
   color: var(--color-on-deep);
   font-size: 0.875rem;
   font-weight: var(--weight-semibold);
@@ -1460,8 +1460,8 @@ a.home-sound__track:hover {
   display: block;
   overflow: hidden;
   border-radius: var(--packet-radius-sm);
-  background-color: var(--color-text-strong);
-  border: var(--shell-topbar-border) solid var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
+  border: var(--shell-topbar-border) solid var(--color-inverse-surface);
   box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent);
   color: var(--color-on-deep);
 }
@@ -1518,7 +1518,7 @@ a.home-sound__track:hover {
   padding: 6px 16px;
   border-radius: var(--button-radius);
   background-color: #f5c542;
-  color: var(--color-text-strong);
+  color: var(--color-inverse-surface);
   font-size: 0.875rem;
   font-weight: var(--weight-bold);
 }

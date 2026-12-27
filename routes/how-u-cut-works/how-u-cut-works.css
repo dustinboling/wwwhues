@@ -37,7 +37,7 @@
   padding: 1.5rem;
   box-shadow: 0 14px 36px rgba(28, 42, 33, 0.08);
   /* Production ring-1 ring-[#e0d5b8]. */
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .ucut-m__badge {
@@ -46,9 +46,9 @@
   gap: 0.5rem;
   margin: 0;
   border-radius: var(--radius-full);
-  background-color: #f7f1de;
+  background-color: var(--color-bg);
   padding: 0.375rem 0.75rem;
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
   font-size: 12px;
   font-weight: var(--weight-bold);
   color: var(--color-text-strong);
@@ -58,7 +58,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-full);
-  background-color: var(--color-text-strong);
+  background-color: var(--color-inverse-surface);
 }
 
 .ucut-m__statustitle {
@@ -74,7 +74,7 @@
   font-size: 0.875rem;
   line-height: 1.625;
   /* Production text-[#43534a]. */
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Section titles: gold eyebrow over the 26px display heading. */
@@ -103,7 +103,7 @@
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Steps: production px-5 pt-10, white cards with number rounds. */
@@ -125,7 +125,7 @@
   background-color: var(--color-surface);
   padding: 1.25rem;
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .ucut-m__stepnum {
@@ -136,10 +136,10 @@
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-full);
-  background-color: #23362b;
+  background-color: var(--color-inverse-surface);
   font-size: 13px;
   font-weight: var(--weight-bold);
-  color: #f7f1de;
+  color: var(--color-on-deep);
 }
 
 .ucut-m__steptitle {
@@ -153,7 +153,7 @@
   margin: 0.25rem 0 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 /* Guides: production px-5 pt-12. The lead dahlia card carries the
@@ -169,7 +169,7 @@
   border-radius: 28px;
   background-color: var(--color-surface);
   box-shadow: 0 14px 36px rgba(28, 42, 33, 0.08);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .ucut-m__leadart {
@@ -250,7 +250,7 @@
   border-radius: 1.5rem;
   background-color: var(--color-surface);
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
 }
 
 .ucut-m__guideart {
@@ -292,7 +292,7 @@
   background-color: var(--color-surface);
   padding: 1.25rem;
   box-shadow: 0 10px 30px rgba(28, 42, 33, 0.06);
-  border: 1px solid #e0d5b8;
+  border: 1px solid var(--color-line);
   color: inherit;
 }
 
@@ -321,16 +321,16 @@ a.ucut-m__fact:active {
   margin: 0.25rem 0 0;
   font-size: 0.875rem;
   line-height: 1.625;
-  color: #43534a;
+  color: var(--color-text-muted);
 }
 
 .ucut-m__cue {
   margin: 0.5rem 0 0;
   font-size: 13px;
   font-weight: var(--weight-bold);
-  color: #2e4438;
+  color: var(--color-text);
   text-decoration: underline;
-  text-decoration-color: #b08d37;
+  text-decoration-color: var(--color-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }

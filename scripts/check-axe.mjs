@@ -10,6 +10,14 @@
 // like scripts/run-visual.mjs and scripts/parity/run.mjs.
 //
 // Flags: --only <id,id> (subset of pair ids), --concurrency <n> (default 3).
+//
+// Every page is ALSO checked in After Dusk (?afterdusk=1) for the
+// color-contrast rule alone: a theme is a token swap, and the only way
+// to know the night palette keeps every text/background pair readable
+// is to measure the rendered pairs, on every template, in the gate.
+// (2026-12-26: the first After Dusk shipped cream-on-cream cards
+// because component tokens resolved at :root kept daylight values
+// while semantic text went light — this pass is the regression net.)
 
 // Loopback must never go through a proxy (same default as
 // scripts/parity/run.mjs): proxy sandboxes export a catch-all
@@ -202,6 +210,29 @@ async function main() {
                 if (v.nodes.length > 4) console.log(`axe:   … +${v.nodes.length - 4} more ${v.id} nodes`)
               }
             }
+            // After Dusk contrast pass: same template, night palette.
+            await tab.goto(`${BASE}${page.staging}?afterdusk=1`, { waitUntil: 'commit', timeout: 60_000 })
+            await settle(tab)
+            const dusk = await new AxeBuilder({ page: tab })
+              .withRules(['color-contrast'])
+              .analyze()
+              .catch(() => null)
+            const duskViolations = (dusk?.violations ?? []).filter(
+              (v) => v.impact === 'serious' || v.impact === 'critical',
+            )
+            if (duskViolations.length === 0) {
+              console.log(`axe: PASS ${label} after-dusk contrast`)
+            } else {
+              failed = true
+              const summary = duskViolations.map((v) => `${v.id}×${v.nodes.length}`).join(', ')
+              console.log(`axe: FAIL ${label} after-dusk contrast — ${summary}`)
+              for (const v of duskViolations) {
+                for (const node of v.nodes.slice(0, 4)) {
+                  console.log(`axe:   ${v.id} ${node.target.join(' ')} :: ${(node.html ?? '').replace(/\s+/g, ' ').slice(0, 160)}`)
+                }
+                if (v.nodes.length > 4) console.log(`axe:   … +${v.nodes.length - 4} more ${v.id} nodes`)
+              }
+            }
           } finally {
             await context.close()
           }
@@ -215,7 +246,7 @@ async function main() {
     await stop()
   }
   if (failed) fail('serious/critical axe violations on staging (see FAIL lines above).')
-  console.log('axe: GREEN — zero serious/critical violations on every staging template at both widths.')
+  console.log('axe: GREEN — zero serious/critical violations on every staging template at both widths, daylight and After Dusk contrast.')
 }
 
 await main()
