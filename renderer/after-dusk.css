@@ -400,6 +400,14 @@ html[data-after-dusk='true'] .help-intro {
   border-radius: 0.5rem;
 }
 
+.after-dusk-frame--procession {
+  aspect-ratio: 3 / 2;
+}
+
+.after-dusk-frame--hero {
+  aspect-ratio: 16 / 9;
+}
+
 .after-dusk-fireflies {
   position: absolute;
   top: 0;

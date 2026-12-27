@@ -12,6 +12,8 @@ import {
 import { Image, SpotArt } from '../../renderer/dusk-image'
 import { HuesScriptLogo } from '../../renderer/logo'
 import { ReviewQuote } from '../../renderer/review-quote'
+import { useAfterDusk } from '../../renderer/after-dusk'
+import { FireflyField } from '../../renderer/fireflies'
 import { parkTodayLabel } from '../../content/park-date'
 import {
   ARCADE_BANNER,
@@ -158,6 +160,7 @@ export default function Page(): JSX.Element {
   // card with the status block. First mount of the session only (see the
   // gate above);
   // phone-only and desktop-stood-down in home.css.
+  const afterDusk = useAfterDusk()
   const firstVisit = useFirstHomeVisit()
   const rise = (step: 0 | 1 | 2 | 3): string =>
     firstVisit ? ` hues-rise home-rise-${step}` : ''
@@ -178,6 +181,19 @@ export default function Page(): JSX.Element {
       </section>
 
       <figure className={`home-procession${rise(2)}`}>
+        {/* Hero/supporting concept art may be generated scenes (Dustin,
+            2026-12-26); a gallery of made-up scenes may not — that is
+            why the After Dusk gallery is gone but these swaps stay. */}
+        {afterDusk ? (
+          <span className="after-dusk-frame after-dusk-frame--procession">
+            <img
+              src="/after-dusk/bench.webp"
+              alt="Watercolor of the bench under the rose arch after dusk, string lights in the arch and fireflies over the path"
+              style={{ objectPosition: '50% 30%' }}
+            />
+            <FireflyField seed={5} count={16} />
+          </span>
+        ) : (
           <Image
             src={PROCESSION.artKey}
             alt={PROCESSION.artAlt}
@@ -185,8 +201,9 @@ export default function Page(): JSX.Element {
             slot="plate"
             ratio="3/2"
           />
+        )}
         <figcaption className="home-procession__caption">
-          {PROCESSION.caption}
+          {afterDusk ? 'After Dusk · Hues Floral Park' : PROCESSION.caption}
         </figcaption>
       </figure>
 
@@ -214,9 +231,19 @@ export default function Page(): JSX.Element {
         </div>
         <PlateFrame
           size="plate"
-          overlay={HERO.artCaption}
+          overlay={afterDusk ? 'After Dusk · Hues Floral Park' : HERO.artCaption}
           className="home-hero__plate"
         >
+          {afterDusk ? (
+            <span className="after-dusk-frame after-dusk-frame--hero">
+              <img
+                src="/after-dusk/rows.webp"
+                alt="Watercolor of the planting rows after dusk, a grass path to the cottage and fireflies scattered over the field"
+                style={{ objectPosition: '50% 38%' }}
+              />
+              <FireflyField seed={9} count={20} />
+            </span>
+          ) : (
             <Image
               src={HERO.artKey}
               alt={HERO.artAlt}
@@ -225,6 +252,7 @@ export default function Page(): JSX.Element {
               ratio="16/9"
               priority
             />
+          )}
         </PlateFrame>
       </section>
 
