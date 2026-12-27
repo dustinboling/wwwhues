@@ -1,0 +1,1 @@
+Twilight redraw based on the day-theme artwork (batch 2, 2026-12-26). Full prompt in workspace/after-dusk-redraw/batch2 generation record; standard: redraw from scratch in twilight style based off the day image, sapphire night, fireflies inside art, no text/border.
