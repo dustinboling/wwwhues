@@ -393,10 +393,6 @@ html[data-after-dusk='true'] .help-intro {
   object-fit: cover;
 }
 
-.after-dusk-frame--natural img {
-  height: auto;
-}
-
 .after-dusk-spot-img {
   display: block;
   width: 100%;
