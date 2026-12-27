@@ -12,8 +12,6 @@ import {
 import { Image, SpotArt } from '../../renderer/dusk-image'
 import { HuesScriptLogo } from '../../renderer/logo'
 import { ReviewQuote } from '../../renderer/review-quote'
-import { useAfterDusk } from '../../renderer/after-dusk'
-import { FireflyField } from '../../renderer/fireflies'
 import { parkTodayLabel } from '../../content/park-date'
 import {
   ARCADE_BANNER,
@@ -45,39 +43,6 @@ import './home.css'
 function Eyebrow({ children }: { children: string }): JSX.Element {
   return <p className="home-eyebrow">{children}</p>
 }
-
-// After Dusk illustrations (Dustin, 2026-12-23): the garden after dark,
-// painted to the settled standard — sapphire night, a mixed cottage
-// planting in soft drifts, dahlias a sparse accent in varied forms at
-// true life size, flowers never the focal point, string lights and
-// fireflies inside the artwork only. Prototype set, served locally
-// until the set is final and moves to the media bucket.
-const AFTER_DUSK_SCENES = [
-  {
-    src: '/after-dusk/path.webp',
-    alt: 'Watercolor of the stone path through the mixed beds after dusk, fireflies drifting and the cottage windows lit',
-    caption: 'The Path · After Dusk',
-    seed: 11,
-  },
-  {
-    src: '/after-dusk/bench.webp',
-    alt: 'Watercolor of the bench under the rose arch after dusk, string lights woven through the arch and fireflies over the path',
-    caption: 'The Bench · After Dusk',
-    seed: 23,
-  },
-  {
-    src: '/after-dusk/pond.webp',
-    alt: 'Watercolor of the koi pond after dusk, the stone lantern lit and fireflies doubled in the reflection',
-    caption: 'The Pond · After Dusk',
-    seed: 37,
-  },
-  {
-    src: '/after-dusk/rows.webp',
-    alt: 'Watercolor of the planting rows after dusk, a grass path to the cottage and fireflies scattered over the field',
-    caption: 'The Rows · After Dusk',
-    seed: 41,
-  },
-] as const
 
 // First-visit gate for the phone opening rise (motion.css: "First-visit
 // grace treatments; never on a tab return (apps gate on revealed)").
@@ -193,7 +158,6 @@ export default function Page(): JSX.Element {
   // card with the status block. First mount of the session only (see the
   // gate above);
   // phone-only and desktop-stood-down in home.css.
-  const afterDusk = useAfterDusk()
   const firstVisit = useFirstHomeVisit()
   const rise = (step: 0 | 1 | 2 | 3): string =>
     firstVisit ? ` hues-rise home-rise-${step}` : ''
@@ -214,16 +178,6 @@ export default function Page(): JSX.Element {
       </section>
 
       <figure className={`home-procession${rise(2)}`}>
-        {afterDusk ? (
-          <span className="after-dusk-frame after-dusk-frame--procession">
-            <img
-              src="/after-dusk/bench.webp"
-              alt="Watercolor of the bench under the rose arch after dusk, string lights in the arch and fireflies over the path"
-              style={{ objectPosition: '50% 30%' }}
-            />
-            <FireflyField seed={5} count={16} />
-          </span>
-        ) : (
           <Image
             src={PROCESSION.artKey}
             alt={PROCESSION.artAlt}
@@ -231,9 +185,8 @@ export default function Page(): JSX.Element {
             slot="plate"
             ratio="3/2"
           />
-        )}
         <figcaption className="home-procession__caption">
-          {afterDusk ? 'After Dusk · Hues Floral Park' : PROCESSION.caption}
+          {PROCESSION.caption}
         </figcaption>
       </figure>
 
@@ -261,19 +214,9 @@ export default function Page(): JSX.Element {
         </div>
         <PlateFrame
           size="plate"
-          overlay={afterDusk ? 'After Dusk · Hues Floral Park' : HERO.artCaption}
+          overlay={HERO.artCaption}
           className="home-hero__plate"
         >
-          {afterDusk ? (
-            <span className="after-dusk-frame after-dusk-frame--hero">
-              <img
-                src="/after-dusk/rows.webp"
-                alt="Watercolor of the planting rows after dusk, a grass path to the cottage and fireflies scattered over the field"
-                style={{ objectPosition: '50% 38%' }}
-              />
-              <FireflyField seed={9} count={20} />
-            </span>
-          ) : (
             <Image
               src={HERO.artKey}
               alt={HERO.artAlt}
@@ -282,7 +225,6 @@ export default function Page(): JSX.Element {
               ratio="16/9"
               priority
             />
-          )}
         </PlateFrame>
       </section>
 
@@ -517,35 +459,6 @@ export default function Page(): JSX.Element {
           }
         />
       </div>
-
-      {afterDusk && (
-        <section className="home-section after-dusk-gallery" aria-labelledby="after-dusk-title">
-          <Eyebrow>After Dusk</Eyebrow>
-          <h2 id="after-dusk-title" className="home-section__title">
-            The garden, after dark
-          </h2>
-          <p className="home-section__lede">
-            When the light goes, the park changes its clothes — sapphire sky, lamplight in the
-            windows, string lights in the paintings, and fireflies out over the beds.
-          </p>
-          <div className="after-dusk-gallery__grid">
-            {AFTER_DUSK_SCENES.map((scene) => (
-              <figure key={scene.src} className="after-dusk-gallery__item">
-                <span className="after-dusk-frame">
-                  <img src={scene.src} alt={scene.alt} loading="lazy" />
-                  <FireflyField seed={scene.seed} count={18} />
-                </span>
-                <figcaption className="after-dusk-gallery__caption">{scene.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="after-dusk-gallery__note">
-            <Link href="/?afterdusk=0" context="prose">
-              Back to daylight
-            </Link>
-          </p>
-        </section>
-      )}
 
       {/* Guest voice (Dustin 2026-12-15): the one shared review
           quote, low on the page beside the sunset band it speaks to —
