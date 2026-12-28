@@ -235,11 +235,11 @@ html[data-after-dusk='true'] .hues-button--primary:hover {
   color: #14264f;
 }
 
-/* Tab bar and footers settle into the deep navy. */
-html[data-after-dusk='true'] .hues-tabbar {
-  background-color: #001c49;
-  border-color: #315a9c;
-}
+/* The tab bar container stays transparent, exactly as in daylight:
+   the painted plate carries the ground and is transparent above the
+   bar line so page text scrolls visibly behind the Seasons disc.
+   Painting the fixed container navy put an opaque band over the
+   text (Dustin's screenshot, 2026-12-27). */
 
 html[data-after-dusk='true'] .hues-site-footer__card {
   background-color: #001c49;
