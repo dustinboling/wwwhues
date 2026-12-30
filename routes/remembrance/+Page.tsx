@@ -43,6 +43,30 @@ export default function Page(): JSX.Element {
         ))}
         <p className="c-prose remembrance__closing">{REMEMBRANCE_CLOSING}</p>
       </div>
+
+      {/* Real photographs of the flock (Dustin, 2026-12-29): no
+          captions, no new copy — the words above stand alone. */}
+      <figure className="c-plate hues-packet-card remembrance__photo">
+        <img
+          src="/photos/remembrance-path.webp"
+          alt="Dusty walking the duck flock down the garden path in autumn light"
+          loading="lazy"
+        />
+      </figure>
+      <figure className="c-plate hues-packet-card remembrance__photo">
+        <img
+          src="/photos/remembrance-pond.webp"
+          alt="The duck flock together on the pond"
+          loading="lazy"
+        />
+      </figure>
+      <figure className="c-plate hues-packet-card remembrance__photo remembrance__photo--portrait">
+        <img
+          src="/photos/remembrance-turkey.webp"
+          alt="The turkey standing on the gravel path in evening light"
+          loading="lazy"
+        />
+      </figure>
     </div>
   )
 }

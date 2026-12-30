@@ -8,3 +8,19 @@
   font-style: italic;
   color: var(--color-text-strong);
 }
+
+.remembrance__photo {
+  margin-top: var(--space-400);
+  overflow: hidden;
+}
+
+.remembrance__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.remembrance__photo--portrait {
+  max-width: 26rem;
+  margin-inline: auto;
+}
