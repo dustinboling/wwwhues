@@ -10,6 +10,7 @@ import { GA_TAG_URL } from '@hues/ui'
 export default function Head(): JSX.Element {
   return (
     <>
+      <script src="/after-dusk-boot.js" />
       <script async src={GA_TAG_URL} />
       <script src="/ga-bootstrap.js" />
     </>
