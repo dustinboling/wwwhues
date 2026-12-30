@@ -101,7 +101,7 @@ export const AFTER_DUSK_ART: Record<string, string> = {
   'hues/seasons/flowers/sweet-peas.webp': '/after-dusk/art/seasons_flowers_sweet-peas.webp',
   'hues/seasons/flowers/tulips.webp': '/after-dusk/art/seasons_flowers_tulips.webp',
   'hues/seasons/flowers/zinnias.webp': '/after-dusk/art/seasons_flowers_zinnias.webp',
-  'hues/shell/procession.webp': '/after-dusk/art/shell_procession-v2.webp',
+  'hues/shell/procession.webp': '/after-dusk/art/shell_procession-v3.webp',
   'hues/shell/seasons-disc.webp': '/after-dusk/art/shell_seasons-disc.webp',
   'hues/shell/tab-arcade.webp': '/after-dusk/art/shell_tab-arcade.webp',
   'hues/shell/tab-help.webp': '/after-dusk/art/shell_tab-help.webp',
