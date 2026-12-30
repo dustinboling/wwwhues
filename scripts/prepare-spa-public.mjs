@@ -89,4 +89,11 @@ const copyAfterDusk = (fromDir, toDir) => {
 }
 copyAfterDusk(join(root, 'public', 'after-dusk'), join(out, 'after-dusk'))
 
+// Real photographs served same-origin (Dustin's 2026-12-29 set):
+// public/photos/*.webp copied verbatim.
+mkdirSync(join(out, 'photos'), { recursive: true })
+for (const entry of readdirSync(join(root, 'public', 'photos'))) {
+  if (entry.endsWith('.webp')) copyFileSync(join(root, 'public', 'photos', entry), join(out, 'photos', entry))
+}
+
 console.log('prepare-spa-public: wrote public-spa/ (_headers, ga-bootstrap.js, sw-m.js, m-icons/)')
