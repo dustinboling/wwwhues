@@ -77,7 +77,14 @@ function applyDuskIcons(on: boolean): void {
 let duskMounts = 0
 
 export function useAfterDusk(): boolean {
-  const [active, setActive] = useState(false)
+  // Initial state reads the boot script's verdict (after-dusk-boot.js
+  // ran in <head> before first paint), so dusk illustrations render
+  // on the first client pass instead of swapping in after mount.
+  const [active, setActive] = useState(
+    () =>
+      typeof document !== 'undefined' &&
+      document.documentElement.getAttribute('data-after-dusk') === 'true',
+  )
 
   useEffect(() => {
     duskMounts += 1

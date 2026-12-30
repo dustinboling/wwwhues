@@ -50,6 +50,17 @@ writeFileSync(join(out, '_headers'), `${lines.join('\n')}\n`)
 
 writeFileSync(join(out, 'ga-bootstrap.js'), renderGaBootstrap())
 
+// After Dusk boot (Dustin, 2026-12-29: no day-theme flash before the
+// dusk theme loads). A tiny synchronous same-origin script in <head>
+// decides dusk before first paint — same rule as renderer/after-dusk.ts
+// (17:00-07:00 local, ?afterdusk override, webdriver stays daylight) —
+// sets the attribute the CSS keys on, paints the ground sapphire, and
+// swaps theme-color, all before the app bundle arrives.
+writeFileSync(
+  join(out, 'after-dusk-boot.js'),
+  `(function(){try{var p=new URLSearchParams(location.search);var o=p.get('afterdusk')||p.get('dusk');var on;if(o==='1'||o==='on'||o==='true')on=true;else if(o==='0'||o==='off'||o==='false')on=false;else if(navigator.webdriver)on=false;else{var h=new Date().getHours();on=h>=17||h<7}if(on){document.documentElement.setAttribute('data-after-dusk','true');document.documentElement.style.backgroundColor='#00275e';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#00275e')}}catch(e){}})();\n`,
+)
+
 writeFileSync(join(out, 'sw-m.js'), `${LEGACY_KILL_SWITCH_SOURCE}`)
 
 for (const icon of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) {
