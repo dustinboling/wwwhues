@@ -37,10 +37,15 @@
 }
 
 .visit-m__pills .hues-button {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 3.5rem;
   justify-content: center;
-  padding-block: 0.875rem;
-  font-size: 0.875rem;
+  padding: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Fact cards: white rounded-3xl ring cards, production order. */
