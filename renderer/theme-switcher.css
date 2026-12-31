@@ -1,0 +1,96 @@
+/* Header theme switcher (Dustin, 2026-12-31) + header alignment.
+ * The switcher is a round button exactly the size of the player and
+ * account rounds (--header-topbar-round), stitched like the packet
+ * cards, lamplight gold after dusk through the token swap. The Menu
+ * dropdown button is brought to the same height as those rounds
+ * (Dustin, 2026-12-31: it measured 34px against their 42px).
+ * Safari 13.1-safe: margins over flex gap in new rules, no
+ * color-mix/inset/aspect-ratio. */
+
+.hues-theme-switcher {
+  /* content-box like the account round: token + 1px ring = 42px */
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--header-topbar-round);
+  height: var(--header-topbar-round);
+  padding: 0;
+  border: var(--shell-topbar-border) solid var(--button-primary-ring);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    180deg,
+    var(--color-surface) 0%,
+    var(--color-surface-warm) 140%
+  );
+  box-shadow:
+    inset 0 0 0 2px var(--color-surface),
+    inset 0 0 0 3px var(--color-line);
+  color: var(--color-accent-ink);
+  cursor: pointer;
+}
+
+.hues-theme-switcher:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.hues-theme-switcher:focus-visible {
+  outline: 2px solid var(--color-focus-ring-deep);
+  outline-offset: 2px;
+}
+
+html[data-after-dusk='true'] .hues-theme-switcher {
+  background-image: linear-gradient(180deg, #0a3a7d 0%, #06306e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(199, 215, 245, 0.4),
+    inset 0 0 0 3px rgba(217, 180, 92, 0.35),
+    0 3px 12px rgba(0, 14, 38, 0.5);
+  color: #e8cf8f;
+}
+
+/* Menu dropdown button: same height as the round header buttons. */
+.hues-site-header__menu-button {
+  box-sizing: content-box;
+  height: calc(var(--header-topbar-round) - 2 * var(--shell-topbar-border));
+  min-height: var(--header-topbar-round);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Header player, compact (Dustin, 2026-12-31): not so wide, no text —
+ * just the controls (and the cover icon where the chip shows one).
+ * Titles stay in the DOM for screen readers, clipped from view; the
+ * seek and volume sliders shorten so the whole row sits comfortably
+ * beside the menu, theme, and account buttons. The /music page keeps
+ * the full player with its words. */
+.hues-player--header .hues-player__titles,
+.hues-player-chip__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hues-player--header {
+  min-width: 0;
+}
+
+.hues-player--header .hues-player__slider {
+  width: 5rem;
+}
+
+.hues-player--header .hues-player__slider--volume {
+  width: 3rem;
+}
+
+.hues-player-chip {
+  max-width: none;
+}

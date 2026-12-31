@@ -1,6 +1,185 @@
-/* Remembrance composition: the closing line stands apart below the
- * body — centered, display face, the way the old page set it apart. */
+/* Remembrance — storybook presentation (Dustin, 2026-12-31: "make
+ * this page look more storybook"). The telling sits on one aged-paper
+ * leaf: warm paper ground with a soft vignette, a stitched inner rule
+ * like the packet cards, a drop-cap opening, quiet ornament breaks
+ * between the movements of the story, and the photographs pasted in
+ * like album plates. Words, photographs, attribution, and order are
+ * unchanged — this file is presentation only.
+ *
+ * Every colour names a semantic token role, so After Dusk reskins the
+ * leaf sapphire with lamplight-gold stitching through the same root
+ * token swap as the rest of the site. Safari 13.1 fallbacks: longhand
+ * positioning (no inset shorthand), margins instead of flex gap, no
+ * color-mix / aspect-ratio / container queries. */
 
+/* The leaf: one sheet of aged paper holding the whole telling. */
+.remembrance__leaf {
+  position: relative;
+  margin-top: var(--space-200);
+  padding: var(--space-500) var(--space-300) var(--space-500);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(
+      120% 42% at 50% 0%,
+      var(--color-surface-warm) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      140% 90% at 50% 46%,
+      transparent 58%,
+      var(--color-bg-recessed) 128%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-surface) 0%,
+      var(--color-surface-warm) 130%
+    );
+  box-shadow:
+    inset 0 1px 0 var(--color-surface),
+    var(--elevation-card);
+}
+
+/* The stitched inner rule, echoing the packet-card stitch. */
+.remembrance__leaf::before {
+  content: '';
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: calc(var(--radius-xl) - 0.625rem);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .remembrance__leaf {
+    padding: var(--layout-600) var(--space-500) var(--layout-600);
+  }
+
+  .remembrance__leaf::before {
+    top: 0.875rem;
+    right: 0.875rem;
+    bottom: 0.875rem;
+    left: 0.875rem;
+    border-radius: calc(var(--radius-xl) - 0.875rem);
+  }
+}
+
+/* Chapter title: a touch larger, set like a storybook chapter head. */
+.remembrance .c-title {
+  margin-top: 0;
+  font-size: 2.375rem;
+  line-height: 1.12;
+}
+
+@media (min-width: 48rem) {
+  .remembrance .c-title {
+    font-size: 3.25rem;
+  }
+}
+
+/* Quiet ornament: a hairline, a small diamond, a hairline. */
+.remembrance__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-400) auto 0;
+  max-width: 15rem;
+}
+
+.remembrance__ornament-line {
+  display: block;
+  flex: 1 1 auto;
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent) 30%,
+    var(--color-accent) 70%,
+    transparent
+  );
+  opacity: 0.75;
+}
+
+.remembrance__ornament-diamond {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-150);
+  margin-left: var(--space-150);
+  background-color: var(--color-accent);
+  transform: rotate(45deg);
+}
+
+.remembrance .c-head .remembrance__ornament {
+  margin-top: var(--space-300);
+}
+
+/* The head plate: a painted frontispiece in a deeper mat. */
+.remembrance__plate {
+  padding: var(--space-250);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    var(--elevation-card);
+}
+
+/* Storybook typography (Dustin, 2026-12-31): the page reads like a
+   story told aloud, not fine print — larger type, generous leading,
+   roomier paragraph spacing. */
+.remembrance .c-narrow .c-prose {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  margin-top: var(--space-400);
+}
+
+.remembrance .c-narrow .c-prose:first-child {
+  margin-top: var(--space-300);
+}
+
+/* Drop-cap opening, with the first line set in quiet small caps the
+   way a chapter opens. */
+.remembrance .remembrance__opening {
+  font-size: 1.25rem;
+}
+
+.remembrance .remembrance__opening::first-letter {
+  float: left;
+  margin: 0.45rem 0.8rem 0 0;
+  font-family: var(--font-display);
+  font-size: 4.1rem;
+  line-height: 0.78;
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-ink);
+}
+
+.remembrance .remembrance__opening::first-line {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 48rem) {
+  .remembrance .c-narrow .c-prose {
+    font-size: 1.25rem;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .remembrance .remembrance__opening {
+    font-size: 1.375rem;
+  }
+
+  .remembrance .remembrance__opening::first-letter {
+    font-size: 4.6rem;
+  }
+}
+
+/* The closing line stands apart below the body — centered, display
+ * face, the way the old page set it apart — with its ornament above. */
 .remembrance__closing {
   margin-top: var(--space-400);
   text-align: center;
@@ -9,15 +188,43 @@
   color: var(--color-text-strong);
 }
 
+.remembrance .c-narrow .remembrance__closing {
+  text-align: center;
+  font-size: 1.375rem;
+  line-height: 1.5;
+  margin-top: var(--space-300);
+}
+
+@media (min-width: 48rem) {
+  .remembrance .c-narrow .remembrance__closing {
+    font-size: 1.625rem;
+  }
+}
+
+/* Photographs pasted into the album: deeper mats, a whisper of tilt,
+   alternating like prints laid by hand. The turkey portrait stays
+   straight and centered — the watchful one. */
 .remembrance__photo {
-  margin-top: var(--space-400);
+  margin-top: var(--layout-600);
   overflow: hidden;
+  padding: var(--space-250);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    var(--elevation-card);
 }
 
 .remembrance__photo img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.remembrance__photo--tilt-left {
+  transform: rotate(-0.7deg);
+}
+
+.remembrance__photo--tilt-right {
+  transform: rotate(0.6deg);
 }
 
 /* The photograph's own corners round to sit inside the stitched
@@ -37,9 +244,11 @@
 }
 
 .remembrance__credit {
-  margin-top: var(--space-300);
+  margin-top: var(--space-400);
   text-align: center;
   font-size: 0.875rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
   color: var(--color-text-muted);
 }
 
@@ -48,31 +257,27 @@
   text-underline-offset: 0.2em;
 }
 
-/* Storybook typography (Dustin, 2026-12-31): the page reads like a
-   story told aloud, not fine print — larger type, generous leading,
-   roomier paragraph spacing. */
-.remembrance .c-narrow .c-prose {
-  font-size: 1.1875rem;
-  line-height: 1.75;
-  margin-top: var(--space-400);
-}
-
-.remembrance .c-narrow .c-prose:first-child {
-  margin-top: var(--space-300);
-}
-
-.remembrance .remembrance__closing {
-  font-size: 1.375rem;
-  line-height: 1.5;
+/* Storybook plates set into the telling: painted scenes in the same
+   stitched mat as the photographs, breaking wider than the prose
+   column on larger screens the way a plate interrupts a chapter. */
+.remembrance__drawing {
   margin-top: var(--space-500);
+  overflow: hidden;
+  padding: var(--space-250);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    var(--elevation-card);
 }
 
-@media (min-width: 48rem) {
-  .remembrance .c-narrow .c-prose {
-    font-size: 1.25rem;
-  }
+.remembrance__drawing img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
-  .remembrance .remembrance__closing {
-    font-size: 1.5rem;
+@media (min-width: 64rem) {
+  .remembrance .c-narrow .remembrance__drawing {
+    margin-right: -5rem;
+    margin-left: -5rem;
   }
 }

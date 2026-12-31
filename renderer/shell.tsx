@@ -30,6 +30,7 @@ import { usePageContext } from 'vike-react/usePageContext'
 import { AccountProvider, useAccount } from './account'
 import { ButterflyLayer } from './butterflies'
 import { useAfterDusk } from './after-dusk'
+import { ThemeSwitcher } from './theme-switcher'
 import { AFTER_DUSK_ART } from './after-dusk-art'
 import { FireflyBurst } from './fireflies'
 import './after-dusk.css'
@@ -400,7 +401,12 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
         <>
           <TopBar
             logo={<HuesScriptLogo />}
-            account={<AccountLink />}
+            account={
+              <>
+                <ThemeSwitcher />
+                <AccountLink />
+              </>
+            }
             player={
               topBarPlayer ? (
                 (idlePlayer ?? (
@@ -426,7 +432,12 @@ function ShellInner({ children }: { children: ReactNode }): JSX.Element {
             }
             items={HEADER_NAV}
             currentHref={urlPathname}
-            account={<AccountLink />}
+            account={
+              <>
+                <ThemeSwitcher />
+                <AccountLink />
+              </>
+            }
             player={
               siteHeaderPlayer ? (
                 (idlePlayer ?? (wide ? (
