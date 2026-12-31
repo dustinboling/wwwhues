@@ -67,6 +67,21 @@ export default function Page(): JSX.Element {
           loading="lazy"
         />
       </figure>
+
+      <p className="remembrance__credit">
+        Photographs by{' '}
+        <a href="https://jaceycooperphotography.mypixieset.com/" target="_blank" rel="noreferrer">
+          Jacey Cooper Photography
+        </a>{' '}
+        ·{' '}
+        <a href="https://www.instagram.com/jaceycooperphoto/" target="_blank" rel="noreferrer">
+          Instagram
+        </a>{' '}
+        ·{' '}
+        <a href="https://www.tiktok.com/@jaceycooperphotography" target="_blank" rel="noreferrer">
+          TikTok
+        </a>
+      </p>
     </div>
   )
 }

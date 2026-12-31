@@ -24,3 +24,15 @@
   max-width: 26rem;
   margin-inline: auto;
 }
+
+.remembrance__credit {
+  margin-top: var(--space-300);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.remembrance__credit a {
+  color: var(--color-accent-ink);
+  text-underline-offset: 0.2em;
+}
