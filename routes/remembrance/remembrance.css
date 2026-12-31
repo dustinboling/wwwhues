@@ -20,6 +20,17 @@
   height: auto;
 }
 
+/* The photograph's own corners round to sit inside the stitched
+   packet-card frame (Dustin, 2026-12-31): inner radius is the
+   card's radius less its inset, floored at zero. Applies to the
+   head plate too, so every picture on the page matches. */
+.remembrance .c-plate img {
+  border-radius: max(
+    0px,
+    calc(var(--card-radius-min) - var(--density-comfortable-card-inset-phone))
+  );
+}
+
 .remembrance__photo--portrait {
   max-width: 26rem;
   margin-inline: auto;
