@@ -1,10 +1,11 @@
 // Remembrance content (Dustin 2026-12-08): the flock page lives in
 // the SPA now — the og.hues.flowers forward is gone. Copy is WORD FOR
 // WORD from the ruling: the h1, four body paragraphs, and the closing
-// line. Copy discipline (binding): gentle, past-tense remembrance —
-// no cause, disease, agency, date, or official detail, no reopening
-// promise, no new copy of any kind. One telling serves phone and
-// desktop: the words are identical at every width.
+// line. Expanded at Dustin's direction 2026-12-30 to tell what
+// happened, in the same gentle first-person voice: the illness in
+// late November, the call to the state, the confirmed test, the
+// loss of the flock on December 1, and the closed, quiet park.
+// One telling serves phone and desktop: identical at every width.
 
 export const REMEMBRANCE_TITLE = 'For the Flock at Hues'
 
@@ -31,6 +32,8 @@ export const REMEMBRANCE_ART_ALT =
 
 export const REMEMBRANCE_PARAGRAPHS: string[] = [
   'Our flock is gone, and I wanted a page that remembers them properly. Our chickens and our ducks, our male and female guinea fowl, and our female turkey — they were as much a part of Hues as the flower beds, and the park is quieter without them.',
+  'In the last days of November, some of our birds began to sicken and die. I called the Oregon Department of Agriculture on November 28, and their veterinarian came out to test the flock. On November 30 the tests came back positive for avian influenza. There was no treatment and no saving them: on December 1, under the state\'s direction, our whole flock was put down — some ninety ducks and sixty-five chickens, our two guinea fowl, and our turkey hen. It was done to keep the disease from spreading to other birds, and it was the hardest day this farm has known.',
+  'The park has been closed since. The pond sits still, the paths are empty, and I step outside in the morning to silence — no welcoming committee at the fence, no ducks turning across the water at feeding time. We are under a state quarantine while the ground rests, and we will take whatever time it takes to do this properly. Whatever comes next for Hues will be without them, and that is a thing I am still learning how to hold.',
   'If you walked here, you knew them in the small ways. Ducks turning across the pond at feeding time. Chickens coming along the path, quick and hopeful, when the bucket rattled. The guinea fowl calling from somewhere you could never quite see. Our turkey hen, keeping watch over all of it. A bright, noisy company, out and about the place from early in the day.',
   'Hue and Cocoa, our rabbits, are still here with us, and you will find them in the park as always.',
   'I do not know how to picture the pond with no ducks on it. I know I am grateful to everyone who fed them, watched for them, and was glad to see them here — and that I will miss every one of them.',
