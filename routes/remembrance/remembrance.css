@@ -47,3 +47,32 @@
   color: var(--color-accent-ink);
   text-underline-offset: 0.2em;
 }
+
+/* Storybook typography (Dustin, 2026-12-31): the page reads like a
+   story told aloud, not fine print — larger type, generous leading,
+   roomier paragraph spacing. */
+.remembrance .c-narrow .c-prose {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  margin-top: var(--space-400);
+}
+
+.remembrance .c-narrow .c-prose:first-child {
+  margin-top: var(--space-300);
+}
+
+.remembrance .remembrance__closing {
+  font-size: 1.375rem;
+  line-height: 1.5;
+  margin-top: var(--space-500);
+}
+
+@media (min-width: 48rem) {
+  .remembrance .c-narrow .c-prose {
+    font-size: 1.25rem;
+  }
+
+  .remembrance .remembrance__closing {
+    font-size: 1.5rem;
+  }
+}
