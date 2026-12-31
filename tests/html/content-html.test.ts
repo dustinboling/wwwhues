@@ -660,18 +660,18 @@ describe('prerendered /remembrance HTML — primary content', () => {
     expect(html).toContain('content="summary_large_image"')
   })
 
-  it('keeps the copy discipline: no cause, disease, agency, date, or official detail', () => {
+  it('keeps the copy discipline: gentle words only, no clinical or reopening language', () => {
     const { text } = page('remembrance')
-    // The ruling's forbidden words and their variants, plus any
-    // reopening promise — none may appear anywhere on the page.
+    // Dustin's expanded telling (2026-12-30) names what happened
+    // plainly — avian influenza, the quarantine, the Oregon
+    // Department of Agriculture — in his own gentle words. What
+    // stays off the page: clinical/official shorthand and any
+    // reopening promise. ("Euthanized" is Dustin's own plain word
+    // for what happened to the ducks — it stays.)
     for (const forbidden of [
-      /\bavian\b/i,
-      /\binfluenza\b/i,
       /\bhpai\b/i,
-      /\bquarantine[sd]?\b/i,
       /\boda\b/i,
       /\bdepopulat\w*\b/i,
-      /\beuthan\w*\b/i,
       /\breopen\w*\b/i,
     ]) {
       expect(text, `forbidden word present: ${forbidden}`).not.toMatch(forbidden)

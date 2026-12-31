@@ -12,12 +12,45 @@ import { useEffect, useState } from 'react'
   unless an override forces it, so the visual gate never sees dusk.
 */
 
+export type ThemeChoice = 'day' | 'dusk'
+
+const THEME_STORAGE_KEY = 'hues-theme'
+export const THEME_CHANGE_EVENT = 'hues-theme-change'
+
+/*
+  Manual theme switcher (Dustin, 2026-12-31): the header toggle lets
+  the visitor choose Day or After Dusk, overriding the automatic
+  17:00–07:00 switch. The choice persists in localStorage; a first
+  visit (no stored choice) stays automatic. A ?afterdusk= URL
+  override still wins for prototyping, without touching the stored
+  choice.
+*/
+export function storedThemeChoice(): ThemeChoice | null {
+  try {
+    const value = window.localStorage.getItem(THEME_STORAGE_KEY)
+    return value === 'day' || value === 'dusk' ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function setThemeChoice(choice: ThemeChoice): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, choice)
+  } catch {
+    // Private mode and friends: the choice still applies this visit.
+  }
+  window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT))
+}
+
 function computeAfterDusk(): boolean {
   if (typeof window === 'undefined') return false
   const params = new URLSearchParams(window.location.search)
   const override = params.get('afterdusk') ?? params.get('dusk')
   if (override === '1' || override === 'on' || override === 'true') return true
   if (override === '0' || override === 'off' || override === 'false') return false
+  const stored = storedThemeChoice()
+  if (stored !== null) return stored === 'dusk'
   if (navigator.webdriver) return false
   const hour = new Date().getHours()
   return hour >= 17 || hour < 7
@@ -100,8 +133,10 @@ export function useAfterDusk(): boolean {
     }
     update()
     const timer = window.setInterval(update, 60_000)
+    window.addEventListener(THEME_CHANGE_EVENT, update)
     return () => {
       window.clearInterval(timer)
+      window.removeEventListener(THEME_CHANGE_EVENT, update)
       duskMounts -= 1
       if (duskMounts <= 0) {
         duskMounts = 0
