@@ -1,5 +1,6 @@
 import { Fragment, type JSX } from 'react'
 import { Image } from '../../renderer/dusk-image'
+import { useAfterDusk } from '../../renderer/after-dusk'
 import {
   REMEMBRANCE_ART_ALT,
   REMEMBRANCE_ART_KEY,
@@ -43,18 +44,27 @@ const ORNAMENT_AFTER = new Set([2, 4])
 // movements: the welcoming committee before the remembering, the
 // turkey hen keeping watch after it, and the quiet pond before the
 // closing line. No captions — the words stand alone.
-const DRAWING_AFTER: Record<number, { src: string; alt: string }> = {
+const DRAWING_AFTER: Record<
+  number,
+  { src: string; nightSrc: string; alt: string }
+> = {
   2: {
     src: '/photos/remembrance-storybook-welcoming-v1.webp',
+    nightSrc: '/photos/remembrance-storybook-welcoming-night-v1.webp',
     alt: 'Painting of the flock — ducks and hens — gathering on the garden path by the coop in autumn light',
   },
   4: {
     src: '/photos/remembrance-storybook-turkey-watch-v1.webp',
+    nightSrc: '/photos/remembrance-storybook-turkey-watch-night-v1.webp',
     alt: 'Painting of the turkey hen keeping watch over ducks, a grey hen, and the two guinea fowl',
   },
 }
 
 export default function Page(): JSX.Element {
+  // The storybook paintings have After Dusk night versions (Dustin,
+  // 2027-01-01), redrawn from scratch in twilight — never recolors.
+  // The real photographs stay photographs at every hour.
+  const afterDusk = useAfterDusk()
   return (
     <div className="c-page c-page--narrow remembrance">
       <div className="remembrance__leaf">
@@ -90,7 +100,11 @@ export default function Page(): JSX.Element {
               {DRAWING_AFTER[index] ? (
                 <figure className="c-plate hues-packet-card remembrance__drawing">
                   <img
-                    src={DRAWING_AFTER[index].src}
+                    src={
+                      afterDusk
+                        ? DRAWING_AFTER[index].nightSrc
+                        : DRAWING_AFTER[index].src
+                    }
                     alt={DRAWING_AFTER[index].alt}
                     loading="lazy"
                   />
@@ -101,7 +115,11 @@ export default function Page(): JSX.Element {
           <Ornament />
           <figure className="c-plate hues-packet-card remembrance__drawing">
             <img
-              src="/photos/remembrance-storybook-quiet-pond-v1.webp"
+              src={
+                afterDusk
+                  ? '/photos/remembrance-storybook-quiet-pond-night-v1.webp'
+                  : '/photos/remembrance-storybook-quiet-pond-v1.webp'
+              }
               alt="Painting of the still pond in late autumn, banks deep in fallen leaves under the persimmon tree"
               loading="lazy"
             />
